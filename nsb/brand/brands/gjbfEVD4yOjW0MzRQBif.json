@@ -132,5 +132,17 @@
       "label": "Website Body code: scripts (after GTM noscript)",
       "code": "<script src=\"https://northshorebuzz.github.io/clients/tansy/lightbox.js\" defer></script>\n<script src=\"https://northshorebuzz.github.io/templates/realtor/v1/listing-gallery.js\" defer></script>"
     }
+  ],
+  "social": [
+    {
+      "label": "Facebook · white (default)",
+      "url": "assets/tansy/facebook-white.png",
+      "note": "1080×1080"
+    },
+    {
+      "label": "Facebook · teal",
+      "url": "assets/tansy/facebook-teal.png",
+      "note": "1080×1080"
+    }
   ]
 }

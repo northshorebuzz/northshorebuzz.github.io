@@ -44,6 +44,9 @@
   .fmts { display:flex; gap:6px; flex-wrap:wrap; }
   .fmt { font-size:11px; letter-spacing:.06em; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:4px 8px; text-decoration:none; }
   .fmt:hover { border-color:var(--ink); background:var(--ink); color:#fff; }
+  .logo.sq { height:150px; padding:10px; background:#f2f2f2; }
+  .logo.sq img { border-radius:50%; box-shadow:0 0 0 1px var(--line); }
+  .fmt-note { font-size:11px; color:var(--muted); align-self:center; }
   .top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
   .pop { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:6px 10px; text-decoration:none; white-space:nowrap; }
   .pop:hover { border-color:var(--ink); }
@@ -133,6 +136,10 @@ function render(b) {
     return `<div class="logo-wrap">${tile}<div class="fmts">${fmts}</div></div>`;
   }).join('');
 
+  // Square social profile pictures (Facebook etc.), already padded for the circle crop. social[] of { label, url, note }
+  const social = (b.social || []).map(g =>
+    `<div class="logo-wrap"><a class="logo sq" href="${esc(g.url)}" download><img src="${esc(g.url)}" alt="${esc(g.label)}"></a><div class="fmts"><a class="fmt" href="${esc(g.url)}" download>${esc(g.label)}</a>${g.note ? `<span class="fmt-note">${esc(g.note)}</span>` : ''}</div></div>`).join('');
+
   // Buzz-only shortcuts to CRM pages hidden from the menu by crm/nsb-crm.css
   const crm = 'https://login.nsbmarketing.ca/v2/location/' + encodeURIComponent(id);
   const shortcuts = [
@@ -152,6 +159,7 @@ function render(b) {
     ${fonts ? `<div class="label">Fonts</div><div class="grid">${fonts}</div>` : ''}
     ${colours ? `<div class="label">Colours · tap to copy</div><div class="grid">${colours}</div>` : ''}
     ${logos ? `<div class="label">Logos · tap to download</div><div class="grid">${logos}</div>` : ''}
+    ${social ? `<div class="label">Social profile pictures · tap to download</div><div class="grid">${social}</div>` : ''}
     <div id="cls"></div>
     ${dev}
     <footer>From the NSB CRM brand board · updated ${esc(b.updated || '')}</footer>`;

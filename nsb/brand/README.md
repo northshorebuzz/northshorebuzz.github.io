@@ -26,6 +26,7 @@ Fields:
 - `colours[]`: 6-digit hex, no alpha.
 - `logos[]`: `url` (relative to brand/) + `bg` tile colour. White logos go on the brand's dark colour.
 - `logos[].files[]` (optional): `{ type, url }` format buttons under the tile (e.g. PNG, SVG, EPS). Relative files download; full URLs (Drive EPS) open in a new tab.
+- `social[]`: square profile pictures `{ label, url, note }`, shown as circles. Default for every client: `facebook-white.png` (logo on white). Optional extra on the brand's dark colour. Make them with `tools/make-social.py` (1080×1080, logo kept inside the circle crop). Also drop copies in the client's Drive Logos folder.
 - `dev[]`: developer code (site script lines). Shown in a closed "Developer code" section at the bottom.
 - `template`: the site's template, e.g. `realtor/v1`. The page then shows that template's class names (`templates/<template>/classes.json`) with tap-to-copy. Leave it out for bespoke (Level 3) sites.
 - `classes[]`: optional client-only class groups, same shape as a group in classes.json (`name`, `where`, `items[]` of `name`/`does`/`alias`). Shown after the template's list, marked "<client> only".
