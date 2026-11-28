@@ -2,25 +2,125 @@
   "client": "Tansy Sverre",
   "name": "Tansy Sverre Homes",
   "locationId": "gjbfEVD4yOjW0MzRQBif",
-  "updated": "2026-11-24",
-  "source": "Tansy's brand.css (clients/tansy/brand.css) and the realtor template class list",
+  "updated": "2026-11-28",
+  "source": "Tansy's brand.css + the 99designs logo pack (PNG + SVG in brand/assets/tansy; all files incl. EPS in Drive: Claude - 006 > Tansy Sverre Homes > Logos)",
   "template": "realtor/v1",
+  "links": [
+    {
+      "label": "Logos and assets",
+      "icon": "folder",
+      "url": "https://drive.google.com/drive/folders/15V9swfuIzXDhJxmGATX6cbFVoJ1L4wUl",
+      "open": "tab"
+    }
+  ],
   "fonts": [
-    { "name": "Montserrat", "role": "Headings" },
-    { "name": "Montserrat", "role": "Body (Light and Regular)" }
+    {
+      "name": "Montserrat",
+      "role": "Headings"
+    },
+    {
+      "name": "Montserrat",
+      "role": "Body (Light and Regular)"
+    }
   ],
   "colours": [
-    { "name": "Deep Teal", "hex": "#00374B" },
-    { "name": "Summit Gold", "hex": "#D9943B" },
-    { "name": "Tide Blue", "hex": "#87B6BE" },
-    { "name": "Ink", "hex": "#2C4650" },
-    { "name": "Mist", "hex": "#EEF4F5" }
+    {
+      "name": "Deep Teal",
+      "hex": "#00374B"
+    },
+    {
+      "name": "Summit Gold",
+      "hex": "#D9943B"
+    },
+    {
+      "name": "Tide Blue",
+      "hex": "#87B6BE"
+    },
+    {
+      "name": "Ink",
+      "hex": "#2C4650"
+    },
+    {
+      "name": "Mist",
+      "hex": "#EEF4F5"
+    }
   ],
   "logos": [
     {
+      "label": "Logo · dark",
+      "url": "assets/tansy/logo-dark.png",
+      "bg": "#FFFFFF",
+      "files": [
+        {
+          "type": "PNG",
+          "url": "assets/tansy/logo-dark.png"
+        },
+        {
+          "type": "SVG",
+          "url": "assets/tansy/logo-dark.svg"
+        },
+        {
+          "type": "EPS (print)",
+          "url": "https://drive.google.com/uc?export=download&id=1lBCSLZqDnprPGuMWf10brp2_0Z1Dtxvj"
+        }
+      ]
+    },
+    {
+      "label": "Logo · black",
+      "url": "assets/tansy/logo-black.png",
+      "bg": "#FFFFFF",
+      "files": [
+        {
+          "type": "PNG",
+          "url": "assets/tansy/logo-black.png"
+        },
+        {
+          "type": "SVG",
+          "url": "assets/tansy/logo-black.svg"
+        },
+        {
+          "type": "EPS (print)",
+          "url": "https://drive.google.com/uc?export=download&id=1QnCjrafAzW1jVZTHUkoupMly-Khc08YP"
+        }
+      ]
+    },
+    {
+      "label": "Logo · light",
+      "url": "assets/tansy/logo-light.png",
+      "bg": "#00374B",
+      "files": [
+        {
+          "type": "PNG",
+          "url": "assets/tansy/logo-light.png"
+        },
+        {
+          "type": "SVG",
+          "url": "assets/tansy/logo-light.svg"
+        },
+        {
+          "type": "EPS (print)",
+          "url": "https://drive.google.com/uc?export=download&id=1w1C4CGfwmLPDL5jJtCN263szFkkc1kEk"
+        }
+      ]
+    },
+    {
       "label": "Logo · white",
-      "url": "https://assets.cdn.filesafe.space/gjbfEVD4yOjW0MzRQBif/media/6ac800dd0762cee30169272d.png",
-      "bg": "#00374B"
+      "url": "assets/tansy/logo-white.png",
+      "bg": "#00374B",
+      "files": [
+        {
+          "type": "PNG",
+          "url": "assets/tansy/logo-white.png"
+        },
+        {
+          "type": "SVG",
+          "url": "assets/tansy/logo-white.svg"
+        },
+        {
+          "type": "EPS (print)",
+          "url": "https://drive.google.com/uc?export=download&id=18tNJaN46n6rjLrCsfeCPP_SJXb_dqvxm"
+        }
+      ]
     }
   ],
   "dev": [

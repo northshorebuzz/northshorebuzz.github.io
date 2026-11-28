@@ -25,6 +25,7 @@ Fields:
 - `fonts[]`: Google Fonts names + role (Headings / Body).
 - `colours[]`: 6-digit hex, no alpha.
 - `logos[]`: `url` (relative to brand/) + `bg` tile colour. White logos go on the brand's dark colour.
+- `logos[].files[]` (optional): `{ type, url }` format buttons under the tile (e.g. PNG, SVG, EPS). Relative files download; full URLs (Drive EPS) open in a new tab.
 - `dev[]`: developer code (site script lines). Shown in a closed "Developer code" section at the bottom.
 - `template`: the site's template, e.g. `realtor/v1`. The page then shows that template's class names (`templates/<template>/classes.json`) with tap-to-copy. Leave it out for bespoke (Level 3) sites.
 - `classes[]`: optional client-only class groups, same shape as a group in classes.json (`name`, `where`, `items[]` of `name`/`does`/`alias`). Shown after the template's list, marked "<client> only".
@@ -38,4 +39,4 @@ The page shows an "Open in new tab" button when it's inside the CRM, so it can s
 | Client | Location ID | Added |
 |---|---|---|
 | BIRG | BvXZfZS8sKPUOtmyHiRj | 2026-11-21 |
-| Tansy Sverre | gjbfEVD4yOjW0MzRQBif | 2026-11-24 |
+| Tansy Sverre | gjbfEVD4yOjW0MzRQBif | 2026-11-24 (full logo set 2026-11-28) |
