@@ -95,7 +95,7 @@ footer img{width:120px;opacity:.85}
   const report=()=>{
     if(window.parent===window)return;
     const rows=[...document.querySelectorAll('[data-id]')].map(a=>{const r=a.getBoundingClientRect();return{id:a.dataset.id,right:r.right,y:r.top+r.height/2}});
-    window.parent.postMessage({type:'alib-rows',height:document.documentElement.scrollHeight,rows},'*');
+    window.parent.postMessage({type:'alib-rows',height:document.documentElement.scrollHeight,rows,accent:getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()},'*');
   };
   if(window.parent!==window){new ResizeObserver(report).observe(document.body);addEventListener('load',report)}
   const render=S=>{
