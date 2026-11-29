@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — client editor · Version 1
+  Auto Link in Bio — client editor · Version 2 (photo crop: drag + zoom in a circle before upload)
   Served by the Worker at /<client>/editor?k=<editor key> (the client's
   NSB CRM menu link). The Worker fills in data-client and data-key.
   Saves through the Worker: POST /settings/<client>, POST /upload/<client>.
@@ -50,6 +50,12 @@ input{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border
 .box h3{margin:0 0 8px;font-size:17px}
 .box .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 details{margin-top:8px;font-size:13px;color:var(--mute)}
+.crop{position:relative;width:280px;height:280px;margin:8px auto 12px;border-radius:50%;overflow:hidden;background:var(--soft);touch-action:none;cursor:grab;box-shadow:0 0 0 1px var(--line)}
+.crop:active{cursor:grabbing}
+.crop img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.zoomRow{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
+.zoomRow input{flex:1;padding:0;border:0}
+.photoBtns{display:flex;gap:6px;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -67,7 +73,7 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
       <div class="field photoRow">
         <img id="photoPrev" alt="">
         <div>
-          <button id="photoBtn" type="button">Change photo</button>
+          <div class="photoBtns"><button id="photoBtn" type="button">Change photo</button><button id="adjustBtn" type="button">Adjust</button></div>
           <input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" hidden>
           <div class="msg" id="photoMsg"></div>
         </div>
@@ -100,6 +106,16 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
     <h3 id="dlgT">Publish these changes?</h3>
     <div id="dlgB" style="color:var(--mute);font-size:14px">Your live link in bio updates straight away.</div>
     <div class="row"><button id="dlgNo" type="button">Cancel</button><button class="primary" id="dlgYes" type="button">Publish</button></div>
+  </div>
+</div>
+
+<div class="dialog" id="cropDlg" role="dialog" aria-modal="true" aria-labelledby="cropT">
+  <div class="box">
+    <h3 id="cropT">Position your photo</h3>
+    <div style="color:var(--mute);font-size:14px">Drag to move. Use the slider to zoom.</div>
+    <div class="crop" id="crop"><img id="cropImg" alt=""></div>
+    <div class="zoomRow"><span>Zoom</span><input type="range" id="zoom" min="1" max="3" step="0.01" value="1" aria-label="Zoom"></div>
+    <div class="row"><button id="cropNo" type="button">Cancel</button><button class="primary" id="cropYes" type="button">Use photo</button></div>
   </div>
 </div>
 
@@ -147,21 +163,56 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
   $('name').oninput=e=>{draft.profile.name=e.target.value;refresh()};
   $('title').oninput=e=>{draft.profile.title=e.target.value;refresh()};
 
-  // headshot: uploads through the Worker into the client's NSB CRM media library
-  $('photoBtn').onclick=()=>$('photoFile').click();
-  $('photoFile').onchange=async e=>{
-    const f=e.target.files[0];if(!f)return;
-    const m=$('photoMsg');m.className='msg';
-    if(f.size>8e6){m.className='msg err';m.textContent='That photo is over 8 MB. Try a smaller one.';return}
-    m.textContent='Uploading…';
+  // headshot: pick or adjust, frame it in a circle, then upload the square
+  // through the Worker into the client's NSB CRM media library
+  const C={img:$('cropImg'),box:$('crop'),zoom:$('zoom'),w:0,h:0,base:1,x:0,y:0,name:'headshot.jpg'};
+  const S=280;
+  const place=()=>{
+    const s=C.base*Number(C.zoom.value),w=C.w*s,h=C.h*s;
+    C.x=Math.min(0,Math.max(S-w,C.x));C.y=Math.min(0,Math.max(S-h,C.y));
+    Object.assign(C.img.style,{width:w+'px',height:h+'px',transform:`translate(${C.x}px,${C.y}px)`});
+  };
+  const openCrop=async(src,name)=>{
+    const m=$('photoMsg');m.className='msg';m.textContent='';
     try{
-      const fd=new FormData();fd.append('file',f,f.name);
+      const blob=src instanceof Blob?src:await fetch(src).then(r=>{if(!r.ok)throw 0;return r.blob()});
+      const url=URL.createObjectURL(blob);
+      await new Promise((ok,bad)=>{C.img.onload=ok;C.img.onerror=bad;C.img.src=url});
+      C.w=C.img.naturalWidth;C.h=C.img.naturalHeight;C.base=S/Math.min(C.w,C.h);C.name=name||'headshot.jpg';
+      C.zoom.value=1;C.zoom.dataset.last='1';C.x=(S-C.w*C.base)/2;C.y=(S-C.h*C.base)/2;place();
+      $('cropDlg').classList.add('on');
+    }catch{m.className='msg err';m.textContent="Couldn't open that photo. Try another one."}
+  };
+  let drag=null;
+  C.box.addEventListener('pointerdown',e=>{drag={px:e.clientX,py:e.clientY,x:C.x,y:C.y};C.box.setPointerCapture(e.pointerId)});
+  C.box.addEventListener('pointermove',e=>{if(!drag)return;C.x=drag.x+e.clientX-drag.px;C.y=drag.y+e.clientY-drag.py;place()});
+  C.box.addEventListener('pointerup',()=>drag=null);C.box.addEventListener('pointercancel',()=>drag=null);
+  C.zoom.addEventListener('input',()=>{
+    const old=C.base*Number(C.zoom.dataset.last||1),now=C.base*Number(C.zoom.value);
+    const cx=(S/2-C.x)/old,cy=(S/2-C.y)/old; // keep the centre where it was
+    C.x=S/2-cx*now;C.y=S/2-cy*now;C.zoom.dataset.last=C.zoom.value;place();
+  });
+  $('cropNo').onclick=()=>$('cropDlg').classList.remove('on');
+  $('cropYes').onclick=async()=>{
+    $('cropDlg').classList.remove('on');
+    const m=$('photoMsg');m.className='msg';m.textContent='Uploading…';
+    const out=600,s=C.base*Number(C.zoom.value),cv=document.createElement('canvas');cv.width=cv.height=out;
+    cv.getContext('2d').drawImage(C.img,-C.x/s,-C.y/s,S/s,S/s,0,0,out,out);
+    try{
+      const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));
+      const fd=new FormData();fd.append('file',blob,C.name.replace(/\.[a-z]+$/i,'')+'.jpg');
       const r=await fetch(API+'/upload/'+client,{method:'POST',headers:{'X-Edit-Key':key},body:fd});
       const j=await r.json();
       if(!r.ok)throw new Error(j.error||'Upload failed');
-      draft.profile.photo=j.url;$('photoPrev').src=j.url;m.textContent='Uploaded. Publish to make it live.';refresh();
+      draft.profile.photo=j.url;$('photoPrev').src=j.url;m.textContent='Done. Publish to make it live.';refresh();
     }catch(err){m.className='msg err';m.textContent=err.message}
-    e.target.value='';
+  };
+  $('photoBtn').onclick=()=>$('photoFile').click();
+  $('adjustBtn').onclick=()=>openCrop(draft.profile.photo,'headshot.jpg');
+  $('photoFile').onchange=e=>{
+    const f=e.target.files[0];e.target.value='';if(!f)return;
+    if(f.size>20e6){const m=$('photoMsg');m.className='msg err';m.textContent='That photo is over 20 MB. Try a smaller one.';return}
+    openCrop(f,f.name);
   };
 
   const check=()=>{
@@ -175,7 +226,7 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
     $('dlg').classList.add('on');$('dlgYes').focus();
   };
   $('dlgNo').onclick=()=>$('dlg').classList.remove('on');
-  addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').classList.remove('on')});
+  addEventListener('keydown',e=>{if(e.key==='Escape'){$('dlg').classList.remove('on');$('cropDlg').classList.remove('on')}});
   $('dlgYes').onclick=async()=>{
     $('dlg').classList.remove('on');status('Publishing…');$('publish').disabled=true;
     draft.links.forEach(l=>{if(/^link-/.test(l.id)&&l.label)l.id=slug(l.label)+'-'+l.id.slice(5)});
