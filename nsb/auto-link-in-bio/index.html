@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — shared page · Version 6 (reports its height and row positions to the editor; stats drawn by the editor outside the phone)
+  Auto Link in Bio — shared page · Version 7 (open houses: purple glowing card + date/time band, gone once it's over; V6 editor stats/height)
   One page for every client. Loads:
     clients/<client>/settings.json   (name, photo, colour roles, links, listing feed)
     nsb/brand/brands/<locationId>.json  (Brand Hub: colours by name)
@@ -57,7 +57,13 @@ h2::before,h2::after{content:"";flex:1;height:1px;background:var(--line)}
 footer{text-align:center;margin-top:40px}
 footer img{width:120px;opacity:.85}
 .empty{display:none}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{--oh:#9B5DE5}
+.home.open{grid-template-rows:1fr auto;border-color:var(--oh);box-shadow:0 0 0 1px var(--oh),0 0 16px -6px var(--oh);animation:ohGlow 2.6s ease-in-out infinite}
+.home.open:hover,.home.open:focus-visible{border-color:var(--oh)}
+@keyframes ohGlow{50%{box-shadow:0 0 0 1px var(--oh),0 0 26px 0 var(--oh)}}
+.oh{grid-column:1/-1;background:var(--oh);color:#fff;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:7px 12px;text-align:center}
+.oh span{opacity:.85;font-weight:500;letter-spacing:.06em;text-transform:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -113,8 +119,15 @@ footer img{width:120px;opacity:.85}
     // pinned homes first (client's order), then the newest fill the rest
     const hidden=L.hidden||[];
     const live=(feed.listings||[]).filter(h=>h.status!=='sold'&&h.status!=='off'&&!hidden.includes(h.id)).sort((a,b)=>String(b.listed).localeCompare(String(a.listed)));
+    // open houses that haven't finished yet (client's time zone)
+    const tz=S.timeZone||'America/Vancouver';
+    const nowLocal=new Intl.DateTimeFormat('sv-SE',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date()).replace(' ','T');
+    const OH=L.openHouses||{};
+    const openNow=id=>{const o=OH[id];return o&&o.date&&`${o.date}T${o.end||o.start||'23:59'}`>nowLocal};
+    // pinned first (her order), then homes with an open house coming up, then newest
     const pins=(L.pinned||[]).map(id=>live.find(h=>h.id===id)).filter(Boolean);
-    const homes=[...pins,...live.filter(h=>!pins.includes(h))].slice(0,max);
+    const opens=live.filter(h=>!pins.includes(h)&&openNow(h.id));
+    const homes=[...pins,...opens,...live.filter(h=>!pins.includes(h)&&!opens.includes(h))].slice(0,max);
     const newest=live[0]&&live[0].id;
     $('newHead').textContent=L.heading||'New listings';
     $('newWrap').classList.toggle('empty',!homes.length);
@@ -128,7 +141,15 @@ footer img{width:120px;opacity:.85}
       info.append(el('p','addr',h.address),el('p','area',h.area||''));
       const m=el('div','meta');m.append(el('span','price',h.price||''));
       if(h.beds||h.baths)m.append(el('span','spec',(h.beds?h.beds+' bed':'')+(h.beds&&h.baths?' · ':'')+(h.baths?h.baths+' bath':'')));
-      info.append(m);a.append(pic,info);$('listings').append(a);
+      info.append(m);a.append(pic,info);
+      if(openNow(h.id)){
+        const o=OH[h.id];a.classList.add('open');
+        const day=new Date(o.date+'T12:00:00').toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'});
+        const tm=v=>{if(!v)return'';let[hh,mm]=v.split(':').map(Number);const ap=hh>=12?'PM':'AM';hh=hh%12||12;return hh+(mm?':'+String(mm).padStart(2,'0'):'')+' '+ap};
+        const when=o.start?(o.end?tm(o.start).replace(/ (AM|PM)$/,tm(o.start).slice(-2)===tm(o.end).slice(-2)?'':' $1')+'–'+tm(o.end):tm(o.start)):'';
+        const band=el('div','oh','Open house ');band.append(el('span',null,'· '+day+(when?' · '+when:'')));a.append(band);
+      }
+      $('listings').append(a);
     });
 
     $('links').textContent='';

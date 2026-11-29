@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — client editor · Version 6 (stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
+  Auto Link in Bio — client editor · Version 7 (open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
   Served by the Worker at /<client>/editor?k=<editor key> (the client's
   NSB CRM menu link). The Worker fills in data-client and data-key.
   Saves through the Worker: POST /settings/<client>, POST /upload/<client>.
@@ -42,6 +42,11 @@ input{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border
 .home{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .home:first-child{border-top:0}
 .home .st{font-size:12px;color:var(--mute)}
+.home .st.oh{color:#7b3fc4;font-weight:500}
+.ohBtn{min-height:32px;padding:0 10px;font-size:13px;border-color:var(--line)}
+.ohBtn.on{border-color:#7b3fc4;color:#7b3fc4}
+.home{grid-template-columns:auto minmax(0,1fr) auto auto auto}
+.ohRow{display:flex;gap:10px;flex-wrap:wrap}.ohRow .field{flex:1;min-width:120px}
 .pin{min-height:32px;padding:0 10px;font-size:13px;border-color:var(--line)}
 .pin.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .home.off b,.home.off .st{opacity:.45}
@@ -142,6 +147,18 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
   </div>
 </div>
 
+<div class="dialog" id="ohDlg" role="dialog" aria-modal="true" aria-labelledby="ohT">
+  <div class="box">
+    <h3 id="ohT">Open house</h3>
+    <div style="color:var(--mute);font-size:14px;margin-bottom:12px" id="ohHome"></div>
+    <div class="field"><label for="ohDate">Date</label><input type="date" id="ohDate"></div>
+    <div class="ohRow"><div class="field"><label for="ohStart">Starts</label><input type="time" id="ohStart" step="900"></div><div class="field"><label for="ohEnd">Ends</label><input type="time" id="ohEnd" step="900"></div></div>
+    <div style="color:var(--mute);font-size:13px">The home glows purple on your page and moves up. It disappears by itself once the open house is over.</div>
+    <div class="msg err" id="ohMsg"></div>
+    <div class="row"><button type="button" id="ohClear">Remove</button><span style="flex:1"></span><button type="button" id="ohNo">Cancel</button><button class="primary" type="button" id="ohYes">Save</button></div>
+  </div>
+</div>
+
 <div class="dialog" id="setDlg" role="dialog" aria-modal="true" aria-labelledby="setT">
   <div class="box">
     <h3 id="setT">Settings</h3>
@@ -175,7 +192,7 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
 
   const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'link';
   const okUrl=u=>/^(https:\/\/|tel:|mailto:)/.test(u);
-  const editable=s=>({profile:{name:s.profile.name,title:s.profile.title,photo:s.profile.photo},links:s.links.map(l=>({id:l.id,label:l.label,url:l.url})),listings:{pinned:[...((s.listings&&s.listings.pinned)||[])],hidden:[...((s.listings&&s.listings.hidden)||[])],newTag:!(s.listings&&s.listings.newTag===false),max:Number((s.listings&&s.listings.max)||3),newDays:Number((s.listings&&s.listings.newDays)||14)}});
+  const editable=s=>({profile:{name:s.profile.name,title:s.profile.title,photo:s.profile.photo},links:s.links.map(l=>({id:l.id,label:l.label,url:l.url})),listings:{pinned:[...((s.listings&&s.listings.pinned)||[])],hidden:[...((s.listings&&s.listings.hidden)||[])],newTag:!(s.listings&&s.listings.newTag===false),max:Number((s.listings&&s.listings.max)||3),newDays:Number((s.listings&&s.listings.newDays)||14),openHouses:JSON.parse(JSON.stringify((s.listings&&s.listings.openHouses)||{}))}});
   let live=[];
   const dirty=()=>JSON.stringify(editable(draft))!==JSON.stringify(editable(saved));
 
@@ -184,6 +201,19 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
     $('publish').disabled=!dirty();
     status(dirty()?'Unpublished changes':'All changes live');
     if(ready)$('frame').contentWindow.postMessage({type:'alib-preview',settings:editable(draft)},'*');
+  };
+
+  // open houses: one date + start/end time per home
+  const ohLabel=o=>{const d=new Date(o.date+'T12:00:00').toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'});const tm=v=>{if(!v)return'';let[hh,mm]=v.split(':').map(Number);const ap=hh>=12?'PM':'AM';hh=hh%12||12;return hh+(mm?':'+String(mm).padStart(2,'0'):'')+' '+ap};return d+(o.start?', '+tm(o.start)+(o.end?'–'+tm(o.end):''):'')};
+  let ohFor=null;
+  const openOH=h=>{ohFor=h;const o=draft.listings.openHouses[h.id]||{};$('ohHome').textContent=h.address;$('ohDate').value=o.date||'';$('ohStart').value=o.start||'';$('ohEnd').value=o.end||'';$('ohMsg').textContent='';$('ohClear').hidden=!o.date;$('ohDlg').classList.add('on');$('ohDate').focus()};
+  $('ohNo').onclick=()=>$('ohDlg').classList.remove('on');
+  $('ohClear').onclick=()=>{delete draft.listings.openHouses[ohFor.id];$('ohDlg').classList.remove('on');drawHomes();refresh()};
+  $('ohYes').onclick=()=>{
+    const date=$('ohDate').value,start=$('ohStart').value,end=$('ohEnd').value;
+    if(!date){$('ohMsg').textContent='Pick a date.';return}
+    if(start&&end&&end<=start){$('ohMsg').textContent='The end time needs to be after the start.';return}
+    draft.listings.openHouses[ohFor.id]={date,start,end};$('ohDlg').classList.remove('on');drawHomes();refresh();
   };
 
   // homes: every live listing. Pinned first (her order), then newest; hidden ones at the bottom
@@ -205,6 +235,9 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
       pin.onclick=()=>{if(isPin)pinned.splice(pi,1);else pinned.push(h.id);drawHomes();refresh()};
       const txt=el('div');txt.append(el('b',null,h.address),document.createTextNode(' · '+(h.price||'')));
       txt.append(el('div','st',isHid?'Hidden from your page':isPin?'Pinned, stays in this spot':'Automatic, newest first'));
+      const o=draft.listings.openHouses[h.id];
+      if(o&&o.date)txt.append(el('div','st oh','Open house '+ohLabel(o)));
+      const ohb=el('button','ohBtn'+(o&&o.date?' on':''),'Open house');ohb.type='button';ohb.disabled=isHid;ohb.onclick=()=>openOH(h);
       const acts=el('div','acts');
       if(isPin){
         const up=el('button','icon','↑');up.title='Move up';up.disabled=pi===0;up.onclick=()=>{pinned.splice(pi-1,0,pinned.splice(pi,1)[0]);drawHomes();refresh()};
@@ -213,7 +246,7 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
       }
       const hide=el('button','hide',isHid?'Show':'Hide');hide.type='button';hide.title=isHid?'Put this home back on your page':'Keep this home off your page';
       hide.onclick=()=>{if(isHid)hidden.splice(hidden.indexOf(h.id),1);else{hidden.push(h.id);if(isPin)pinned.splice(pi,1)}drawHomes();refresh()};
-      row.append(pin,txt,acts,hide);hb.append(row);
+      row.append(pin,txt,acts,ohb,hide);hb.append(row);
     });
   };
 
@@ -354,7 +387,7 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
     $('dlg').classList.add('on');$('dlgYes').focus();
   };
   $('dlgNo').onclick=()=>$('dlg').classList.remove('on');
-  addEventListener('keydown',e=>{if(e.key==='Escape'){['dlg','cropDlg','setDlg'].forEach(d=>$(d).classList.remove('on'))}});
+  addEventListener('keydown',e=>{if(e.key==='Escape'){['dlg','cropDlg','setDlg','ohDlg'].forEach(d=>$(d).classList.remove('on'))}});
   $('dlgYes').onclick=async()=>{
     $('dlg').classList.remove('on');status('Publishing…');$('publish').disabled=true;
     draft.links.forEach(l=>{if(/^link-/.test(l.id)&&l.label)l.id=slug(l.label)+'-'+l.id.slice(5)});
@@ -370,7 +403,7 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
   (async()=>{
     try{
       const s=await fetch(API+'/settings/'+client,{cache:'no-store'}).then(r=>r.json());
-      s.links=s.links||[];s.listings=s.listings||{};s.listings.pinned=s.listings.pinned||[];s.listings.hidden=s.listings.hidden||[];s.listings.newTag=s.listings.newTag!==false;s.listings.max=Number(s.listings.max||3);s.listings.newDays=Number(s.listings.newDays||14);
+      s.links=s.links||[];s.listings=s.listings||{};s.listings.pinned=s.listings.pinned||[];s.listings.hidden=s.listings.hidden||[];s.listings.newTag=s.listings.newTag!==false;s.listings.max=Number(s.listings.max||3);s.listings.newDays=Number(s.listings.newDays||14);s.listings.openHouses=s.listings.openHouses||{};
       saved=JSON.parse(JSON.stringify(s));draft=JSON.parse(JSON.stringify(s));
       $('name').value=s.profile.name||'';$('title').value=s.profile.title||'';$('photoPrev').src=s.profile.photo||'';
       drawLinks();
