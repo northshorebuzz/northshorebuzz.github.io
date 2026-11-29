@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — client editor · Version 4 (hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
+  Auto Link in Bio — client editor · Version 5 (click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
   Served by the Worker at /<client>/editor?k=<editor key> (the client's
   NSB CRM menu link). The Worker fills in data-client and data-key.
   Saves through the Worker: POST /settings/<client>, POST /upload/<client>.
@@ -75,6 +75,13 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
 .zoomRow{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
 .zoomRow input{flex:1;padding:0;border:0}
 .photoBtns{display:flex;gap:6px;flex-wrap:wrap}
+.prevHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.prevHead h2{margin:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:32px;padding:0 12px;font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg+select{min-height:32px;padding:4px 8px;font-size:14px}
+.statNote{font-size:12px;color:var(--mute);margin:-6px 0 10px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -115,7 +122,10 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
   </div>
 
   <aside class="preview">
-    <h2>Preview</h2>
+    <div class="prevHead"><h2>Preview</h2>
+      <div><span class="seg" role="group" aria-label="Click stats"><button type="button" id="stTotal" aria-pressed="false">Total</button><button type="button" id="stMonth" aria-pressed="false">Monthly</button></span>
+      <select id="stPick" hidden aria-label="Month"></select></div></div>
+    <div class="statNote" id="statNote" hidden></div>
     <div class="phone"><iframe id="frame" title="Preview"></iframe></div>
   </aside>
 </div>
@@ -260,6 +270,38 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
     const cx=(S/2-C.x)/old,cy=(S/2-C.y)/old; // keep the centre where it was
     C.x=S/2-cx*now;C.y=S/2-cy*now;C.zoom.dataset.last=C.zoom.value;place();
   });
+  // click stats: Total or Monthly, shown beside each row in the preview
+  let clicks=null,mode=null;
+  const monthName=m=>new Date(m+'-01T12:00:00').toLocaleString('en-CA',{month:'long',year:'numeric'});
+  const sendStats=()=>{
+    let counts=null;
+    if(mode&&clicks){
+      counts={};
+      const months=mode==='total'?Object.keys(clicks):[$('stPick').value];
+      months.forEach(m=>Object.entries(clicks[m]||{}).forEach(([id,n])=>counts[id]=(counts[id]||0)+n));
+    }
+    $('stTotal').setAttribute('aria-pressed',String(mode==='total'));$('stMonth').setAttribute('aria-pressed',String(mode==='month'));
+    $('stPick').hidden=mode!=='month';
+    const note=$('statNote');note.hidden=!mode;
+    if(mode)note.textContent=(mode==='total'?'All clicks since tracking started':'Clicks in '+monthName($('stPick').value))+'. Counts include tests.';
+    if(ready)$('frame').contentWindow.postMessage({type:'alib-stats',counts},'*');
+  };
+  const loadStats=async()=>{
+    if(clicks)return true;
+    try{
+      const r=await fetch(API+'/stats/'+client,{headers:{'X-Edit-Key':key},cache:'no-store'});
+      const j=await r.json();if(!r.ok)throw 0;
+      clicks=j.clicks||{};
+      const now=new Date().toISOString().slice(0,7);
+      const months=[...new Set([now,...Object.keys(clicks)])].sort().reverse();
+      $('stPick').textContent='';months.forEach(m=>{const o=el('option',null,monthName(m));o.value=m;$('stPick').append(o)});
+      return true;
+    }catch{status("Couldn't load click stats");return false}
+  };
+  $('stTotal').onclick=async()=>{mode=mode==='total'?null:'total';if(mode&&!(await loadStats()))mode=null;sendStats()};
+  $('stMonth').onclick=async()=>{mode=mode==='month'?null:'month';if(mode&&!(await loadStats()))mode=null;sendStats()};
+  $('stPick').onchange=sendStats;
+
   $('cropNo').onclick=()=>$('cropDlg').classList.remove('on');
   $('cropYes').onclick=async()=>{
     $('cropDlg').classList.remove('on');
@@ -305,7 +347,7 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
     }catch(err){status(err.message);$('publish').disabled=false}
   };
   addEventListener('beforeunload',e=>{if(draft&&dirty()){e.preventDefault();e.returnValue=''}});
-  addEventListener('message',e=>{if(e.data&&e.data.type==='alib-ready'){ready=true;refresh()}});
+  addEventListener('message',e=>{if(e.data&&e.data.type==='alib-ready'){ready=true;refresh();if(mode)sendStats()}});
 
   (async()=>{
     try{

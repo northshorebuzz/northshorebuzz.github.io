@@ -1,5 +1,5 @@
 /* ============================================================
-   AUTO LINK IN BIO WORKER (Version 4) — Cloudflare Worker
+   AUTO LINK IN BIO WORKER (Version 5) — Cloudflare Worker
    Worker name: nsb-auto-link-in-bio
    Address: https://nsb-auto-link-in-bio.buzz-026.workers.dev
    Reference copy only. The running copy lives in Cloudflare.
@@ -16,7 +16,8 @@
                                  the link or listing with that id. Only
                                  URLs from the client's own settings or
                                  listings, never a URL in the request.
-     GET  /stats/<client>        click counts by month. Needs the write key.
+     GET  /stats/<client>        click counts by month. Needs the write key
+                                 or the client's editor key (X-Edit-Key).
      GET  /<client>/editor?k=KEY the client's editor (nsb/auto-link-in-bio/
                                  editor.html). KEY = KV editkey:<client>.
                                  This URL is the client's NSB CRM menu link.
@@ -47,6 +48,7 @@
    V2 (Nov 29, 2026): client editor, live settings in KV, photo upload.
    V3 (Nov 29, 2026): pinned listings (order kept, newest fill the rest).
    V4 (Nov 29, 2026): hidden listings, New label switch, homes-shown count.
+   V5 (Nov 29, 2026): editor can read its own client's click stats.
    ============================================================ */
 
 const ROOT = 'https://northshorebuzz.github.io/';
@@ -214,7 +216,7 @@ export default {
     }
 
     if (route === 'stats' && req.method === 'GET') {
-      if (!authed(req, env)) return json(401, { error: 'key needed' });
+      if (!authed(req, env) && !(await editOk(req, env, client))) return json(401, { error: 'key needed' });
       const out = {};
       let cursor;
       do {
