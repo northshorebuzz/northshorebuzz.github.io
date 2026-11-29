@@ -1,0 +1,39 @@
+{
+  "_about": "Auto Link in Bio settings for Tansy Sverre · Version 1. Loaded by nsb/auto-link-in-bio/index.html?c=tansy. Colours name Brand Hub colours (or a one-off #hex). No secrets here.",
+  "client": "tansy",
+  "locationId": "gjbfEVD4yOjW0MzRQBif",
+  "brandFile": "nsb/brand/brands/gjbfEVD4yOjW0MzRQBif.json",
+  "worker": "",
+  "profile": {
+    "name": "Tansy Sverre",
+    "title": "North Shore REALTOR®",
+    "photo": "https://assets.cdn.filesafe.space/gjbfEVD4yOjW0MzRQBif/media/6ac7a4f636f417f10ece7bcb.jpg",
+    "logo": "nsb/brand/assets/tansy/logo-white.svg"
+  },
+  "colours": {
+    "background": "Deep Teal",
+    "name": "#FFFFFF",
+    "title": "Tide Blue",
+    "button": "Tide Blue",
+    "buttonText": "#FFFFFF",
+    "accent": "Summit Gold"
+  },
+  "listings": {
+    "source": "nsb-crm",
+    "max": 3,
+    "newDays": 14,
+    "heading": "New on the market"
+  },
+  "links": [
+    {
+      "id": "home",
+      "label": "Home",
+      "url": "https://bit.ly/3TwRzBi"
+    },
+    {
+      "id": "contact",
+      "label": "Contact",
+      "url": "https://bit.ly/4yKw8vA"
+    }
+  ]
+}

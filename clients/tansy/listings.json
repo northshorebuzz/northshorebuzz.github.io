@@ -1,0 +1,29 @@
+{
+  "_about": "Starter listings for Tansy · Version 1. Stand-in until the Worker serves listings (fed by the new listing skill, Stage 9b). 'listed' dates are placeholders, not MLS dates.",
+  "listings": [
+    {
+      "id": "4477-summerside-lane",
+      "address": "4477 Summerside Lane",
+      "area": "North Vancouver",
+      "price": "$2,999,000",
+      "beds": 5,
+      "baths": 5,
+      "listed": "2026-11-20",
+      "status": "active",
+      "photo": "https://files.leadconnectorhq.com/file/6b065840306ac23751ed7d30/4477-summerside-05.jpg",
+      "url": "https://bit.ly/48KPW6S"
+    },
+    {
+      "id": "4148-fairway-place",
+      "address": "4148 Fairway Place",
+      "area": "Dollarton, North Vancouver",
+      "price": "$1,950,000",
+      "beds": 3,
+      "baths": 3,
+      "listed": "2026-11-05",
+      "status": "active",
+      "photo": "https://assets.cdn.filesafe.space/gjbfEVD4yOjW0MzRQBif/media/6ac82c36195f9172edffd2b5.jpg",
+      "url": "https://bit.ly/4dDUkaB"
+    }
+  ]
+}
