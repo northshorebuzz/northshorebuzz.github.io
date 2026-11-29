@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — client editor · Version 5 (click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
+  Auto Link in Bio — client editor · Version 6 (stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
   Served by the Worker at /<client>/editor?k=<editor key> (the client's
   NSB CRM menu link). The Worker fills in data-client and data-key.
   Saves through the Worker: POST /settings/<client>, POST /upload/<client>.
@@ -25,7 +25,7 @@ button.primary{background:var(--ink);color:#fff}
 button:disabled{opacity:.4;cursor:default}
 button.icon{min-height:36px;min-width:36px;padding:0;border-color:var(--line)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:28px;padding:24px 20px;max-width:1180px;margin:0 auto}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 480px;gap:28px;padding:24px 20px;max-width:1180px;margin:0 auto}
 @media(max-width:860px){.grid{grid-template-columns:1fr}.preview{order:-1}}
 h2{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 12px}
 section{margin-bottom:28px}
@@ -58,8 +58,12 @@ input{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border
 .switch input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
 select{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff}
 .cut{font-size:12px;color:var(--mute);padding:6px 0 2px;border-top:1px dashed var(--line)}
-.preview{position:sticky;top:76px;align-self:start}
-.phone{border:1px solid var(--line);border-radius:28px;overflow:hidden;height:min(760px,calc(100vh - 120px));min-height:520px}
+.preview{align-self:start}
+.phoneWrap{position:relative;width:480px;max-width:100%}
+.statLayer{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.statLayer .ln{position:absolute;height:1px;background:var(--ink)}
+.statLayer .bd{position:absolute;transform:translateY(-50%);background:var(--ink);color:#fff;font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.phone{border:1px solid var(--line);border-radius:28px;overflow:hidden;width:370px;max-width:100%;height:720px}
 .phone iframe{border:0;width:100%;height:100%}
 .msg{font-size:13px;margin-top:6px}
 .msg.err{color:#b00020}
@@ -123,10 +127,10 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
 
   <aside class="preview">
     <div class="prevHead"><h2>Preview</h2>
-      <div><span class="seg" role="group" aria-label="Click stats"><button type="button" id="stTotal" aria-pressed="false">Total</button><button type="button" id="stMonth" aria-pressed="false">Monthly</button></span>
+      <div><span class="seg" role="group" aria-label="Click stats"><button type="button" id="stOff" aria-pressed="true">Stats off</button><button type="button" id="stTotal" aria-pressed="false">Total</button><button type="button" id="stMonth" aria-pressed="false">Monthly</button></span>
       <select id="stPick" hidden aria-label="Month"></select></div></div>
     <div class="statNote" id="statNote" hidden></div>
-    <div class="phone"><iframe id="frame" title="Preview"></iframe></div>
+    <div class="phoneWrap"><div class="phone" id="phone"><iframe id="frame" title="Preview" scrolling="no"></iframe></div><div class="statLayer" id="statLayer"></div></div>
   </aside>
 </div>
 
@@ -141,8 +145,10 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
 <div class="dialog" id="setDlg" role="dialog" aria-modal="true" aria-labelledby="setT">
   <div class="box">
     <h3 id="setT">Settings</h3>
-    <div class="set"><div><label for="newTag" style="color:var(--ink);font-size:15px;margin:0">"New" label</label><small>Gold tag on your newest home for its first 2 weeks</small></div>
+    <div class="set"><div><label for="newTag" style="color:var(--ink);font-size:15px;margin:0">"New" label</label><small>Gold tag on your newest home</small></div>
       <label class="switch"><input type="checkbox" id="newTag"><span></span></label></div>
+    <div class="set"><div><label for="newWeeks" style="color:var(--ink);font-size:15px;margin:0">"New" label stays for</label><small>Counted from the day the home is listed</small></div>
+      <select id="newWeeks"><option value="1">1 week</option><option value="2">2 weeks</option><option value="3">3 weeks</option><option value="4">4 weeks</option><option value="6">6 weeks</option><option value="8">8 weeks</option></select></div>
     <div class="set"><div><label for="maxHomes" style="color:var(--ink);font-size:15px;margin:0">Homes on your page</label><small>How many homes show above your buttons</small></div>
       <select id="maxHomes"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
     <div class="row"><button class="primary" id="setDone" type="button">Done</button></div>
@@ -169,7 +175,7 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
 
   const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'link';
   const okUrl=u=>/^(https:\/\/|tel:|mailto:)/.test(u);
-  const editable=s=>({profile:{name:s.profile.name,title:s.profile.title,photo:s.profile.photo},links:s.links.map(l=>({id:l.id,label:l.label,url:l.url})),listings:{pinned:[...((s.listings&&s.listings.pinned)||[])],hidden:[...((s.listings&&s.listings.hidden)||[])],newTag:!(s.listings&&s.listings.newTag===false),max:Number((s.listings&&s.listings.max)||3)}});
+  const editable=s=>({profile:{name:s.profile.name,title:s.profile.title,photo:s.profile.photo},links:s.links.map(l=>({id:l.id,label:l.label,url:l.url})),listings:{pinned:[...((s.listings&&s.listings.pinned)||[])],hidden:[...((s.listings&&s.listings.hidden)||[])],newTag:!(s.listings&&s.listings.newTag===false),max:Number((s.listings&&s.listings.max)||3),newDays:Number((s.listings&&s.listings.newDays)||14)}});
   let live=[];
   const dirty=()=>JSON.stringify(editable(draft))!==JSON.stringify(editable(saved));
 
@@ -212,8 +218,9 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
   };
 
   // settings: New label on/off, how many homes show
-  $('setBtn').onclick=()=>{$('newTag').checked=draft.listings.newTag;$('maxHomes').value=String(draft.listings.max);$('setDlg').classList.add('on');$('newTag').focus()};
-  $('newTag').onchange=e=>{draft.listings.newTag=e.target.checked;refresh()};
+  $('setBtn').onclick=()=>{$('newTag').checked=draft.listings.newTag;$('newWeeks').value=String(Math.round(draft.listings.newDays/7));$('newWeeks').disabled=!draft.listings.newTag;$('maxHomes').value=String(draft.listings.max);$('setDlg').classList.add('on');$('newTag').focus()};
+  $('newTag').onchange=e=>{draft.listings.newTag=e.target.checked;$('newWeeks').disabled=!e.target.checked;refresh()};
+  $('newWeeks').onchange=e=>{draft.listings.newDays=Number(e.target.value)*7;refresh()};
   $('maxHomes').onchange=e=>{draft.listings.max=Number(e.target.value);drawHomes();refresh()};
   $('setDone').onclick=()=>$('setDlg').classList.remove('on');
 
@@ -273,18 +280,28 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
   // click stats: Total or Monthly, shown beside each row in the preview
   let clicks=null,mode=null;
   const monthName=m=>new Date(m+'-01T12:00:00').toLocaleString('en-CA',{month:'long',year:'numeric'});
+  let rows=[];
+  const drawStats=()=>{
+    const layer=$('statLayer');layer.textContent='';
+    if(!mode||!clicks)return;
+    const counts={};
+    const months=mode==='total'?Object.keys(clicks):[$('stPick').value];
+    months.forEach(m=>Object.entries(clicks[m]||{}).forEach(([id,n])=>counts[id]=(counts[id]||0)+n));
+    const edge=$('phone').offsetWidth;
+    rows.forEach(r=>{
+      const n=counts[r.id]||0;
+      const ln=el('div','ln');Object.assign(ln.style,{left:(r.right-6)+'px',top:r.y+'px',width:(edge-r.right+22)+'px'});
+      const bd=el('div','bd',n+(n===1?' click':' clicks'));Object.assign(bd.style,{left:(edge+18)+'px',top:r.y+'px'});
+      layer.append(ln,bd);
+    });
+  };
   const sendStats=()=>{
-    let counts=null;
-    if(mode&&clicks){
-      counts={};
-      const months=mode==='total'?Object.keys(clicks):[$('stPick').value];
-      months.forEach(m=>Object.entries(clicks[m]||{}).forEach(([id,n])=>counts[id]=(counts[id]||0)+n));
-    }
+    $('stOff').setAttribute('aria-pressed',String(!mode));
     $('stTotal').setAttribute('aria-pressed',String(mode==='total'));$('stMonth').setAttribute('aria-pressed',String(mode==='month'));
     $('stPick').hidden=mode!=='month';
     const note=$('statNote');note.hidden=!mode;
     if(mode)note.textContent=(mode==='total'?'All clicks since tracking started':'Clicks in '+monthName($('stPick').value))+'. Counts include tests.';
-    if(ready)$('frame').contentWindow.postMessage({type:'alib-stats',counts},'*');
+    drawStats();
   };
   const loadStats=async()=>{
     if(clicks)return true;
@@ -298,8 +315,9 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
       return true;
     }catch{status("Couldn't load click stats");return false}
   };
-  $('stTotal').onclick=async()=>{mode=mode==='total'?null:'total';if(mode&&!(await loadStats()))mode=null;sendStats()};
-  $('stMonth').onclick=async()=>{mode=mode==='month'?null:'month';if(mode&&!(await loadStats()))mode=null;sendStats()};
+  $('stOff').onclick=()=>{mode=null;sendStats()};
+  $('stTotal').onclick=async()=>{mode='total';if(mode&&!(await loadStats()))mode=null;sendStats()};
+  $('stMonth').onclick=async()=>{mode='month';if(mode&&!(await loadStats()))mode=null;sendStats()};
   $('stPick').onchange=sendStats;
 
   $('cropNo').onclick=()=>$('cropDlg').classList.remove('on');
@@ -347,12 +365,12 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
     }catch(err){status(err.message);$('publish').disabled=false}
   };
   addEventListener('beforeunload',e=>{if(draft&&dirty()){e.preventDefault();e.returnValue=''}});
-  addEventListener('message',e=>{if(e.data&&e.data.type==='alib-ready'){ready=true;refresh();if(mode)sendStats()}});
+  addEventListener('message',e=>{if(!e.data)return;if(e.data.type==='alib-ready'){ready=true;refresh()}if(e.data.type==='alib-rows'){rows=e.data.rows||[];$('phone').style.height=Math.max(520,e.data.height||0)+'px';drawStats()}});
 
   (async()=>{
     try{
       const s=await fetch(API+'/settings/'+client,{cache:'no-store'}).then(r=>r.json());
-      s.links=s.links||[];s.listings=s.listings||{};s.listings.pinned=s.listings.pinned||[];s.listings.hidden=s.listings.hidden||[];s.listings.newTag=s.listings.newTag!==false;s.listings.max=Number(s.listings.max||3);
+      s.links=s.links||[];s.listings=s.listings||{};s.listings.pinned=s.listings.pinned||[];s.listings.hidden=s.listings.hidden||[];s.listings.newTag=s.listings.newTag!==false;s.listings.max=Number(s.listings.max||3);s.listings.newDays=Number(s.listings.newDays||14);
       saved=JSON.parse(JSON.stringify(s));draft=JSON.parse(JSON.stringify(s));
       $('name').value=s.profile.name||'';$('title').value=s.profile.title||'';$('photoPrev').src=s.profile.photo||'';
       drawLinks();

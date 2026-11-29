@@ -1,5 +1,5 @@
 /* ============================================================
-   AUTO LINK IN BIO WORKER (Version 5) — Cloudflare Worker
+   AUTO LINK IN BIO WORKER (Version 6) — Cloudflare Worker
    Worker name: nsb-auto-link-in-bio
    Address: https://nsb-auto-link-in-bio.buzz-026.workers.dev
    Reference copy only. The running copy lives in Cloudflare.
@@ -24,7 +24,7 @@
      GET  /settings/<client>     live settings (KV, else GitHub settings.json)
      POST /settings/<client>     editor saves name, title, photo, buttons,
                                  listings.pinned (order), .hidden, .newTag,
-                                 .max (homes shown, 1-6).
+                                 .max (homes shown, 1-6), .newDays (1-90).
                                  Header X-Edit-Key. Last 10 saves kept in
                                  KV history:<client> for undo.
      POST /upload/<client>       editor photo upload into the client's NSB
@@ -49,6 +49,7 @@
    V3 (Nov 29, 2026): pinned listings (order kept, newest fill the rest).
    V4 (Nov 29, 2026): hidden listings, New label switch, homes-shown count.
    V5 (Nov 29, 2026): editor can read its own client's click stats.
+   V6 (Nov 29, 2026): how long the New label stays (newDays).
    ============================================================ */
 
 const ROOT = 'https://northshorebuzz.github.io/';
@@ -163,7 +164,8 @@ export default {
       const L0 = cur.listings || {}, Lb = b.listings || {};
       const newTag = typeof Lb.newTag === 'boolean' ? Lb.newTag : L0.newTag !== false;
       const max = Math.min(6, Math.max(1, Math.round(Number(Lb.max || L0.max || 3)) || 3));
-      const next = { ...cur, profile: { ...cur.profile, name, title, photo: photo || cur.profile.photo }, links, listings: { ...L0, pinned: pinned.filter(x => !hidden.includes(x)), hidden, newTag, max } };
+      const newDays = Math.min(90, Math.max(1, Math.round(Number(Lb.newDays || L0.newDays || 14)) || 14));
+      const next = { ...cur, profile: { ...cur.profile, name, title, photo: photo || cur.profile.photo }, links, listings: { ...L0, pinned: pinned.filter(x => !hidden.includes(x)), hidden, newTag, max, newDays } };
       const hist = (await env.ALIB.get('history:' + client, 'json')) || [];
       hist.unshift({ at: new Date().toISOString(), settings: cur });
       await env.ALIB.put('history:' + client, JSON.stringify(hist.slice(0, 10)));

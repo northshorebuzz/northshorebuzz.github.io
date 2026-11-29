@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — shared page · Version 5 (click-count badges when the editor turns stats on; V4 hide/New switch)
+  Auto Link in Bio — shared page · Version 6 (reports its height and row positions to the editor; stats drawn by the editor outside the phone)
   One page for every client. Loads:
     clients/<client>/settings.json   (name, photo, colour roles, links, listing feed)
     nsb/brand/brands/<locationId>.json  (Brand Hub: colours by name)
@@ -57,13 +57,6 @@ h2::before,h2::after{content:"";flex:1;height:1px;background:var(--line)}
 footer{text-align:center;margin-top:40px}
 footer img{width:120px;opacity:.85}
 .empty{display:none}
-.home,.btn{position:relative}
-.stat{position:absolute;top:50%;right:-10px;transform:translate(100%,-50%);display:flex;align-items:center;gap:0;pointer-events:none;z-index:3}
-.stat::before{content:"";width:14px;height:1px;background:var(--accent)}
-.stat b{background:var(--accent);color:#fff;font:600 11px/1 var(--font);letter-spacing:0;text-transform:none;padding:5px 8px;border-radius:999px;white-space:nowrap}
-.wrap.stats{max-width:none;margin:0 88px 0 0}
-.wrap.stats .home{overflow:visible}
-.wrap.stats .home .pic{border-radius:14px 0 0 14px;overflow:hidden}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -91,15 +84,14 @@ footer img{width:120px;opacity:.85}
   const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
   const get=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()});
   const abs=(u,base)=>/^(https?:|data:)/.test(u||'')?u:ROOT+(base||'')+(u||'');
-  let base=null,brand={colours:[]},feed={listings:[]},stats=null;
-  // editor only: click counts drawn beside each home and button
-  const drawStats=()=>{
-    document.querySelectorAll('.stat').forEach(s=>s.remove());
-    document.querySelector('.wrap').classList.toggle('stats',!!stats);
-    if(!stats)return;
-    document.querySelectorAll('[data-id]').forEach(a=>{const n=stats[a.dataset.id]||0;const s=el('span','stat');s.append(el('b',null,n+(n===1?' click':' clicks')));a.append(s)});
+  let base=null,brand={colours:[]},feed={listings:[]};
+  // inside the editor: tell it the page height and where each home and button sits
+  const report=()=>{
+    if(window.parent===window)return;
+    const rows=[...document.querySelectorAll('[data-id]')].map(a=>{const r=a.getBoundingClientRect();return{id:a.dataset.id,right:r.right,y:r.top+r.height/2}});
+    window.parent.postMessage({type:'alib-rows',height:document.documentElement.scrollHeight,rows},'*');
   };
-
+  if(window.parent!==window){new ResizeObserver(report).observe(document.body);addEventListener('load',report)}
   const render=S=>{
     // colour role -> Brand Hub colour name, or a one-off hex
     const colour=v=>{if(!v)return null;if(/^#/.test(v))return v;const c=(brand.colours||[]).find(c=>c.name.toLowerCase()===String(v).toLowerCase());return c?c.hex:null};
@@ -141,7 +133,7 @@ footer img{width:120px;opacity:.85}
 
     $('links').textContent='';
     (S.links||[]).forEach(l=>{const a=el('a','btn',l.label);a.href=go(l.id,l.url);a.dataset.id=l.id;$('links').append(a)});
-    drawStats();
+    requestAnimationFrame(report);
   };
 
   const run=async()=>{
@@ -155,7 +147,6 @@ footer img{width:120px;opacity:.85}
     if(window.parent!==window)window.parent.postMessage({type:'alib-ready'},'*');
   };
   // editor preview: the editor sends draft settings, the page redraws (nothing saved)
-  addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.type==='alib-stats'){stats=e.data.counts||null;drawStats()}});
   addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.type==='alib-preview'&&base)render({...base,...e.data.settings,profile:{...base.profile,...(e.data.settings.profile||{})},listings:{...base.listings,...(e.data.settings.listings||{})}})});
   run().catch(err=>{console.error('[auto-link-in-bio]',err);$('name').textContent='Link not set up yet'});
 }
