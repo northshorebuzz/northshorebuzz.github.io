@@ -35,5 +35,13 @@
       "label": "Contact",
       "url": "https://tansysverre.com/contact"
     }
-  ]
+  ],
+  "utm": {
+    "source": "instagram",
+    "medium": "link_in_bio",
+    "campaign": "auto_link_in_bio",
+    "domains": [
+      "tansysverre.com"
+    ]
+  }
 }

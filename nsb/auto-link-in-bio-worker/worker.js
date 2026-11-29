@@ -1,5 +1,5 @@
 /* ============================================================
-   AUTO LINK IN BIO WORKER (Version 7) — Cloudflare Worker
+   AUTO LINK IN BIO WORKER (Version 8) — Cloudflare Worker
    Worker name: nsb-auto-link-in-bio
    Address: https://nsb-auto-link-in-bio.buzz-026.workers.dev
    Reference copy only. The running copy lives in Cloudflare.
@@ -52,6 +52,8 @@
    V5 (Nov 29, 2026): editor can read its own client's click stats.
    V6 (Nov 29, 2026): how long the New label stays (newDays).
    V7 (Nov 29, 2026): open houses per listing.
+   V8 (Nov 29, 2026): adds UTMs (settings.utm) to clicks going to the
+     client's own site; utm_content = the button or home id.
    ============================================================ */
 
 const ROOT = 'https://northshorebuzz.github.io/';
@@ -83,6 +85,22 @@ async function listingsFor(env, client) {
 const authed = (req, env) => !!env.WRITE_KEY && req.headers.get('Authorization') === 'Bearer ' + env.WRITE_KEY;
 const safeUrl = (u) => typeof u === 'string' && /^https:\/\//.test(u) && u.length < 2000;
 const month = () => new Date().toISOString().slice(0, 7);
+// settings.utm = { source, medium, campaign, domains: ['tansysverre.com'] }
+// Only links to those domains get tagged, and never if they already carry UTMs.
+const withUtm = (u, s, id) => {
+  try {
+    const U = (s && s.utm) || {};
+    if (!U.source || !/^https:\/\//.test(u)) return u;
+    const x = new URL(u);
+    if (!(U.domains || []).some(d => x.hostname === d || x.hostname.endsWith('.' + d))) return u;
+    if (x.searchParams.has('utm_source')) return u;
+    x.searchParams.set('utm_source', U.source);
+    if (U.medium) x.searchParams.set('utm_medium', U.medium);
+    if (U.campaign) x.searchParams.set('utm_campaign', U.campaign);
+    x.searchParams.set('utm_content', id);
+    return x.toString();
+  } catch { return u; }
+};
 
 function cleanListing(h) {
   const id = String(h.id || '').toLowerCase();
@@ -225,7 +243,8 @@ export default {
       const key = `clicks:${client}:${month()}:${id}`;
       const n = Number(await env.ALIB.get(key)) || 0;
       await env.ALIB.put(key, String(n + 1));   // close enough for link-in-bio volumes
-      return Response.redirect(dest, 302);
+      let s = {}; try { s = await settingsFor(env, client); } catch { }
+      return Response.redirect(withUtm(dest, s, id), 302);
     }
 
     if (route === 'stats' && req.method === 'GET') {

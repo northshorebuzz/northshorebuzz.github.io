@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — shared page · Version 7 (open houses: purple glowing card + date/time band, gone once it's over; V6 editor stats/height)
+  Auto Link in Bio — shared page · Version 8 (open houses glow in the client's accent colour; V7 open houses + date/time band, gone once it's over; V6 editor stats/height)
   One page for every client. Loads:
     clients/<client>/settings.json   (name, photo, colour roles, links, listing feed)
     nsb/brand/brands/<locationId>.json  (Brand Hub: colours by name)
@@ -57,7 +57,7 @@ h2::before,h2::after{content:"";flex:1;height:1px;background:var(--line)}
 footer{text-align:center;margin-top:40px}
 footer img{width:120px;opacity:.85}
 .empty{display:none}
-:root{--oh:#9B5DE5}
+:root{--oh:var(--accent)}
 .home.open{grid-template-rows:1fr auto;border-color:var(--oh);box-shadow:0 0 0 1px var(--oh),0 0 16px -6px var(--oh);animation:ohGlow 2.6s ease-in-out infinite}
 .home.open:hover,.home.open:focus-visible{border-color:var(--oh)}
 @keyframes ohGlow{50%{box-shadow:0 0 0 1px var(--oh),0 0 26px 0 var(--oh)}}
