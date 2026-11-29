@@ -3,7 +3,7 @@
   "client": "tansy",
   "locationId": "gjbfEVD4yOjW0MzRQBif",
   "brandFile": "nsb/brand/brands/gjbfEVD4yOjW0MzRQBif.json",
-  "worker": "",
+  "worker": "https://nsb-auto-link-in-bio.buzz-026.workers.dev",
   "profile": {
     "name": "Tansy Sverre",
     "title": "North Shore REALTOR®",
