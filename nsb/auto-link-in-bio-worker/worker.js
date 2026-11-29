@@ -1,5 +1,5 @@
 /* ============================================================
-   AUTO LINK IN BIO WORKER (Version 3) — Cloudflare Worker
+   AUTO LINK IN BIO WORKER (Version 4) — Cloudflare Worker
    Worker name: nsb-auto-link-in-bio
    Address: https://nsb-auto-link-in-bio.buzz-026.workers.dev
    Reference copy only. The running copy lives in Cloudflare.
@@ -22,7 +22,8 @@
                                  This URL is the client's NSB CRM menu link.
      GET  /settings/<client>     live settings (KV, else GitHub settings.json)
      POST /settings/<client>     editor saves name, title, photo, buttons,
-                                 pinned listing order (listings.pinned).
+                                 listings.pinned (order), .hidden, .newTag,
+                                 .max (homes shown, 1-6).
                                  Header X-Edit-Key. Last 10 saves kept in
                                  KV history:<client> for undo.
      POST /upload/<client>       editor photo upload into the client's NSB
@@ -45,6 +46,7 @@
      an old link out), clicks:<client>:<yyyy-mm>:<id>, clients
    V2 (Nov 29, 2026): client editor, live settings in KV, photo upload.
    V3 (Nov 29, 2026): pinned listings (order kept, newest fill the rest).
+   V4 (Nov 29, 2026): hidden listings, New label switch, homes-shown count.
    ============================================================ */
 
 const ROOT = 'https://northshorebuzz.github.io/';
@@ -151,7 +153,15 @@ export default {
         const v = str(pid, 80).toLowerCase();
         if (ID_RE.test(v) && !pinned.includes(v)) pinned.push(v);
       }
-      const next = { ...cur, profile: { ...cur.profile, name, title, photo: photo || cur.profile.photo }, links, listings: { ...(cur.listings || {}), pinned } };
+      const hidden = [];
+      for (const hid of (b.listings && Array.isArray(b.listings.hidden) ? b.listings.hidden : []).slice(0, 50)) {
+        const v = str(hid, 80).toLowerCase();
+        if (ID_RE.test(v) && !hidden.includes(v)) hidden.push(v);
+      }
+      const L0 = cur.listings || {}, Lb = b.listings || {};
+      const newTag = typeof Lb.newTag === 'boolean' ? Lb.newTag : L0.newTag !== false;
+      const max = Math.min(6, Math.max(1, Math.round(Number(Lb.max || L0.max || 3)) || 3));
+      const next = { ...cur, profile: { ...cur.profile, name, title, photo: photo || cur.profile.photo }, links, listings: { ...L0, pinned: pinned.filter(x => !hidden.includes(x)), hidden, newTag, max } };
       const hist = (await env.ALIB.get('history:' + client, 'json')) || [];
       hist.unshift({ at: new Date().toISOString(), settings: cur });
       await env.ALIB.put('history:' + client, JSON.stringify(hist.slice(0, 10)));

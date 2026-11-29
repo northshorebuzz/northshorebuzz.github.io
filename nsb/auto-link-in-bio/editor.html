@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — client editor · Version 3 (pin + reorder listings; V2 photo crop)
+  Auto Link in Bio — client editor · Version 4 (hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
   Served by the Worker at /<client>/editor?k=<editor key> (the client's
   NSB CRM menu link). The Worker fills in data-client and data-key.
   Saves through the Worker: POST /settings/<client>, POST /upload/<client>.
@@ -39,11 +39,24 @@ input{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border
 @media(max-width:600px){.link{grid-template-columns:1fr}.link .acts{justify-content:flex-end}}
 .homes{border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--mute);font-size:14px}
 .homes b{color:var(--ink);font-weight:500}
-.home{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.home{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .home:first-child{border-top:0}
 .home .st{font-size:12px;color:var(--mute)}
 .pin{min-height:32px;padding:0 10px;font-size:13px;border-color:var(--line)}
 .pin.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.home.off b,.home.off .st{opacity:.45}
+.hide{min-height:32px;padding:0 10px;font-size:13px;border-color:var(--line)}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.set:first-of-type{border-top:0}
+.set small{display:block;color:var(--mute);font-size:13px}
+.switch{position:relative;width:44px;height:26px;flex:none}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.switch span{position:absolute;inset:0;border-radius:13px;background:var(--line);transition:background .15s}
+.switch span::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch input:checked+span{background:var(--ink)}
+.switch input:checked+span::after{transform:translateX(18px)}
+.switch input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+select{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff}
 .cut{font-size:12px;color:var(--mute);padding:6px 0 2px;border-top:1px dashed var(--line)}
 .preview{position:sticky;top:76px;align-self:start}
 .phone{border:1px solid var(--line);border-radius:28px;overflow:hidden;height:min(760px,calc(100vh - 120px));min-height:520px}
@@ -79,7 +92,7 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
       <div class="field photoRow">
         <img id="photoPrev" alt="">
         <div>
-          <div class="photoBtns"><button id="photoBtn" type="button">Change photo</button><button id="adjustBtn" type="button">Adjust</button></div>
+          <div class="photoBtns"><button id="photoBtn" type="button">Change photo</button><button id="adjustBtn" type="button">Adjust</button><button id="setBtn" type="button">Settings</button></div>
           <input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" hidden>
           <div class="msg" id="photoMsg"></div>
         </div>
@@ -115,6 +128,17 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
   </div>
 </div>
 
+<div class="dialog" id="setDlg" role="dialog" aria-modal="true" aria-labelledby="setT">
+  <div class="box">
+    <h3 id="setT">Settings</h3>
+    <div class="set"><div><label for="newTag" style="color:var(--ink);font-size:15px;margin:0">"New" label</label><small>Gold tag on your newest home for its first 2 weeks</small></div>
+      <label class="switch"><input type="checkbox" id="newTag"><span></span></label></div>
+    <div class="set"><div><label for="maxHomes" style="color:var(--ink);font-size:15px;margin:0">Homes on your page</label><small>How many homes show above your buttons</small></div>
+      <select id="maxHomes"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+    <div class="row"><button class="primary" id="setDone" type="button">Done</button></div>
+  </div>
+</div>
+
 <div class="dialog" id="cropDlg" role="dialog" aria-modal="true" aria-labelledby="cropT">
   <div class="box">
     <h3 id="cropT">Position your photo</h3>
@@ -135,8 +159,8 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
 
   const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'link';
   const okUrl=u=>/^(https:\/\/|tel:|mailto:)/.test(u);
-  const editable=s=>({profile:{name:s.profile.name,title:s.profile.title,photo:s.profile.photo},links:s.links.map(l=>({id:l.id,label:l.label,url:l.url})),listings:{pinned:[...((s.listings&&s.listings.pinned)||[])]}});
-  let live=[], max=3;
+  const editable=s=>({profile:{name:s.profile.name,title:s.profile.title,photo:s.profile.photo},links:s.links.map(l=>({id:l.id,label:l.label,url:l.url})),listings:{pinned:[...((s.listings&&s.listings.pinned)||[])],hidden:[...((s.listings&&s.listings.hidden)||[])],newTag:!(s.listings&&s.listings.newTag===false),max:Number((s.listings&&s.listings.max)||3)}});
+  let live=[];
   const dirty=()=>JSON.stringify(editable(draft))!==JSON.stringify(editable(saved));
 
   const status=t=>$('status').textContent=t;
@@ -146,30 +170,42 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
     if(ready)$('frame').contentWindow.postMessage({type:'alib-preview',settings:editable(draft)},'*');
   };
 
-  // homes: pinned ones first in her order, the newest fill the rest of the top N
+  // homes: every live listing. Pinned first (her order), then newest; hidden ones at the bottom
   const drawHomes=()=>{
     const hb=$('homes');hb.textContent='';
     if(!live.length){hb.textContent='No homes yet. New listings appear here on their own.';return}
-    const pinned=draft.listings.pinned=draft.listings.pinned.filter(id=>live.some(h=>h.id===id));
-    const order=[...pinned.map(id=>live.find(h=>h.id===id)),...live.filter(h=>!pinned.includes(h.id))];
-    order.forEach((h,i)=>{
-      if(i===max)hb.append(el('div','cut','Not shown on your page right now'));
-      const isPin=pinned.includes(h.id),pi=pinned.indexOf(h.id);
-      const row=el('div','home');
-      const pin=el('button','pin'+(isPin?' on':''),isPin?'Pinned':'Pin');pin.type='button';
+    const Ls=draft.listings, max=Ls.max;
+    Ls.pinned=Ls.pinned.filter(id=>live.some(h=>h.id===id)&&!Ls.hidden.includes(id));
+    const pinned=Ls.pinned, hidden=Ls.hidden;
+    const shown=[...pinned.map(id=>live.find(h=>h.id===id)),...live.filter(h=>!pinned.includes(h.id)&&!hidden.includes(h.id))];
+    const off=live.filter(h=>hidden.includes(h.id));
+    [...shown,...off].forEach((h,i)=>{
+      const isHid=hidden.includes(h.id),isPin=pinned.includes(h.id),pi=pinned.indexOf(h.id);
+      if(i===max&&!isHid)hb.append(el('div','cut','Not shown on your page right now'));
+      if(isHid&&h===off[0])hb.append(el('div','cut','Hidden'));
+      const row=el('div','home'+(isHid?' off':''));
+      const pin=el('button','pin'+(isPin?' on':''),isPin?'Pinned':'Pin');pin.type='button';pin.disabled=isHid;
       pin.setAttribute('aria-pressed',String(isPin));pin.title=isPin?'Unpin: goes back to newest-first':'Pin: keep this home on top';
       pin.onclick=()=>{if(isPin)pinned.splice(pi,1);else pinned.push(h.id);drawHomes();refresh()};
       const txt=el('div');txt.append(el('b',null,h.address),document.createTextNode(' · '+(h.price||'')));
-      txt.append(el('div','st',isPin?'Pinned, stays in this spot':'Automatic, newest first'));
+      txt.append(el('div','st',isHid?'Hidden from your page':isPin?'Pinned, stays in this spot':'Automatic, newest first'));
       const acts=el('div','acts');
       if(isPin){
         const up=el('button','icon','↑');up.title='Move up';up.disabled=pi===0;up.onclick=()=>{pinned.splice(pi-1,0,pinned.splice(pi,1)[0]);drawHomes();refresh()};
         const dn=el('button','icon','↓');dn.title='Move down';dn.disabled=pi===pinned.length-1;dn.onclick=()=>{pinned.splice(pi+1,0,pinned.splice(pi,1)[0]);drawHomes();refresh()};
         acts.append(up,dn);
       }
-      row.append(pin,txt,acts);hb.append(row);
+      const hide=el('button','hide',isHid?'Show':'Hide');hide.type='button';hide.title=isHid?'Put this home back on your page':'Keep this home off your page';
+      hide.onclick=()=>{if(isHid)hidden.splice(hidden.indexOf(h.id),1);else{hidden.push(h.id);if(isPin)pinned.splice(pi,1)}drawHomes();refresh()};
+      row.append(pin,txt,acts,hide);hb.append(row);
     });
   };
+
+  // settings: New label on/off, how many homes show
+  $('setBtn').onclick=()=>{$('newTag').checked=draft.listings.newTag;$('maxHomes').value=String(draft.listings.max);$('setDlg').classList.add('on');$('newTag').focus()};
+  $('newTag').onchange=e=>{draft.listings.newTag=e.target.checked;refresh()};
+  $('maxHomes').onchange=e=>{draft.listings.max=Number(e.target.value);drawHomes();refresh()};
+  $('setDone').onclick=()=>$('setDlg').classList.remove('on');
 
   const drawLinks=()=>{
     const box=$('links');box.textContent='';
@@ -258,7 +294,7 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
     $('dlg').classList.add('on');$('dlgYes').focus();
   };
   $('dlgNo').onclick=()=>$('dlg').classList.remove('on');
-  addEventListener('keydown',e=>{if(e.key==='Escape'){$('dlg').classList.remove('on');$('cropDlg').classList.remove('on')}});
+  addEventListener('keydown',e=>{if(e.key==='Escape'){['dlg','cropDlg','setDlg'].forEach(d=>$(d).classList.remove('on'))}});
   $('dlgYes').onclick=async()=>{
     $('dlg').classList.remove('on');status('Publishing…');$('publish').disabled=true;
     draft.links.forEach(l=>{if(/^link-/.test(l.id)&&l.label)l.id=slug(l.label)+'-'+l.id.slice(5)});
@@ -274,13 +310,12 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
   (async()=>{
     try{
       const s=await fetch(API+'/settings/'+client,{cache:'no-store'}).then(r=>r.json());
-      s.links=s.links||[];s.listings=s.listings||{};s.listings.pinned=s.listings.pinned||[];
+      s.links=s.links||[];s.listings=s.listings||{};s.listings.pinned=s.listings.pinned||[];s.listings.hidden=s.listings.hidden||[];s.listings.newTag=s.listings.newTag!==false;s.listings.max=Number(s.listings.max||3);
       saved=JSON.parse(JSON.stringify(s));draft=JSON.parse(JSON.stringify(s));
       $('name').value=s.profile.name||'';$('title').value=s.profile.title||'';$('photoPrev').src=s.profile.photo||'';
       drawLinks();
       const L=await fetch(API+'/listings/'+client).then(r=>r.json()).catch(()=>({listings:[]}));
       live=(L.listings||[]).filter(h=>h.status!=='sold'&&h.status!=='off').sort((a,b)=>String(b.listed).localeCompare(String(a.listed)));
-      max=(s.listings&&s.listings.max)||3;
       drawHomes();
       $('frame').src=API+'/'+client;
       refresh();
