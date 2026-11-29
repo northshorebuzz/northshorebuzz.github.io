@@ -1,5 +1,5 @@
 /* ============================================================
-   AUTO LINK IN BIO WORKER (Version 2) — Cloudflare Worker
+   AUTO LINK IN BIO WORKER (Version 3) — Cloudflare Worker
    Worker name: nsb-auto-link-in-bio
    Address: https://nsb-auto-link-in-bio.buzz-026.workers.dev
    Reference copy only. The running copy lives in Cloudflare.
@@ -21,7 +21,8 @@
                                  editor.html). KEY = KV editkey:<client>.
                                  This URL is the client's NSB CRM menu link.
      GET  /settings/<client>     live settings (KV, else GitHub settings.json)
-     POST /settings/<client>     editor saves name, title, photo, buttons.
+     POST /settings/<client>     editor saves name, title, photo, buttons,
+                                 pinned listing order (listings.pinned).
                                  Header X-Edit-Key. Last 10 saves kept in
                                  KV history:<client> for undo.
      POST /upload/<client>       editor photo upload into the client's NSB
@@ -43,6 +44,7 @@
      editkey:<client> (the editor link's key; swap it in KV to lock
      an old link out), clicks:<client>:<yyyy-mm>:<id>, clients
    V2 (Nov 29, 2026): client editor, live settings in KV, photo upload.
+   V3 (Nov 29, 2026): pinned listings (order kept, newest fill the rest).
    ============================================================ */
 
 const ROOT = 'https://northshorebuzz.github.io/';
@@ -144,7 +146,12 @@ export default {
         if (!ID_RE.test(lid) || lid.startsWith('listing-') || !label || !linkUrl(url)) return json(400, { error: 'Every button needs text and a link starting with https://' });
         if (!links.some(x => x.id === lid)) links.push({ id: lid, label, url });
       }
-      const next = { ...cur, profile: { ...cur.profile, name, title, photo: photo || cur.profile.photo }, links };
+      const pinned = [];
+      for (const pid of (b.listings && Array.isArray(b.listings.pinned) ? b.listings.pinned : []).slice(0, 12)) {
+        const v = str(pid, 80).toLowerCase();
+        if (ID_RE.test(v) && !pinned.includes(v)) pinned.push(v);
+      }
+      const next = { ...cur, profile: { ...cur.profile, name, title, photo: photo || cur.profile.photo }, links, listings: { ...(cur.listings || {}), pinned } };
       const hist = (await env.ALIB.get('history:' + client, 'json')) || [];
       hist.unshift({ at: new Date().toISOString(), settings: cur });
       await env.ALIB.put('history:' + client, JSON.stringify(hist.slice(0, 10)));

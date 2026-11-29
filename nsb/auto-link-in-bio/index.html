@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — shared page · Version 2
+  Auto Link in Bio — shared page · Version 3 (pinned listings first, in the client's order)
   One page for every client. Loads:
     clients/<client>/settings.json   (name, photo, colour roles, links, listing feed)
     nsb/brand/brands/<locationId>.json  (Brand Hub: colours by name)
@@ -104,7 +104,11 @@ footer img{width:120px;opacity:.85}
 
     // newest listings on top
     const L=S.listings||{};const max=L.max||3;const newDays=L.newDays||14;
-    const homes=(feed.listings||[]).filter(h=>h.status!=='sold'&&h.status!=='off').sort((a,b)=>String(b.listed).localeCompare(String(a.listed))).slice(0,max);
+    // pinned homes first (client's order), then the newest fill the rest
+    const live=(feed.listings||[]).filter(h=>h.status!=='sold'&&h.status!=='off').sort((a,b)=>String(b.listed).localeCompare(String(a.listed)));
+    const pins=(L.pinned||[]).map(id=>live.find(h=>h.id===id)).filter(Boolean);
+    const homes=[...pins,...live.filter(h=>!pins.includes(h))].slice(0,max);
+    const newest=live[0]&&live[0].id;
     $('newHead').textContent=L.heading||'New listings';
     $('newWrap').classList.toggle('empty',!homes.length);
     $('listings').textContent='';
@@ -112,7 +116,7 @@ footer img{width:120px;opacity:.85}
     homes.forEach((h,i)=>{
       const a=el('a','home');a.href=go('listing-'+h.id,h.url);
       const pic=el('div','pic');const im=el('img');im.src=abs(h.photo);im.alt='';im.loading='lazy';pic.append(im);
-      if(i===0&&(now-Date.parse(h.listed))/864e5<=newDays)pic.append(el('span','tag','New'));
+      if(h.id===newest&&(now-Date.parse(h.listed))/864e5<=newDays)pic.append(el('span','tag','New'));
       const info=el('div','info');
       info.append(el('p','addr',h.address),el('p','area',h.area||''));
       const m=el('div','meta');m.append(el('span','price',h.price||''));
@@ -135,7 +139,7 @@ footer img{width:120px;opacity:.85}
     if(window.parent!==window)window.parent.postMessage({type:'alib-ready'},'*');
   };
   // editor preview: the editor sends draft settings, the page redraws (nothing saved)
-  addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.type==='alib-preview'&&base)render({...base,...e.data.settings,profile:{...base.profile,...(e.data.settings.profile||{})}})});
+  addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.type==='alib-preview'&&base)render({...base,...e.data.settings,profile:{...base.profile,...(e.data.settings.profile||{})},listings:{...base.listings,...(e.data.settings.listings||{})}})});
   run().catch(err=>{console.error('[auto-link-in-bio]',err);$('name').textContent='Link not set up yet'});
 }
 </script>
