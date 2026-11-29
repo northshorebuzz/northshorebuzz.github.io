@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<!--
+  Auto Link in Bio — client editor · Version 1
+  Served by the Worker at /<client>/editor?k=<editor key> (the client's
+  NSB CRM menu link). The Worker fills in data-client and data-key.
+  Saves through the Worker: POST /settings/<client>, POST /upload/<client>.
+  NSB black-and-white look. No client data in this file.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Link in bio editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--mute:#6b6b6b;--line:#e4e4e4;--soft:#f6f6f6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:12px 20px}
+.top h1{font-size:17px;font-weight:600;margin:0;flex:1}
+.status{color:var(--mute);font-size:13px}
+button{font:inherit;cursor:pointer;border-radius:8px;min-height:40px;padding:8px 16px;border:1px solid var(--ink);background:#fff;color:var(--ink)}
+button.primary{background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+button.icon{min-height:36px;min-width:36px;padding:0;border-color:var(--line)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:28px;padding:24px 20px;max-width:1180px;margin:0 auto}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.preview{order:-1}}
+h2{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:0 0 12px}
+section{margin-bottom:28px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+input{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fff}
+.field{margin-bottom:12px}
+.photoRow{display:flex;align-items:center;gap:14px}
+.photoRow img{width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--soft)}
+.link{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.link .acts{display:flex;gap:4px}
+@media(max-width:600px){.link{grid-template-columns:1fr}.link .acts{justify-content:flex-end}}
+.homes{border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--mute);font-size:14px}
+.homes b{color:var(--ink);font-weight:500}
+.preview{position:sticky;top:76px;align-self:start}
+.phone{border:1px solid var(--line);border-radius:28px;overflow:hidden;height:min(760px,calc(100vh - 120px));min-height:520px}
+.phone iframe{border:0;width:100%;height:100%}
+.msg{font-size:13px;margin-top:6px}
+.msg.err{color:#b00020}
+.dialog{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+.dialog.on{display:flex}
+.box{background:#fff;border-radius:12px;padding:20px;max-width:420px;width:100%}
+.box h3{margin:0 0 8px;font-size:17px}
+.box .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+details{margin-top:8px;font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Link in bio</h1>
+  <span class="status" id="status">Loading…</span>
+  <button class="primary" id="publish" disabled>Publish</button>
+</div>
+
+<div class="grid">
+  <div>
+    <section>
+      <h2>Your details</h2>
+      <div class="field photoRow">
+        <img id="photoPrev" alt="">
+        <div>
+          <button id="photoBtn" type="button">Change photo</button>
+          <input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" hidden>
+          <div class="msg" id="photoMsg"></div>
+        </div>
+      </div>
+      <div class="field"><label for="name">Name</label><input id="name" maxlength="60"></div>
+      <div class="field"><label for="title">Line under your name</label><input id="title" maxlength="60"></div>
+    </section>
+
+    <section>
+      <h2>Your newest homes</h2>
+      <div class="homes" id="homes">Loading…</div>
+    </section>
+
+    <section>
+      <h2>Buttons</h2>
+      <div id="links"></div>
+      <button id="add" type="button">+ Add a button</button>
+      <div class="msg err" id="linkMsg"></div>
+    </section>
+  </div>
+
+  <aside class="preview">
+    <h2>Preview</h2>
+    <div class="phone"><iframe id="frame" title="Preview"></iframe></div>
+  </aside>
+</div>
+
+<div class="dialog" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div class="box">
+    <h3 id="dlgT">Publish these changes?</h3>
+    <div id="dlgB" style="color:var(--mute);font-size:14px">Your live link in bio updates straight away.</div>
+    <div class="row"><button id="dlgNo" type="button">Cancel</button><button class="primary" id="dlgYes" type="button">Publish</button></div>
+  </div>
+</div>
+
+<script>
+{
+  const D=document.documentElement.dataset, client=D.client||'', key=D.key||'';
+  const API=location.origin;
+  const $=id=>document.getElementById(id);
+  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  let saved=null, draft=null, ready=false;
+
+  const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'link';
+  const okUrl=u=>/^(https:\/\/|tel:|mailto:)/.test(u);
+  const editable=s=>({profile:{name:s.profile.name,title:s.profile.title,photo:s.profile.photo},links:s.links.map(l=>({id:l.id,label:l.label,url:l.url}))});
+  const dirty=()=>JSON.stringify(editable(draft))!==JSON.stringify(editable(saved));
+
+  const status=t=>$('status').textContent=t;
+  const refresh=()=>{
+    $('publish').disabled=!dirty();
+    status(dirty()?'Unpublished changes':'All changes live');
+    if(ready)$('frame').contentWindow.postMessage({type:'alib-preview',settings:editable(draft)},'*');
+  };
+
+  const drawLinks=()=>{
+    const box=$('links');box.textContent='';
+    draft.links.forEach((l,i)=>{
+      const row=el('div','link');
+      const lab=el('input');lab.value=l.label;lab.placeholder='Button text';lab.maxLength=40;lab.setAttribute('aria-label','Button text');
+      const url=el('input');url.value=l.url;url.placeholder='https://…';url.setAttribute('aria-label','Link');
+      lab.oninput=()=>{l.label=lab.value;refresh()};
+      url.oninput=()=>{l.url=url.value.trim();refresh()};
+      const acts=el('div','acts');
+      const up=el('button','icon','↑');up.title='Move up';up.disabled=i===0;up.onclick=()=>{draft.links.splice(i-1,0,draft.links.splice(i,1)[0]);drawLinks();refresh()};
+      const dn=el('button','icon','↓');dn.title='Move down';dn.disabled=i===draft.links.length-1;dn.onclick=()=>{draft.links.splice(i+1,0,draft.links.splice(i,1)[0]);drawLinks();refresh()};
+      const rm=el('button','icon','✕');rm.title='Remove';rm.onclick=()=>{draft.links.splice(i,1);drawLinks();refresh()};
+      acts.append(up,dn,rm);row.append(lab,url,acts);box.append(row);
+    });
+  };
+
+  $('add').onclick=()=>{
+    if(draft.links.length>=12){$('linkMsg').textContent='12 buttons is the most.';return}
+    let id='link-'+Date.now().toString(36);draft.links.push({id,label:'',url:''});drawLinks();refresh();
+    $('links').lastChild.querySelector('input').focus();
+  };
+  $('name').oninput=e=>{draft.profile.name=e.target.value;refresh()};
+  $('title').oninput=e=>{draft.profile.title=e.target.value;refresh()};
+
+  // headshot: uploads through the Worker into the client's NSB CRM media library
+  $('photoBtn').onclick=()=>$('photoFile').click();
+  $('photoFile').onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;
+    const m=$('photoMsg');m.className='msg';
+    if(f.size>8e6){m.className='msg err';m.textContent='That photo is over 8 MB. Try a smaller one.';return}
+    m.textContent='Uploading…';
+    try{
+      const fd=new FormData();fd.append('file',f,f.name);
+      const r=await fetch(API+'/upload/'+client,{method:'POST',headers:{'X-Edit-Key':key},body:fd});
+      const j=await r.json();
+      if(!r.ok)throw new Error(j.error||'Upload failed');
+      draft.profile.photo=j.url;$('photoPrev').src=j.url;m.textContent='Uploaded. Publish to make it live.';refresh();
+    }catch(err){m.className='msg err';m.textContent=err.message}
+    e.target.value='';
+  };
+
+  const check=()=>{
+    const bad=draft.links.find(l=>!l.label.trim()||!okUrl(l.url));
+    if(bad)return 'Every button needs text and a link starting with https://';
+    if(!draft.profile.name.trim())return 'Your name can\'t be empty.';
+    return '';
+  };
+  $('publish').onclick=()=>{
+    const problem=check();$('linkMsg').textContent=problem;if(problem)return;
+    $('dlg').classList.add('on');$('dlgYes').focus();
+  };
+  $('dlgNo').onclick=()=>$('dlg').classList.remove('on');
+  addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').classList.remove('on')});
+  $('dlgYes').onclick=async()=>{
+    $('dlg').classList.remove('on');status('Publishing…');$('publish').disabled=true;
+    draft.links.forEach(l=>{if(/^link-/.test(l.id)&&l.label)l.id=slug(l.label)+'-'+l.id.slice(5)});
+    try{
+      const r=await fetch(API+'/settings/'+client,{method:'POST',headers:{'X-Edit-Key':key,'Content-Type':'application/json'},body:JSON.stringify(editable(draft))});
+      const j=await r.json();if(!r.ok)throw new Error(j.error||'Publish failed');
+      saved=JSON.parse(JSON.stringify(draft));drawLinks();refresh();status('Published');
+    }catch(err){status(err.message);$('publish').disabled=false}
+  };
+  addEventListener('beforeunload',e=>{if(draft&&dirty()){e.preventDefault();e.returnValue=''}});
+  addEventListener('message',e=>{if(e.data&&e.data.type==='alib-ready'){ready=true;refresh()}});
+
+  (async()=>{
+    try{
+      const s=await fetch(API+'/settings/'+client,{cache:'no-store'}).then(r=>r.json());
+      s.links=s.links||[];
+      saved=JSON.parse(JSON.stringify(s));draft=JSON.parse(JSON.stringify(s));
+      $('name').value=s.profile.name||'';$('title').value=s.profile.title||'';$('photoPrev').src=s.profile.photo||'';
+      drawLinks();
+      const L=await fetch(API+'/listings/'+client).then(r=>r.json()).catch(()=>({listings:[]}));
+      const live=(L.listings||[]).filter(h=>h.status!=='sold'&&h.status!=='off').sort((a,b)=>String(b.listed).localeCompare(String(a.listed))).slice(0,(s.listings&&s.listings.max)||3);
+      const hb=$('homes');hb.textContent='';
+      if(!live.length)hb.textContent='No homes yet. New listings appear here on their own.';
+      live.forEach(h=>{const d=el('div');d.append(el('b',null,h.address),document.createTextNode(' · '+(h.price||'')));hb.append(d)});
+      hb.append(el('div',null,'These update by themselves when a new listing goes live.'));
+      $('frame').src=API+'/'+client;
+      refresh();
+    }catch(err){status('Could not load. Reload the page.')}
+  })();
+}
+</script>
+</body>
+</html>

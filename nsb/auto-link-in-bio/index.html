@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — shared page · Version 1
+  Auto Link in Bio — shared page · Version 2
   One page for every client. Loads:
     clients/<client>/settings.json   (name, photo, colour roles, links, listing feed)
     nsb/brand/brands/<locationId>.json  (Brand Hub: colours by name)
@@ -84,32 +84,30 @@ footer img{width:120px;opacity:.85}
   const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
   const get=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()});
   const abs=(u,base)=>/^(https?:|data:)/.test(u||'')?u:ROOT+(base||'')+(u||'');
+  let base=null,brand={colours:[]},feed={listings:[]};
 
-  const run=async()=>{
-    const S=await get(ROOT+'clients/'+client+'/settings.json');
-    const brand=await get(ROOT+S.brandFile).catch(()=>({colours:[]}));
-    const feed=await (S.worker?get(S.worker+'/listings/'+client):Promise.reject()).catch(()=>get(ROOT+'clients/'+client+'/listings.json')).catch(()=>({listings:[]}));
-
+  const render=S=>{
     // colour role -> Brand Hub colour name, or a one-off hex
     const colour=v=>{if(!v)return null;if(/^#/.test(v))return v;const c=(brand.colours||[]).find(c=>c.name.toLowerCase()===String(v).toLowerCase());return c?c.hex:null};
     const map={background:'--bg',name:'--name',title:'--title',button:'--btn',buttonText:'--btnText',accent:'--accent'};
     for(const [role,v] of Object.entries(S.colours||{})){const hex=colour(v);if(hex&&map[role])document.documentElement.style.setProperty(map[role],hex)}
-
     // clicks go through the Worker (counted) once it exists
     const go=(id,url)=>S.worker?S.worker+'/go/'+client+'/'+encodeURIComponent(id):url;
 
-    document.title=S.profile.name+' · Links';
-    const parts=S.profile.name.trim().split(' ');
-    const h1=$('name');h1.append(parts.slice(0,-1).join(' ')+' ');h1.append(el('b',null,parts.slice(-1)[0]));
-    $('title').textContent=S.profile.title||'';
-    $('photo').src=abs(S.profile.photo);$('photo').alt=S.profile.name;
-    if(S.profile.logo){$('logo').src=abs(S.profile.logo);$('logo').alt=brand.name||''}else $('logo').remove();
+    const P=S.profile||{};
+    document.title=(P.name||'')+' · Links';
+    const parts=(P.name||'').trim().split(' ');
+    const h1=$('name');h1.textContent='';h1.append(parts.slice(0,-1).join(' ')+' ');h1.append(el('b',null,parts.slice(-1)[0]));
+    $('title').textContent=P.title||'';
+    $('photo').src=abs(P.photo);$('photo').alt=P.name||'';
+    const logo=$('logo');if(P.logo){logo.src=abs(P.logo);logo.alt=brand.name||'';logo.hidden=false}else logo.hidden=true;
 
     // newest listings on top
     const L=S.listings||{};const max=L.max||3;const newDays=L.newDays||14;
-    const homes=(feed.listings||[]).filter(h=>h.status!=='sold').sort((a,b)=>String(b.listed).localeCompare(String(a.listed))).slice(0,max);
+    const homes=(feed.listings||[]).filter(h=>h.status!=='sold'&&h.status!=='off').sort((a,b)=>String(b.listed).localeCompare(String(a.listed))).slice(0,max);
     $('newHead').textContent=L.heading||'New listings';
-    if(!homes.length)$('newWrap').classList.add('empty');
+    $('newWrap').classList.toggle('empty',!homes.length);
+    $('listings').textContent='';
     const now=Date.now();
     homes.forEach((h,i)=>{
       const a=el('a','home');a.href=go('listing-'+h.id,h.url);
@@ -122,8 +120,22 @@ footer img{width:120px;opacity:.85}
       info.append(m);a.append(pic,info);$('listings').append(a);
     });
 
+    $('links').textContent='';
     (S.links||[]).forEach(l=>{const a=el('a','btn',l.label);a.href=go(l.id,l.url);$('links').append(a)});
   };
+
+  const run=async()=>{
+    let S=await get(ROOT+'clients/'+client+'/settings.json');
+    // live edits saved through the editor sit in the Worker
+    if(S.worker)S=await get(S.worker+'/settings/'+client).catch(()=>S);
+    base=S;
+    brand=await get(ROOT+S.brandFile).catch(()=>({colours:[]}));
+    feed=await (S.worker?get(S.worker+'/listings/'+client):Promise.reject()).catch(()=>get(ROOT+'clients/'+client+'/listings.json')).catch(()=>({listings:[]}));
+    render(S);
+    if(window.parent!==window)window.parent.postMessage({type:'alib-ready'},'*');
+  };
+  // editor preview: the editor sends draft settings, the page redraws (nothing saved)
+  addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.type==='alib-preview'&&base)render({...base,...e.data.settings,profile:{...base.profile,...(e.data.settings.profile||{})}})});
   run().catch(err=>{console.error('[auto-link-in-bio]',err);$('name').textContent='Link not set up yet'});
 }
 </script>

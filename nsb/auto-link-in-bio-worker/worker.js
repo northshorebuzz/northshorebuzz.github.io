@@ -1,5 +1,5 @@
 /* ============================================================
-   AUTO LINK IN BIO WORKER (Version 1) — Cloudflare Worker
+   AUTO LINK IN BIO WORKER (Version 2) — Cloudflare Worker
    Worker name: nsb-auto-link-in-bio
    Address: https://nsb-auto-link-in-bio.buzz-026.workers.dev
    Reference copy only. The running copy lives in Cloudflare.
@@ -17,6 +17,15 @@
                                  URLs from the client's own settings or
                                  listings, never a URL in the request.
      GET  /stats/<client>        click counts by month. Needs the write key.
+     GET  /<client>/editor?k=KEY the client's editor (nsb/auto-link-in-bio/
+                                 editor.html). KEY = KV editkey:<client>.
+                                 This URL is the client's NSB CRM menu link.
+     GET  /settings/<client>     live settings (KV, else GitHub settings.json)
+     POST /settings/<client>     editor saves name, title, photo, buttons.
+                                 Header X-Edit-Key. Last 10 saves kept in
+                                 KV history:<client> for undo.
+     POST /upload/<client>       editor photo upload into the client's NSB
+                                 CRM media library. Header X-Edit-Key.
 
    Timer (hourly): clients whose settings have listings.feedUrl get
    that feed re-read (outside sites, e.g. WordPress). NSB CRM sites
@@ -27,11 +36,19 @@
    Secrets (set in Cloudflare only, never here):
      WRITE_KEY  one key for POST /listings and /stats. Until it is
                 set, those routes refuse everything.
+     CRM_TOKENS JSON {"<client>":"<NSB CRM private integration token,
+                media write>"} for photo uploads. Until set, uploads
+                say "not switched on yet".
+   KV keys: listings:<client>, settings:<client>, history:<client>,
+     editkey:<client> (the editor link's key; swap it in KV to lock
+     an old link out), clicks:<client>:<yyyy-mm>:<id>, clients
+   V2 (Nov 29, 2026): client editor, live settings in KV, photo upload.
    ============================================================ */
 
 const ROOT = 'https://northshorebuzz.github.io/';
 const RAW = 'https://raw.githubusercontent.com/northshorebuzz/northshorebuzz.github.io/main/';
 const PAGE = 'nsb/auto-link-in-bio/index.html';
+const EDITOR = 'nsb/auto-link-in-bio/editor.html';
 const CLIENT_RE = /^[a-z0-9-]{1,40}$/;
 const ID_RE = /^[a-z0-9-]{1,80}$/;
 
@@ -39,7 +56,14 @@ const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods
 const json = (status, body, extra = {}) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extra } });
 
 const getJSON = async (url) => { const r = await fetch(url, { cf: { cacheTtl: 60 } }); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); };
-const settingsFor = (client) => getJSON(RAW + 'clients/' + client + '/settings.json');
+async function settingsFor(env, client) {
+  const saved = await env.ALIB.get('settings:' + client, 'json');
+  return saved || getJSON(RAW + 'clients/' + client + '/settings.json');
+}
+const editOk = async (req, env, client) => { const k = await env.ALIB.get('editkey:' + client); return !!k && req.headers.get('X-Edit-Key') === k; };
+const linkUrl = (u) => typeof u === 'string' && /^(https:\/\/|tel:|mailto:)/.test(u) && u.length < 2000;
+const str = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 async function listingsFor(env, client) {
   const saved = await env.ALIB.get('listings:' + client, 'json');
@@ -87,8 +111,62 @@ export default {
       return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60' } });
     }
 
+    // GET /<client>/editor?k=KEY : the client's editor
+    if (parts.length === 2 && parts[1] === 'editor' && req.method === 'GET' && CLIENT_RE.test(parts[0])) {
+      const client = parts[0];
+      const k = new URL(req.url).searchParams.get('k') || '';
+      const want = await env.ALIB.get('editkey:' + client);
+      if (!want || k !== want) return new Response('This editor link has expired. Ask Buzz for a new one.', { status: 403, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      const r = await fetch(RAW + EDITOR, { cf: { cacheTtl: 60 } });
+      if (!r.ok) return new Response('Editor not found', { status: 502 });
+      const html = (await r.text()).replace('<html lang="en">', `<html lang="en" data-client="${esc(client)}" data-key="${esc(k)}">`);
+      return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
+    }
+
     const [route, client, id] = parts;
     if (!client || !CLIENT_RE.test(client)) return json(404, { error: 'not found' });
+
+    if (route === 'settings' && req.method === 'GET') {
+      try { return json(200, await settingsFor(env, client)); } catch { return json(404, { error: 'no settings' }); }
+    }
+
+    if (route === 'settings' && req.method === 'POST') {
+      if (!(await editOk(req, env, client))) return json(401, { error: 'This editor link has expired. Reload or ask Buzz.' });
+      let b; try { b = await req.json(); } catch { return json(400, { error: 'bad JSON' }); }
+      const cur = await settingsFor(env, client);
+      const p = b.profile || {};
+      const name = str(p.name, 60), title = str(p.title, 60), photo = str(p.photo, 2000);
+      if (!name) return json(400, { error: "Your name can't be empty." });
+      if (photo && !safeUrl(photo)) return json(400, { error: 'Photo must be an https link.' });
+      const links = [];
+      for (const l of (Array.isArray(b.links) ? b.links : []).slice(0, 12)) {
+        const lid = str(l.id, 80).toLowerCase(), label = str(l.label, 40), url = str(l.url, 2000);
+        if (!ID_RE.test(lid) || lid.startsWith('listing-') || !label || !linkUrl(url)) return json(400, { error: 'Every button needs text and a link starting with https://' });
+        if (!links.some(x => x.id === lid)) links.push({ id: lid, label, url });
+      }
+      const next = { ...cur, profile: { ...cur.profile, name, title, photo: photo || cur.profile.photo }, links };
+      const hist = (await env.ALIB.get('history:' + client, 'json')) || [];
+      hist.unshift({ at: new Date().toISOString(), settings: cur });
+      await env.ALIB.put('history:' + client, JSON.stringify(hist.slice(0, 10)));
+      await env.ALIB.put('settings:' + client, JSON.stringify(next));
+      return json(200, { saved: true });
+    }
+
+    if (route === 'upload' && req.method === 'POST') {
+      if (!(await editOk(req, env, client))) return json(401, { error: 'This editor link has expired. Reload or ask Buzz.' });
+      let tokens = {}; try { tokens = JSON.parse(env.CRM_TOKENS || '{}'); } catch { }
+      if (!tokens[client]) return json(503, { error: "Photo upload isn't switched on yet. Ask Buzz." });
+      const form = await req.formData();
+      const file = form.get('file');
+      if (!file || typeof file === 'string' || !/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 8e6) return json(400, { error: 'Use a JPG, PNG or WebP under 8 MB.' });
+      const up = new FormData();
+      up.append('file', file, file.name || 'headshot.jpg');
+      up.append('name', 'link-in-bio-' + Date.now() + '-' + (file.name || 'headshot.jpg'));
+      const r = await fetch('https://services.leadconnectorhq.com/medias/upload-file', { method: 'POST', headers: { Authorization: 'Bearer ' + tokens[client], Version: '2021-07-28', Accept: 'application/json' }, body: up });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !safeUrl(j.url)) return json(502, { error: 'The NSB CRM upload failed. Try again.' });
+      return json(200, { url: j.url });
+    }
 
     if (route === 'listings' && req.method === 'GET') return json(200, await listingsFor(env, client));
 
@@ -107,11 +185,11 @@ export default {
           const h = (await listingsFor(env, client)).listings.find(x => x.id === id.slice(8));
           dest = h && h.url;
         } else {
-          const l = ((await settingsFor(client)).links || []).find(x => x.id === id);
+          const l = ((await settingsFor(env, client)).links || []).find(x => x.id === id);
           dest = l && l.url;
         }
       } catch { }
-      if (!safeUrl(dest)) return Response.redirect(ROOT + 'nsb/auto-link-in-bio/?c=' + client, 302);
+      if (!linkUrl(dest)) return Response.redirect(ROOT + 'nsb/auto-link-in-bio/?c=' + client, 302);
       const key = `clicks:${client}:${month()}:${id}`;
       const n = Number(await env.ALIB.get(key)) || 0;
       await env.ALIB.put(key, String(n + 1));   // close enough for link-in-bio volumes
@@ -141,7 +219,7 @@ export default {
     const clients = (await env.ALIB.get('clients', 'json')) || ['tansy'];
     for (const client of clients) {
       try {
-        const s = await settingsFor(client);
+        const s = await settingsFor(env, client);
         const feed = s.listings && s.listings.feedUrl;
         if (!safeUrl(feed)) continue;
         const data = await getJSON(feed);
