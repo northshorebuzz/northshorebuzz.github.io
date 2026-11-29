@@ -35,6 +35,10 @@ When Claude adds a class to a template's master.css, it adds a row to that templ
 
 The page shows an "Open in new tab" button when it's inside the CRM, so it can sit beside a build.
 
+## Coming: logo uploads
+
+Per Tools Gold Standard V3 (Images rule): logos will be uploaded inside the Brand Hub, not through Media. A Worker puts the file in the client's NSB CRM media library and writes the URL into `logos[]` in their brand file. Not built yet; Auto Link in Bio's editor gets the same upload for headshots.
+
 ## Brands
 
 | Client | Location ID | Added |
