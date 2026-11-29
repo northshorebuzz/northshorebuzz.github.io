@@ -1,5 +1,5 @@
 /* ============================================================
-   AUTO LINK IN BIO WORKER (Version 8) — Cloudflare Worker
+   AUTO LINK IN BIO WORKER (Version 9) — Cloudflare Worker
    Worker name: nsb-auto-link-in-bio
    Address: https://nsb-auto-link-in-bio.buzz-026.workers.dev
    Reference copy only. The running copy lives in Cloudflare.
@@ -25,7 +25,8 @@
      POST /settings/<client>     editor saves name, title, photo, buttons,
                                  listings.pinned (order), .hidden, .newTag,
                                  .max (homes shown, 1-6), .newDays (1-90),
-                                 .openHouses {id:{date,start,end}}.
+                                 .openHouses {id:{date,start,end}}, and
+                                 colours (role -> brand colour name or #hex).
                                  Header X-Edit-Key. Last 10 saves kept in
                                  KV history:<client> for undo.
      POST /upload/<client>       editor photo upload into the client's NSB
@@ -54,6 +55,7 @@
    V7 (Nov 29, 2026): open houses per listing.
    V8 (Nov 29, 2026): adds UTMs (settings.utm) to clicks going to the
      client's own site; utm_content = the button or home id.
+   V9 (Nov 29, 2026): editor saves colour roles (Settings > Colours).
    ============================================================ */
 
 const ROOT = 'https://northshorebuzz.github.io/';
@@ -194,7 +196,12 @@ export default {
         if ((start && !/^\d{2}:\d{2}$/.test(start)) || (end && !/^\d{2}:\d{2}$/.test(end))) continue;
         openHouses[k] = { date, start, end };
       }
-      const next = { ...cur, profile: { ...cur.profile, name, title, photo: photo || cur.profile.photo }, links, listings: { ...L0, pinned: pinned.filter(x => !hidden.includes(x)), hidden, newTag, max, newDays, openHouses } };
+      const colours = { ...(cur.colours || {}) };
+      for (const role of ['background', 'name', 'title', 'button', 'buttonText', 'accent']) {
+        const v = b.colours && typeof b.colours[role] === 'string' ? b.colours[role].trim() : null;
+        if (v && (/^#[0-9a-f]{6}$/i.test(v) || /^[A-Za-z0-9 ]{1,40}$/.test(v))) colours[role] = v;
+      }
+      const next = { ...cur, profile: { ...cur.profile, name, title, photo: photo || cur.profile.photo }, links, listings: { ...L0, pinned: pinned.filter(x => !hidden.includes(x)), hidden, newTag, max, newDays, openHouses }, colours };
       const hist = (await env.ALIB.get('history:' + client, 'json')) || [];
       hist.unshift({ at: new Date().toISOString(), settings: cur });
       await env.ALIB.put('history:' + client, JSON.stringify(hist.slice(0, 10)));

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — client editor · Version 7 (open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
+  Auto Link in Bio — client editor · Version 8 (Settings > Colours: pick which brand colour goes where; V7 open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
   Served by the Worker at /<client>/editor?k=<editor key> (the client's
   NSB CRM menu link). The Worker fills in data-client and data-key.
   Saves through the Worker: POST /settings/<client>, POST /upload/<client>.
@@ -46,6 +46,12 @@ input{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border
 .ohBtn{min-height:32px;padding:0 10px;font-size:13px;border-color:var(--line)}
 .ohBtn.on{border-color:#a86a14;color:#a86a14}
 .home{grid-template-columns:auto minmax(0,1fr) auto auto auto}
+.cRow{padding:10px 0;border-top:1px solid var(--line)}
+.cRow b{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{width:32px;height:32px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line)}
+.sw button[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}
+.box{max-height:calc(100vh - 32px);overflow:auto}
 .ohRow{display:flex;gap:10px;flex-wrap:wrap}.ohRow .field{flex:1;min-width:120px}
 .pin{min-height:32px;padding:0 10px;font-size:13px;border-color:var(--line)}
 .pin.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -168,6 +174,9 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
       <select id="newWeeks"><option value="1">1 week</option><option value="2">2 weeks</option><option value="3">3 weeks</option><option value="4">4 weeks</option><option value="6">6 weeks</option><option value="8">8 weeks</option></select></div>
     <div class="set"><div><label for="maxHomes" style="color:var(--ink);font-size:15px;margin:0">Homes on your page</label><small>How many homes show above your buttons</small></div>
       <select id="maxHomes"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+    <h3 style="margin:18px 0 2px;font-size:15px">Colours</h3>
+    <small style="color:var(--mute);font-size:13px">Pick from your brand colours. The preview updates as you go.</small>
+    <div id="colours"></div>
     <div class="row"><button class="primary" id="setDone" type="button">Done</button></div>
   </div>
 </div>
@@ -192,7 +201,7 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
 
   const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'link';
   const okUrl=u=>/^(https:\/\/|tel:|mailto:)/.test(u);
-  const editable=s=>({profile:{name:s.profile.name,title:s.profile.title,photo:s.profile.photo},links:s.links.map(l=>({id:l.id,label:l.label,url:l.url})),listings:{pinned:[...((s.listings&&s.listings.pinned)||[])],hidden:[...((s.listings&&s.listings.hidden)||[])],newTag:!(s.listings&&s.listings.newTag===false),max:Number((s.listings&&s.listings.max)||3),newDays:Number((s.listings&&s.listings.newDays)||14),openHouses:JSON.parse(JSON.stringify((s.listings&&s.listings.openHouses)||{}))}});
+  const editable=s=>({profile:{name:s.profile.name,title:s.profile.title,photo:s.profile.photo},links:s.links.map(l=>({id:l.id,label:l.label,url:l.url})),listings:{pinned:[...((s.listings&&s.listings.pinned)||[])],hidden:[...((s.listings&&s.listings.hidden)||[])],newTag:!(s.listings&&s.listings.newTag===false),max:Number((s.listings&&s.listings.max)||3),newDays:Number((s.listings&&s.listings.newDays)||14),openHouses:JSON.parse(JSON.stringify((s.listings&&s.listings.openHouses)||{}))},colours:{...(s.colours||{})}});
   let live=[];
   const dirty=()=>JSON.stringify(editable(draft))!==JSON.stringify(editable(saved));
 
@@ -250,8 +259,28 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
     });
   };
 
+  // settings > colours: which brand colour goes where (saved as the brand colour's name)
+  const ROLES=[['background','Background'],['name','Your name'],['title','Line under your name'],['button','Button outline'],['buttonText','Button text'],['accent','Highlights ("New", open houses, stats)']];
+  let palette=[];
+  const hexOf=v=>/^#/.test(v||'')?v:((palette.find(c=>c.name.toLowerCase()===String(v||'').toLowerCase())||{}).hex||'');
+  const drawColours=()=>{
+    const box=$('colours');box.textContent='';
+    ROLES.forEach(([role,label])=>{
+      const row=el('div','cRow');row.append(el('b',null,label));
+      const sw=el('div','sw');
+      palette.forEach(c=>{
+        const b=el('button');b.type='button';b.style.background=c.hex;b.title=c.name+' '+c.hex;b.setAttribute('aria-label',label+': '+c.name);
+        const cur=hexOf(draft.colours[role]).toLowerCase();
+        b.setAttribute('aria-pressed',String(cur===c.hex.toLowerCase()));
+        b.onclick=()=>{draft.colours[role]=c.name.startsWith('#')?c.hex:c.name;drawColours();refresh()};
+        sw.append(b);
+      });
+      row.append(sw);box.append(row);
+    });
+  };
+
   // settings: New label on/off, how many homes show
-  $('setBtn').onclick=()=>{$('newTag').checked=draft.listings.newTag;$('newWeeks').value=String(Math.round(draft.listings.newDays/7));$('newWeeks').disabled=!draft.listings.newTag;$('maxHomes').value=String(draft.listings.max);$('setDlg').classList.add('on');$('newTag').focus()};
+  $('setBtn').onclick=()=>{drawColours();$('newTag').checked=draft.listings.newTag;$('newWeeks').value=String(Math.round(draft.listings.newDays/7));$('newWeeks').disabled=!draft.listings.newTag;$('maxHomes').value=String(draft.listings.max);$('setDlg').classList.add('on');$('newTag').focus()};
   $('newTag').onchange=e=>{draft.listings.newTag=e.target.checked;$('newWeeks').disabled=!e.target.checked;refresh()};
   $('newWeeks').onchange=e=>{draft.listings.newDays=Number(e.target.value)*7;refresh()};
   $('maxHomes').onchange=e=>{draft.listings.max=Number(e.target.value);drawHomes();refresh()};
@@ -404,7 +433,10 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
     try{
       const s=await fetch(API+'/settings/'+client,{cache:'no-store'}).then(r=>r.json());
       s.links=s.links||[];s.listings=s.listings||{};s.listings.pinned=s.listings.pinned||[];s.listings.hidden=s.listings.hidden||[];s.listings.newTag=s.listings.newTag!==false;s.listings.max=Number(s.listings.max||3);s.listings.newDays=Number(s.listings.newDays||14);s.listings.openHouses=s.listings.openHouses||{};
+      s.colours=s.colours||{};
       saved=JSON.parse(JSON.stringify(s));draft=JSON.parse(JSON.stringify(s));
+      try{const br=await fetch('https://northshorebuzz.github.io/'+s.brandFile,{cache:'no-cache'}).then(r=>r.json());palette=(br.colours||[]).filter(c=>/^#[0-9a-f]{6}$/i.test(c.hex))}catch{}
+      [['White','#FFFFFF'],['Black','#000000']].forEach(([n,h])=>{if(!palette.some(c=>c.hex.toLowerCase()===h.toLowerCase()))palette.push({name:h,hex:h})});
       $('name').value=s.profile.name||'';$('title').value=s.profile.title||'';$('photoPrev').src=s.profile.photo||'';
       drawLinks();
       const L=await fetch(API+'/listings/'+client).then(r=>r.json()).catch(()=>({listings:[]}));
