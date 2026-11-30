@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — client editor · Version 9 (View live page ↗ button next to Publish; V8 Settings > Colours: pick which brand colour goes where; V7 open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
+  Auto Link in Bio — client editor · Version 10 (V10 Nov 30, 2026: events (+ Add event, glow on top until over), button images from the NSB CRM media library or upload, stats All / IG / FB in gold, Copy link + f (Facebook) buttons, Business clients hide Your homes; V9 View live page ↗ button next to Publish; V8 Settings > Colours: pick which brand colour goes where; V7 open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
   Served by the Worker at /<client>/editor?k=<editor key> (the client's
   NSB CRM menu link). The Worker fills in data-client and data-key.
-  Saves through the Worker: POST /settings/<client>, POST /upload/<client>.
+  Saves through the Worker: POST /settings/<client>, POST /upload/<client>,
+  GET /media/<client> (image picker), GET /stats/<client>.
   NSB black-and-white look. No client data in this file.
 -->
 <html lang="en">
@@ -99,6 +100,24 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .seg+select{min-height:32px;padding:4px 8px;font-size:14px}
 .statNote{font-size:12px;color:var(--mute);margin:-6px 0 10px}
+.statLayer{--accent:#D9943B}
+button.fb{min-width:40px;padding:0;font-weight:600;font-size:17px}
+button.ok{background:var(--ink);color:#fff}
+.addRow{display:flex;gap:8px;flex-wrap:wrap}
+section[hidden],.set[hidden]{display:none}
+.link{grid-template-columns:auto minmax(0,1fr) minmax(0,1.4fr) auto}
+@media(max-width:600px){.link{grid-template-columns:auto minmax(0,1fr)}.link .url{grid-column:1/-1}.link .acts{grid-column:1/-1}}
+.thumb{width:40px;height:40px;min-height:0;padding:0;border-radius:8px;border:1px dashed #bbb;background:var(--soft) center/cover no-repeat;color:var(--mute);font-size:18px}
+.thumb.has{border:1px solid var(--line);color:transparent}
+.evRow{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;display:grid;gap:8px}
+.evTop{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:center}
+@media(max-width:600px){.evTop{grid-template-columns:auto minmax(0,1fr) auto}.evTop .url{grid-column:1/-1}}
+.evWhen{display:flex;gap:8px;flex-wrap:wrap}
+.evWhen .field{flex:1;min-width:110px;margin:0}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:12px 0;max-height:50vh;overflow:auto}
+.mgrid button{aspect-ratio:4/3;padding:0;min-height:0;border:1px solid var(--line);background:var(--soft) center/cover no-repeat}
+.mgrid button:hover,.mgrid button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.box.wide{max-width:600px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -106,6 +125,8 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
 <div class="top">
   <h1>Link in bio</h1>
   <span class="status" id="status">Loading…</span>
+  <button type="button" id="copyLink" title="Copy your link in bio (Instagram)">Copy link</button>
+  <button type="button" class="fb" id="copyFb" title="Copy your Facebook link" aria-label="Copy your Facebook link">f</button>
   <a class="btn" id="viewLive" href="#" target="_blank" rel="noopener">View live page ↗</a>
   <button class="primary" id="publish" disabled>Publish</button>
 </div>
@@ -126,7 +147,7 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
       <div class="field"><label for="title">Line under your name</label><input id="title" maxlength="60"></div>
     </section>
 
-    <section>
+    <section id="homesSec">
       <h2>Your homes</h2>
       <div class="homes" id="homes">Loading…</div>
     </section>
@@ -134,16 +155,19 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
     <section>
       <h2>Buttons</h2>
       <div id="links"></div>
-      <button id="add" type="button">+ Add a button</button>
+      <div class="addRow"><button id="add" type="button">+ Add a button</button><button id="addEv" type="button">+ Add event</button></div>
       <div class="msg err" id="linkMsg"></div>
+    </section>
+
+    <section id="evSec" hidden>
+      <h2>Events</h2>
+      <div id="evs"></div>
     </section>
   </div>
 
   <aside class="preview">
     <div class="prevHead"><h2>Preview</h2>
-      <div><span class="seg" role="group" aria-label="Click stats"><button type="button" id="stOff" aria-pressed="true">Stats off</button><button type="button" id="stTotal" aria-pressed="false">Total</button><button type="button" id="stMonth" aria-pressed="false">Monthly</button></span>
-      <select id="stPick" hidden aria-label="Month"></select></div></div>
-    <div class="statNote" id="statNote" hidden></div>
+      <span class="seg" role="group" aria-label="Clicks from"><button type="button" data-st="all" aria-pressed="true">All</button><button type="button" data-st="ig" aria-pressed="false">IG</button><button type="button" data-st="fb" aria-pressed="false">FB</button></span></div>
     <div class="phoneWrap"><div class="phone" id="phone"><iframe id="frame" title="Preview" scrolling="no"></iframe></div><div class="statLayer" id="statLayer"></div></div>
   </aside>
 </div>
@@ -171,16 +195,27 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
 <div class="dialog" id="setDlg" role="dialog" aria-modal="true" aria-labelledby="setT">
   <div class="box">
     <h3 id="setT">Settings</h3>
-    <div class="set"><div><label for="newTag" style="color:var(--ink);font-size:15px;margin:0">"New" label</label><small>Gold tag on your newest home</small></div>
+    <div class="set homesOnly"><div><label for="newTag" style="color:var(--ink);font-size:15px;margin:0">"New" label</label><small>Gold tag on your newest home</small></div>
       <label class="switch"><input type="checkbox" id="newTag"><span></span></label></div>
-    <div class="set"><div><label for="newWeeks" style="color:var(--ink);font-size:15px;margin:0">"New" label stays for</label><small>Counted from the day the home is listed</small></div>
+    <div class="set homesOnly"><div><label for="newWeeks" style="color:var(--ink);font-size:15px;margin:0">"New" label stays for</label><small>Counted from the day the home is listed</small></div>
       <select id="newWeeks"><option value="1">1 week</option><option value="2">2 weeks</option><option value="3">3 weeks</option><option value="4">4 weeks</option><option value="6">6 weeks</option><option value="8">8 weeks</option></select></div>
-    <div class="set"><div><label for="maxHomes" style="color:var(--ink);font-size:15px;margin:0">Homes on your page</label><small>How many homes show above your buttons</small></div>
+    <div class="set homesOnly"><div><label for="maxHomes" style="color:var(--ink);font-size:15px;margin:0">Homes on your page</label><small>How many homes show above your buttons</small></div>
       <select id="maxHomes"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
     <h3 style="margin:18px 0 2px;font-size:15px">Colours</h3>
     <small style="color:var(--mute);font-size:13px">Pick from your brand colours. The preview updates as you go.</small>
     <div id="colours"></div>
     <div class="row"><button class="primary" id="setDone" type="button">Done</button></div>
+  </div>
+</div>
+
+<div class="dialog" id="mediaDlg" role="dialog" aria-modal="true" aria-labelledby="mediaT">
+  <div class="box wide">
+    <h3 id="mediaT">Pick an image</h3>
+    <div style="color:var(--mute);font-size:14px">From your media library in the NSB CRM, or upload a new one.</div>
+    <div class="mgrid" id="mgrid"></div>
+    <div class="msg" id="mediaMsg"></div>
+    <input type="file" id="mediaFile" accept="image/jpeg,image/png,image/webp" hidden>
+    <div class="row"><button type="button" id="mediaUp">Upload new</button><button type="button" id="mediaNone">No image</button><span style="flex:1"></span><button type="button" id="mediaNo">Cancel</button></div>
   </div>
 </div>
 
@@ -205,7 +240,7 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
 
   const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'link';
   const okUrl=u=>/^(https:\/\/|tel:|mailto:)/.test(u);
-  const editable=s=>({profile:{name:s.profile.name,title:s.profile.title,photo:s.profile.photo},links:s.links.map(l=>({id:l.id,label:l.label,url:l.url})),listings:{pinned:[...((s.listings&&s.listings.pinned)||[])],hidden:[...((s.listings&&s.listings.hidden)||[])],newTag:!(s.listings&&s.listings.newTag===false),max:Number((s.listings&&s.listings.max)||3),newDays:Number((s.listings&&s.listings.newDays)||14),openHouses:JSON.parse(JSON.stringify((s.listings&&s.listings.openHouses)||{}))},colours:{...(s.colours||{})}});
+  const editable=s=>({profile:{name:s.profile.name,title:s.profile.title,photo:s.profile.photo},links:s.links.map(l=>l.image?{id:l.id,label:l.label,url:l.url,image:l.image}:{id:l.id,label:l.label,url:l.url}),events:(s.events||[]).map(e=>({id:e.id,title:e.title,url:e.url||'',date:e.date,start:e.start||'',end:e.end||'',...(e.image?{image:e.image}:{})})),listings:{pinned:[...((s.listings&&s.listings.pinned)||[])],hidden:[...((s.listings&&s.listings.hidden)||[])],newTag:!(s.listings&&s.listings.newTag===false),max:Number((s.listings&&s.listings.max)||3),newDays:Number((s.listings&&s.listings.newDays)||14),openHouses:JSON.parse(JSON.stringify((s.listings&&s.listings.openHouses)||{}))},colours:{...(s.colours||{})}});
   let live=[];
   const dirty=()=>JSON.stringify(editable(draft))!==JSON.stringify(editable(saved));
 
@@ -264,7 +299,7 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
   };
 
   // settings > colours: which brand colour goes where (saved as the brand colour's name)
-  const ROLES=[['background','Background'],['name','Your name'],['title','Line under your name'],['button','Button outline'],['buttonText','Button text'],['accent','Highlights ("New", open houses, stats)']];
+  const ROLES=[['background','Background'],['name','Your name'],['title','Line under your name'],['button','Button outline'],['buttonText','Button text'],['accent','Highlights ("New", open houses, events)']];
   let palette=[];
   const hexOf=v=>/^#/.test(v||'')?v:((palette.find(c=>c.name.toLowerCase()===String(v||'').toLowerCase())||{}).hex||'');
   const drawColours=()=>{
@@ -294,17 +329,78 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
     const box=$('links');box.textContent='';
     draft.links.forEach((l,i)=>{
       const row=el('div','link');
+      const th=thumb(l.image,'Image for '+(l.label||'this button'),()=>pickImage(u=>{if(u)l.image=u;else delete l.image;drawLinks();refresh()}));
       const lab=el('input');lab.value=l.label;lab.placeholder='Button text';lab.maxLength=40;lab.setAttribute('aria-label','Button text');
-      const url=el('input');url.value=l.url;url.placeholder='https://…';url.setAttribute('aria-label','Link');
+      const url=el('input','url');url.value=l.url;url.placeholder='https://…';url.setAttribute('aria-label','Link');
       lab.oninput=()=>{l.label=lab.value;refresh()};
       url.oninput=()=>{l.url=url.value.trim();refresh()};
       const acts=el('div','acts');
       const up=el('button','icon','↑');up.title='Move up';up.disabled=i===0;up.onclick=()=>{draft.links.splice(i-1,0,draft.links.splice(i,1)[0]);drawLinks();refresh()};
       const dn=el('button','icon','↓');dn.title='Move down';dn.disabled=i===draft.links.length-1;dn.onclick=()=>{draft.links.splice(i+1,0,draft.links.splice(i,1)[0]);drawLinks();refresh()};
       const rm=el('button','icon','✕');rm.title='Remove';rm.onclick=()=>{draft.links.splice(i,1);drawLinks();refresh()};
-      acts.append(up,dn,rm);row.append(lab,url,acts);box.append(row);
+      acts.append(up,dn,rm);row.append(th,lab,url,acts);box.append(row);
     });
   };
+
+  // image slot: shows the picked image, opens the media picker
+  const thumb=(img,label,onPick)=>{const b=el('button','thumb'+(img?' has':''),'+');b.type='button';b.title=label;b.setAttribute('aria-label',label);if(img)b.style.backgroundImage=`url("${String(img).replace(/"/g,'%22')}")`;b.onclick=onPick;return b};
+
+  // media picker: the client's NSB CRM media library, or upload straight into it
+  let onPicked=null,media=null;
+  const closeMedia=()=>{$('mediaDlg').classList.remove('on');onPicked=null};
+  const drawMedia=()=>{
+    const g=$('mgrid');g.textContent='';
+    (media||[]).forEach(f=>{const b=el('button');b.type='button';b.title=f.name;b.setAttribute('aria-label',f.name||'Image');b.style.backgroundImage=`url("${f.url.replace(/"/g,'%22')}")`;b.onclick=()=>{const cb=onPicked;closeMedia();cb&&cb(f.url)};g.append(b)});
+  };
+  const pickImage=async cb=>{
+    onPicked=cb;const m=$('mediaMsg');m.className='msg';$('mediaDlg').classList.add('on');$('mediaNo').focus();
+    if(!media){m.textContent='Opening your media library…';$('mgrid').textContent='';
+      try{const r=await fetch(API+'/media/'+client,{headers:{'X-Edit-Key':key},cache:'no-store'});const j=await r.json();if(!r.ok)throw new Error(j.error||'');media=j.files||[];m.textContent=media.length?'':'No images in your media library yet. Upload one.'}
+      catch(err){m.className='msg err';m.textContent=err.message||"Couldn't open your media library."}}
+    drawMedia();
+  };
+  $('mediaNo').onclick=closeMedia;
+  $('mediaNone').onclick=()=>{const cb=onPicked;closeMedia();cb&&cb('')};
+  $('mediaUp').onclick=()=>$('mediaFile').click();
+  $('mediaFile').onchange=async e=>{
+    const f=e.target.files[0];e.target.value='';if(!f)return;
+    const m=$('mediaMsg');m.className='msg';m.textContent='Uploading…';
+    try{const fd=new FormData();fd.append('file',f,f.name);
+      const r=await fetch(API+'/upload/'+client,{method:'POST',headers:{'X-Edit-Key':key},body:fd});const j=await r.json();if(!r.ok)throw new Error(j.error||'Upload failed');
+      (media=media||[]).unshift({name:f.name,url:j.url});const cb=onPicked;closeMedia();cb&&cb(j.url);m.textContent=''}
+    catch(err){m.className='msg err';m.textContent=err.message}
+  };
+
+  // events: hidden until the first one is added; glow on the page until they're over
+  const drawEvents=()=>{
+    const box=$('evs');box.textContent='';$('evSec').hidden=!draft.events.length;
+    draft.events.forEach((ev,i)=>{
+      const row=el('div','evRow'),top=el('div','evTop');
+      const th=thumb(ev.image,'Image for '+(ev.title||'this event'),()=>pickImage(u=>{if(u)ev.image=u;else delete ev.image;drawEvents();refresh()}));
+      const t=el('input');t.value=ev.title;t.placeholder='Event name';t.maxLength=60;t.setAttribute('aria-label','Event name');t.oninput=()=>{ev.title=t.value;refresh()};
+      const u=el('input','url');u.value=ev.url||'';u.placeholder='Link (optional) https://…';u.setAttribute('aria-label','Event link');u.oninput=()=>{ev.url=u.value.trim();refresh()};
+      const rm=el('button','icon','✕');rm.type='button';rm.title='Remove event';rm.onclick=()=>{draft.events.splice(i,1);drawEvents();refresh()};
+      top.append(th,t,u,rm);
+      const when=el('div','evWhen');
+      [['date','Date','date'],['start','Starts','time'],['end','Ends','time']].forEach(([k,lab,type])=>{
+        const f=el('div','field'),L=el('label',null,lab),inp=el('input');inp.type=type;if(type==='time')inp.step=900;inp.value=ev[k]||'';inp.id='ev'+i+k;L.htmlFor=inp.id;
+        inp.onchange=inp.oninput=()=>{ev[k]=inp.value;refresh()};f.append(L,inp);when.append(f);
+      });
+      row.append(top,when);box.append(row);
+    });
+  };
+  $('addEv').onclick=()=>{
+    if(draft.events.length>=10){$('linkMsg').textContent='10 events is the most.';return}
+    const d=new Date();d.setDate(d.getDate()+7);
+    draft.events.push({id:'ev-'+Date.now().toString(36),title:'',url:'',date:d.toISOString().slice(0,10),start:'10:00',end:'12:00'});
+    drawEvents();refresh();$('evs').lastChild.querySelector('input:not(.thumb)').focus();
+  };
+
+  // copy the public link: Instagram (the plain link) or Facebook (/f)
+  const publicBase=()=>saved&&saved.domain?'https://'+saved.domain:API+'/'+client;
+  const copyBtn=async(b,u)=>{try{await navigator.clipboard.writeText(u);const t=b.textContent;b.classList.add('ok');status('Copied '+u);setTimeout(()=>b.classList.remove('ok'),1200)}catch{status(u)}};
+  $('copyLink').onclick=e=>copyBtn(e.currentTarget,publicBase());
+  $('copyFb').onclick=e=>copyBtn(e.currentTarget,publicBase()+'/f');
 
   $('add').onclick=()=>{
     if(draft.links.length>=12){$('linkMsg').textContent='12 buttons is the most.';return}
@@ -343,48 +439,30 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
     const cx=(S/2-C.x)/old,cy=(S/2-C.y)/old; // keep the centre where it was
     C.x=S/2-cx*now;C.y=S/2-cy*now;C.zoom.dataset.last=C.zoom.value;place();
   });
-  // click stats: Total or Monthly, shown beside each row in the preview
-  let clicks=null,mode=null;
-  const monthName=m=>new Date(m+'-01T12:00:00').toLocaleString('en-CA',{month:'long',year:'numeric'});
+  // click stats in gold beside each row: All, or just Instagram (the plain link) or Facebook (/f)
+  let clicks=null,mode='all';
   let rows=[];
   const drawStats=()=>{
     const layer=$('statLayer');layer.textContent='';
-    if(!mode||!clicks)return;
-    const counts={};
-    const months=mode==='total'?Object.keys(clicks):[$('stPick').value];
-    months.forEach(m=>Object.entries(clicks[m]||{}).forEach(([id,n])=>counts[id]=(counts[id]||0)+n));
+    if(!clicks)return;
+    const all={},fb={};
+    Object.values(clicks).forEach(m=>Object.entries(m||{}).forEach(([id,n])=>{if(id.endsWith('~f'))fb[id.slice(0,-2)]=(fb[id.slice(0,-2)]||0)+n;else all[id]=(all[id]||0)+n}));
     const edge=$('phone').offsetWidth;
     rows.forEach(r=>{
-      const n=counts[r.id]||0;
+      const a=all[r.id]||0,f=fb[r.id]||0,n=mode==='fb'?f:mode==='ig'?Math.max(0,a-f):a;
       const ln=el('div','ln');Object.assign(ln.style,{left:(r.right-6)+'px',top:r.y+'px',width:(edge-r.right+22)+'px'});
       const bd=el('div','bd',n+(n===1?' click':' clicks'));Object.assign(bd.style,{left:(edge+18)+'px',top:r.y+'px'});
       layer.append(ln,bd);
     });
   };
-  const sendStats=()=>{
-    $('stOff').setAttribute('aria-pressed',String(!mode));
-    $('stTotal').setAttribute('aria-pressed',String(mode==='total'));$('stMonth').setAttribute('aria-pressed',String(mode==='month'));
-    $('stPick').hidden=mode!=='month';
-    const note=$('statNote');note.hidden=!mode;
-    if(mode)note.textContent=(mode==='total'?'All clicks since tracking started':'Clicks in '+monthName($('stPick').value))+'. Counts include tests.';
-    drawStats();
-  };
   const loadStats=async()=>{
-    if(clicks)return true;
     try{
       const r=await fetch(API+'/stats/'+client,{headers:{'X-Edit-Key':key},cache:'no-store'});
       const j=await r.json();if(!r.ok)throw 0;
-      clicks=j.clicks||{};
-      const now=new Date().toISOString().slice(0,7);
-      const months=[...new Set([now,...Object.keys(clicks)])].sort().reverse();
-      $('stPick').textContent='';months.forEach(m=>{const o=el('option',null,monthName(m));o.value=m;$('stPick').append(o)});
-      return true;
-    }catch{status("Couldn't load click stats");return false}
+      clicks=j.clicks||{};drawStats();
+    }catch{status("Couldn't load click stats")}
   };
-  $('stOff').onclick=()=>{mode=null;sendStats()};
-  $('stTotal').onclick=async()=>{mode='total';if(mode&&!(await loadStats()))mode=null;sendStats()};
-  $('stMonth').onclick=async()=>{mode='month';if(mode&&!(await loadStats()))mode=null;sendStats()};
-  $('stPick').onchange=sendStats;
+  document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{mode=b.dataset.st;document.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawStats()});
 
   $('cropNo').onclick=()=>$('cropDlg').classList.remove('on');
   $('cropYes').onclick=async()=>{
@@ -413,6 +491,8 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
     const bad=draft.links.find(l=>!l.label.trim()||!okUrl(l.url));
     if(bad)return 'Every button needs text and a link starting with https://';
     if(!draft.profile.name.trim())return 'Your name can\'t be empty.';
+    const badEv=draft.events.find(e=>!e.title.trim()||!e.date||(e.url&&!okUrl(e.url))||(e.start&&e.end&&e.end<=e.start));
+    if(badEv)return 'Every event needs a name and a date (and an end time after the start).';
     return '';
   };
   $('publish').onclick=()=>{
@@ -420,34 +500,38 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
     $('dlg').classList.add('on');$('dlgYes').focus();
   };
   $('dlgNo').onclick=()=>$('dlg').classList.remove('on');
-  addEventListener('keydown',e=>{if(e.key==='Escape'){['dlg','cropDlg','setDlg','ohDlg'].forEach(d=>$(d).classList.remove('on'))}});
+  addEventListener('keydown',e=>{if(e.key==='Escape'){['dlg','cropDlg','setDlg','ohDlg'].forEach(d=>$(d).classList.remove('on'));closeMedia()}});
   $('dlgYes').onclick=async()=>{
     $('dlg').classList.remove('on');status('Publishing…');$('publish').disabled=true;
     draft.links.forEach(l=>{if(/^link-/.test(l.id)&&l.label)l.id=slug(l.label)+'-'+l.id.slice(5)});
+    draft.events.forEach(e=>{if(/^ev-/.test(e.id)&&e.title)e.id=slug(e.title)+'-'+e.id.slice(3)});
     try{
       const r=await fetch(API+'/settings/'+client,{method:'POST',headers:{'X-Edit-Key':key,'Content-Type':'application/json'},body:JSON.stringify(editable(draft))});
       const j=await r.json();if(!r.ok)throw new Error(j.error||'Publish failed');
-      saved=JSON.parse(JSON.stringify(draft));drawLinks();drawHomes();refresh();status('Published');
+      saved=JSON.parse(JSON.stringify(draft));drawLinks();drawEvents();drawHomes();refresh();status('Published');
     }catch(err){status(err.message);$('publish').disabled=false}
   };
   addEventListener('beforeunload',e=>{if(draft&&dirty()){e.preventDefault();e.returnValue=''}});
-  addEventListener('message',e=>{if(!e.data)return;if(e.data.type==='alib-ready'){ready=true;refresh()}if(e.data.type==='alib-rows'){rows=e.data.rows||[];if(/^#[0-9a-f]{3,8}$/i.test(e.data.accent||''))$('statLayer').style.setProperty('--accent',e.data.accent);$('phone').style.height=Math.max(520,e.data.height||0)+'px';drawStats()}});
+  addEventListener('message',e=>{if(!e.data)return;if(e.data.type==='alib-ready'){ready=true;refresh()}if(e.data.type==='alib-rows'){rows=e.data.rows||[];$('phone').style.height=Math.max(520,e.data.height||0)+'px';drawStats()}});
 
   (async()=>{
     try{
       const s=await fetch(API+'/settings/'+client,{cache:'no-store'}).then(r=>r.json());
       s.links=s.links||[];s.listings=s.listings||{};s.listings.pinned=s.listings.pinned||[];s.listings.hidden=s.listings.hidden||[];s.listings.newTag=s.listings.newTag!==false;s.listings.max=Number(s.listings.max||3);s.listings.newDays=Number(s.listings.newDays||14);s.listings.openHouses=s.listings.openHouses||{};
-      s.colours=s.colours||{};
+      s.colours=s.colours||{};s.events=s.events||[];
       saved=JSON.parse(JSON.stringify(s));draft=JSON.parse(JSON.stringify(s));
       try{const br=await fetch('https://northshorebuzz.github.io/'+s.brandFile,{cache:'no-cache'}).then(r=>r.json());palette=(br.colours||[]).filter(c=>/^#[0-9a-f]{6}$/i.test(c.hex))}catch{}
       [['White','#FFFFFF'],['Black','#000000']].forEach(([n,h])=>{if(!palette.some(c=>c.hex.toLowerCase()===h.toLowerCase()))palette.push({name:h,hex:h})});
       $('name').value=s.profile.name||'';$('title').value=s.profile.title||'';$('photoPrev').src=s.profile.photo||'';
-      drawLinks();
+      drawLinks();drawEvents();
+      const biz=s.kind==='business';
+      $('homesSec').hidden=biz;document.querySelectorAll('.homesOnly').forEach(x=>x.hidden=biz);
+      if(biz){$('photoBtn').textContent='Change logo'}
       const L=await fetch(API+'/listings/'+client).then(r=>r.json()).catch(()=>({listings:[]}));
       live=(L.listings||[]).filter(h=>h.status!=='sold'&&h.status!=='off').sort((a,b)=>String(b.listed).localeCompare(String(a.listed)));
       drawHomes();
       $('frame').src=API+'/'+client;
-      refresh();
+      refresh();loadStats();
     }catch(err){status('Could not load. Reload the page.')}
   })();
 }

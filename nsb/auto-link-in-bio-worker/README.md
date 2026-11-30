@@ -1,4 +1,4 @@
-# Auto Link in Bio Worker · Version 2
+# Auto Link in Bio Worker · Version 11
 
 Reference copy of the Cloudflare Worker behind Auto Link in Bio. The running copy lives in Cloudflare.
 
@@ -14,3 +14,5 @@ Secrets (Cloudflare only, never here): `WRITE_KEY` (POST listings, read stats) a
 Client editor: `/<client>/editor?k=<key>` (key = KV `editkey:<client>`; swap it to lock an old link out). Saves go to KV `settings:<client>`, last 10 in `history:<client>`.
 
 To change it: Claude edits `worker.js` here, pushes, and redeploys the same code to Cloudflare, keeping bindings and secrets.
+
+V11 (Nov 30, 2026): Business clients (MOSO first, `kind: business`, no homes). A client's own address via KV `host:<hostname>` (e.g. `host:go.moso-bamboo.ca` = `moso`): `/` = page (Instagram), `/f` = page for Facebook. Also `/<client>/f`. Clicks from the Facebook page are counted again under `<id>~f` and get UTM source `facebook`. Events (`settings.events`), button images (`links[].image`), and `GET /media/<client>` (the client's NSB CRM media library for the image picker, needs `CRM_TOKENS`).

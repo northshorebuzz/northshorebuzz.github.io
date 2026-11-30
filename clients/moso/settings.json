@@ -1,0 +1,39 @@
+{
+  "_about": "Auto Link in Bio settings for MOSO Bamboo Canada · Version 1 (Nov 30, 2026). Business client: no homes. Public address go.moso-bamboo.ca (Instagram) and go.moso-bamboo.ca/f (Facebook). Colours name Brand Hub colours (or a one-off #hex). Buttons and events are edited in the editor; the live copy is KV settings:moso. No secrets here.",
+  "client": "moso",
+  "kind": "business",
+  "locationId": "ygWJrQgN18T8KnmLmDHr",
+  "brandFile": "nsb/brand/brands/ygWJrQgN18T8KnmLmDHr.json",
+  "worker": "https://nsb-auto-link-in-bio.buzz-026.workers.dev",
+  "domain": "go.moso-bamboo.ca",
+  "profile": {
+    "name": "MOSO Bamboo Canada",
+    "title": "Bamboo decking, flooring & panels",
+    "photo": "https://assets.cdn.filesafe.space/ygWJrQgN18T8KnmLmDHr/media/6abffd53f30b488137b91c37.jpg"
+  },
+  "colours": {
+    "background": "White",
+    "name": "Text",
+    "title": "MOSO Green",
+    "button": "MOSO Green",
+    "buttonText": "Text",
+    "accent": "MOSO Green"
+  },
+  "listings": {},
+  "links": [
+    {
+      "id": "website",
+      "label": "Visit our website",
+      "url": "https://moso-bamboo.ca"
+    }
+  ],
+  "events": [],
+  "utm": {
+    "source": "instagram",
+    "medium": "link_in_bio",
+    "campaign": "auto_link_in_bio",
+    "domains": [
+      "moso-bamboo.ca"
+    ]
+  }
+}

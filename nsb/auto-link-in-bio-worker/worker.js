@@ -1,5 +1,5 @@
 /* ============================================================
-   AUTO LINK IN BIO WORKER (Version 9) — Cloudflare Worker
+   AUTO LINK IN BIO WORKER (Version 11) — Cloudflare Worker
    Worker name: nsb-auto-link-in-bio
    Address: https://nsb-auto-link-in-bio.buzz-026.workers.dev
    Reference copy only. The running copy lives in Cloudflare.
@@ -8,29 +8,40 @@
      GET  /<client>              the client's link-in-bio page
                                  (nsb/auto-link-in-bio/index.html, read
                                  fresh from GitHub, client filled in)
+     GET  /<client>/f            the same page for Facebook: every click
+                                 from it is counted as Facebook (V11)
+     Client's own address (V11): KV host:<hostname> = client, e.g.
+       host:go.moso-bamboo.ca = moso. Then "/" = the page (Instagram)
+       and "/f" = the page for Facebook. All other routes work there too.
      GET  /listings/<client>     the client's listings (KV, else the
                                  starter clients/<client>/listings.json)
      POST /listings/<client>     add or update one listing (new listing
                                  skill Stage 9b). Needs the write key.
      GET  /go/<client>/<id>      counts the click, then sends people to
-                                 the link or listing with that id. Only
-                                 URLs from the client's own settings or
-                                 listings, never a URL in the request.
+                                 the button, event or listing with that
+                                 id. Only URLs from the client's own
+                                 settings or listings, never a URL in the
+                                 request. ?s=f = came from Facebook.
      GET  /stats/<client>        click counts by month. Needs the write key
                                  or the client's editor key (X-Edit-Key).
+                                 Ids ending "~f" are the Facebook share of
+                                 that id (the plain id is the total).
      GET  /<client>/editor?k=KEY the client's editor (nsb/auto-link-in-bio/
                                  editor.html). KEY = KV editkey:<client>.
                                  This URL is the client's NSB CRM menu link.
      GET  /settings/<client>     live settings (KV, else GitHub settings.json)
-     POST /settings/<client>     editor saves name, title, photo, buttons,
-                                 listings.pinned (order), .hidden, .newTag,
-                                 .max (homes shown, 1-6), .newDays (1-90),
+     POST /settings/<client>     editor saves name, title, photo, buttons
+                                 (+ image), events, listings.pinned (order),
+                                 .hidden, .newTag, .max (1-6), .newDays (1-90),
                                  .openHouses {id:{date,start,end}}, and
                                  colours (role -> brand colour name or #hex).
                                  Header X-Edit-Key. Last 10 saves kept in
                                  KV history:<client> for undo.
-     POST /upload/<client>       editor photo upload into the client's NSB
+     POST /upload/<client>       editor image upload into the client's NSB
                                  CRM media library. Header X-Edit-Key.
+     GET  /media/<client>        the client's NSB CRM media library images
+                                 (newest first) for the editor's image
+                                 picker. Header X-Edit-Key. (V11)
 
    Timer (hourly): clients whose settings have listings.feedUrl get
    that feed re-read (outside sites, e.g. WordPress). NSB CRM sites
@@ -42,11 +53,12 @@
      WRITE_KEY  one key for POST /listings and /stats. Until it is
                 set, those routes refuse everything.
      CRM_TOKENS JSON {"<client>":"<NSB CRM private integration token,
-                media write>"} for photo uploads. Until set, uploads
-                say "not switched on yet".
+                View + Edit Medias>"} for image uploads and the picker.
+                Until set, they say "not switched on yet".
    KV keys: listings:<client>, settings:<client>, history:<client>,
      editkey:<client> (the editor link's key; swap it in KV to lock
-     an old link out), clicks:<client>:<yyyy-mm>:<id>, clients
+     an old link out), clicks:<client>:<yyyy-mm>:<id>[~f], clients,
+     host:<hostname>
    V2 (Nov 29, 2026): client editor, live settings in KV, photo upload.
    V3 (Nov 29, 2026): pinned listings (order kept, newest fill the rest).
    V4 (Nov 29, 2026): hidden listings, New label switch, homes-shown count.
@@ -56,6 +68,17 @@
    V8 (Nov 29, 2026): adds UTMs (settings.utm) to clicks going to the
      client's own site; utm_content = the button or home id.
    V9 (Nov 29, 2026): editor saves colour roles (Settings > Colours).
+   V10 (Nov 29, 2026): WordPress feeds. settings.listings.feedType "wp-json"
+     reads a WordPress JSON array (e.g. BIRG bowenislandrealestate.com/
+     wp-json/api/v1/properties): status New = active, Sold = sold, blank =
+     off; listed = published; price = price_rendered. Photo and url are
+     kept once set; a new home gets url = listings.pageBase + id + "/" and
+     its page's og:image as the photo (best effort).
+   V11 (Nov 30, 2026): Business clients (MOSO first). Client's own address
+     (KV host:<hostname>), /f Facebook page, clicks split by Facebook
+     (~f), events (settings.events: id, title, url, date, start, end,
+     image), button images (links[].image), media picker (/media).
+     A Facebook click's UTM source is "facebook".
    ============================================================ */
 
 const ROOT = 'https://northshorebuzz.github.io/';
@@ -65,7 +88,7 @@ const EDITOR = 'nsb/auto-link-in-bio/editor.html';
 const CLIENT_RE = /^[a-z0-9-]{1,40}$/;
 const ID_RE = /^[a-z0-9-]{1,80}$/;
 
-const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type' };
+const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Edit-Key' };
 const json = (status, body, extra = {}) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extra } });
 
 const getJSON = async (url) => { const r = await fetch(url, { cf: { cacheTtl: 60 } }); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); };
@@ -77,6 +100,7 @@ const editOk = async (req, env, client) => { const k = await env.ALIB.get('editk
 const linkUrl = (u) => typeof u === 'string' && /^(https:\/\/|tel:|mailto:)/.test(u) && u.length < 2000;
 const str = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const crmToken = (env, client) => { try { return JSON.parse(env.CRM_TOKENS || '{}')[client] || ''; } catch { return ''; } };
 
 async function listingsFor(env, client) {
   const saved = await env.ALIB.get('listings:' + client, 'json');
@@ -89,20 +113,29 @@ const safeUrl = (u) => typeof u === 'string' && /^https:\/\//.test(u) && u.lengt
 const month = () => new Date().toISOString().slice(0, 7);
 // settings.utm = { source, medium, campaign, domains: ['tansysverre.com'] }
 // Only links to those domains get tagged, and never if they already carry UTMs.
-const withUtm = (u, s, id) => {
+// V11: a click from the Facebook page (?s=f) uses source "facebook".
+const withUtm = (u, s, id, fb) => {
   try {
     const U = (s && s.utm) || {};
     if (!U.source || !/^https:\/\//.test(u)) return u;
     const x = new URL(u);
     if (!(U.domains || []).some(d => x.hostname === d || x.hostname.endsWith('.' + d))) return u;
     if (x.searchParams.has('utm_source')) return u;
-    x.searchParams.set('utm_source', U.source);
+    x.searchParams.set('utm_source', fb ? 'facebook' : U.source);
     if (U.medium) x.searchParams.set('utm_medium', U.medium);
     if (U.campaign) x.searchParams.set('utm_campaign', U.campaign);
     x.searchParams.set('utm_content', id);
     return x.toString();
   } catch { return u; }
 };
+
+// the page, with the client (and Facebook marker) filled in
+async function page(client, src) {
+  const r = await fetch(RAW + PAGE, { cf: { cacheTtl: 60 } });
+  if (!r.ok) return new Response('Page not found', { status: 502 });
+  const html = (await r.text()).replace('<html lang="en">', `<html lang="en" data-client="${client}"${src ? ` data-src="${src}"` : ''}>`);
+  return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60' } });
+}
 
 function cleanListing(h) {
   const id = String(h.id || '').toLowerCase();
@@ -114,6 +147,34 @@ function cleanListing(h) {
     status: ['active', 'sold', 'off'].includes(h.status) ? h.status : 'active',
     photo: safeUrl(h.photo) ? h.photo : '', url: h.url
   };
+}
+
+// V10: WordPress listings feed (settings.listings.feedType = "wp-json")
+const slug = (s) => String(s || '').toLowerCase().replace(/&amp;/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
+const unent = (s) => String(s || '').replace(/&amp;/g, '&').replace(/&#039;|&#39;/g, "'").replace(/&quot;/g, '"');
+async function fromWordPress(env, client, s, rows) {
+  const cur = await listingsFor(env, client);
+  const old = new Map((cur.listings || []).map(h => [h.id, h]));
+  const base = (s.listings && s.listings.pageBase) || '';
+  const out = [];
+  for (const r of rows.slice(0, 200)) {
+    if (!r || !r.title) continue;
+    const id = slug(unent(r.title));
+    if (!id) continue;
+    const status = r.status === 'New' ? 'active' : r.status === 'Sold' ? 'sold' : 'off';
+    const prev = old.get(id) || {};
+    const url = prev.url || (base && r.id ? base + r.id + '/' : '');
+    let photo = prev.photo || '';
+    if (!photo && status === 'active' && safeUrl(url)) {
+      try {
+        const p = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; NSB Auto Link in Bio)' } });
+        const m = (await p.text()).match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i);
+        if (m) photo = m[1];
+      } catch (e) { console.log('og:image', id, String(e)); }
+    }
+    out.push({ id, address: unent(r.title), area: unent(r.neighbourhood) || 'Bowen Island', price: r.price_rendered || '', beds: r.bedrooms, baths: r.bathrooms, listed: r.published || '', status, photo, url });
+  }
+  return out;
 }
 
 async function upsert(env, client, items) {
@@ -129,21 +190,24 @@ async function upsert(env, client, items) {
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-    const parts = new URL(req.url).pathname.split('/').filter(Boolean);
+    const U = new URL(req.url);
+    const parts = U.pathname.split('/').filter(Boolean);
+
+    // V11: the client's own address, e.g. go.moso-bamboo.ca → moso
+    if (req.method === 'GET' && !U.hostname.endsWith('.workers.dev') && (parts.length === 0 || (parts.length === 1 && parts[0] === 'f'))) {
+      const hc = await env.ALIB.get('host:' + U.hostname);
+      if (hc && CLIENT_RE.test(hc)) return page(hc, parts[0] === 'f' ? 'f' : '');
+    }
 
     // GET /<client> : the page
-    if (parts.length === 1 && req.method === 'GET' && CLIENT_RE.test(parts[0])) {
-      const client = parts[0];
-      const r = await fetch(RAW + PAGE, { cf: { cacheTtl: 60 } });
-      if (!r.ok) return new Response('Page not found', { status: 502 });
-      const html = (await r.text()).replace('<html lang="en">', `<html lang="en" data-client="${client}">`);
-      return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60' } });
-    }
+    if (parts.length === 1 && req.method === 'GET' && CLIENT_RE.test(parts[0])) return page(parts[0], '');
+    // GET /<client>/f : the page for Facebook
+    if (parts.length === 2 && parts[1] === 'f' && req.method === 'GET' && CLIENT_RE.test(parts[0])) return page(parts[0], 'f');
 
     // GET /<client>/editor?k=KEY : the client's editor
     if (parts.length === 2 && parts[1] === 'editor' && req.method === 'GET' && CLIENT_RE.test(parts[0])) {
       const client = parts[0];
-      const k = new URL(req.url).searchParams.get('k') || '';
+      const k = U.searchParams.get('k') || '';
       const want = await env.ALIB.get('editkey:' + client);
       if (!want || k !== want) return new Response('This editor link has expired. Ask Buzz for a new one.', { status: 403, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
       const r = await fetch(RAW + EDITOR, { cf: { cacheTtl: 60 } });
@@ -169,9 +233,19 @@ export default {
       if (photo && !safeUrl(photo)) return json(400, { error: 'Photo must be an https link.' });
       const links = [];
       for (const l of (Array.isArray(b.links) ? b.links : []).slice(0, 12)) {
-        const lid = str(l.id, 80).toLowerCase(), label = str(l.label, 40), url = str(l.url, 2000);
-        if (!ID_RE.test(lid) || lid.startsWith('listing-') || !label || !linkUrl(url)) return json(400, { error: 'Every button needs text and a link starting with https://' });
-        if (!links.some(x => x.id === lid)) links.push({ id: lid, label, url });
+        const lid = str(l.id, 80).toLowerCase(), label = str(l.label, 40), url = str(l.url, 2000), image = str(l.image, 2000);
+        if (!ID_RE.test(lid) || lid.startsWith('listing-') || lid.startsWith('event-') || !label || !linkUrl(url)) return json(400, { error: 'Every button needs text and a link starting with https://' });
+        if (!links.some(x => x.id === lid)) links.push(safeUrl(image) ? { id: lid, label, url, image } : { id: lid, label, url });
+      }
+      // V11: events (date + start/end, glow on the page, gone once over)
+      const events = [];
+      for (const e of (Array.isArray(b.events) ? b.events : []).slice(0, 10)) {
+        const eid = str(e.id, 70).toLowerCase(), etitle = str(e.title, 60), url = str(e.url, 2000), image = str(e.image, 2000);
+        const date = str(e.date, 10), start = str(e.start, 5), end = str(e.end, 5);
+        if (!ID_RE.test(eid) || !etitle || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return json(400, { error: 'Every event needs a name and a date.' });
+        if (url && !linkUrl(url)) return json(400, { error: 'Event links must start with https://' });
+        if ((start && !/^\d{2}:\d{2}$/.test(start)) || (end && !/^\d{2}:\d{2}$/.test(end))) return json(400, { error: 'Check the event times.' });
+        if (!events.some(x => x.id === eid)) events.push({ id: eid, title: etitle, url, date, start, end, ...(safeUrl(image) ? { image } : {}) });
       }
       const pinned = [];
       for (const pid of (b.listings && Array.isArray(b.listings.pinned) ? b.listings.pinned : []).slice(0, 12)) {
@@ -201,7 +275,8 @@ export default {
         const v = b.colours && typeof b.colours[role] === 'string' ? b.colours[role].trim() : null;
         if (v && (/^#[0-9a-f]{6}$/i.test(v) || /^[A-Za-z0-9 ]{1,40}$/.test(v))) colours[role] = v;
       }
-      const next = { ...cur, profile: { ...cur.profile, name, title, photo: photo || cur.profile.photo }, links, listings: { ...L0, pinned: pinned.filter(x => !hidden.includes(x)), hidden, newTag, max, newDays, openHouses }, colours };
+      const listings = cur.kind === 'business' ? L0 : { ...L0, pinned: pinned.filter(x => !hidden.includes(x)), hidden, newTag, max, newDays, openHouses };
+      const next = { ...cur, profile: { ...cur.profile, name, title, photo: photo || cur.profile.photo }, links, events, listings, colours };
       const hist = (await env.ALIB.get('history:' + client, 'json')) || [];
       hist.unshift({ at: new Date().toISOString(), settings: cur });
       await env.ALIB.put('history:' + client, JSON.stringify(hist.slice(0, 10)));
@@ -211,18 +286,34 @@ export default {
 
     if (route === 'upload' && req.method === 'POST') {
       if (!(await editOk(req, env, client))) return json(401, { error: 'This editor link has expired. Reload or ask Buzz.' });
-      let tokens = {}; try { tokens = JSON.parse(env.CRM_TOKENS || '{}'); } catch { }
-      if (!tokens[client]) return json(503, { error: "Photo upload isn't switched on yet. Ask Buzz." });
+      const token = crmToken(env, client);
+      if (!token) return json(503, { error: "Image upload isn't switched on yet. Ask Buzz." });
       const form = await req.formData();
       const file = form.get('file');
       if (!file || typeof file === 'string' || !/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 8e6) return json(400, { error: 'Use a JPG, PNG or WebP under 8 MB.' });
       const up = new FormData();
-      up.append('file', file, file.name || 'headshot.jpg');
-      up.append('name', 'link-in-bio-' + Date.now() + '-' + (file.name || 'headshot.jpg'));
-      const r = await fetch('https://services.leadconnectorhq.com/medias/upload-file', { method: 'POST', headers: { Authorization: 'Bearer ' + tokens[client], Version: '2021-07-28', Accept: 'application/json' }, body: up });
+      up.append('file', file, file.name || 'image.jpg');
+      up.append('name', 'link-in-bio-' + Date.now() + '-' + (file.name || 'image.jpg'));
+      const r = await fetch('https://services.leadconnectorhq.com/medias/upload-file', { method: 'POST', headers: { Authorization: 'Bearer ' + token, Version: '2021-07-28', Accept: 'application/json' }, body: up });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !safeUrl(j.url)) return json(502, { error: 'The NSB CRM upload failed. Try again.' });
       return json(200, { url: j.url });
+    }
+
+    // V11: the client's NSB CRM media library images, newest first
+    if (route === 'media' && req.method === 'GET') {
+      if (!(await editOk(req, env, client))) return json(401, { error: 'This editor link has expired. Reload or ask Buzz.' });
+      const token = crmToken(env, client);
+      if (!token) return json(503, { error: "Your media library isn't switched on yet. Ask Buzz." });
+      let s = {}; try { s = await settingsFor(env, client); } catch { }
+      if (!s.locationId) return json(503, { error: "Your media library isn't switched on yet. Ask Buzz." });
+      const q = new URLSearchParams({ altId: s.locationId, altType: 'location', sortBy: 'createdAt', sortOrder: 'desc', type: 'file', limit: '100' });
+      const r = await fetch('https://services.leadconnectorhq.com/medias/files?' + q, { headers: { Authorization: 'Bearer ' + token, Version: '2021-07-28', Accept: 'application/json' } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) return json(502, { error: "Couldn't open your media library. Try again." });
+      const files = (j.files || j.medias || []).filter(f => f && safeUrl(f.url) && (/^image\//.test(f.contentType || f.mimeType || '') || /\.(jpe?g|png|webp|gif|avif)(\?|$)/i.test(f.url)))
+        .slice(0, 100).map(f => ({ name: str(f.name, 120), url: f.url }));
+      return json(200, { files });
     }
 
     if (route === 'listings' && req.method === 'GET') return json(200, await listingsFor(env, client));
@@ -236,22 +327,27 @@ export default {
     }
 
     if (route === 'go' && req.method === 'GET' && id && ID_RE.test(id)) {
-      let dest = null;
+      let dest = null, s = {};
+      try { s = await settingsFor(env, client); } catch { }
       try {
         if (id.startsWith('listing-')) {
           const h = (await listingsFor(env, client)).listings.find(x => x.id === id.slice(8));
           dest = h && h.url;
+        } else if (id.startsWith('event-')) {
+          const e = (s.events || []).find(x => x.id === id.slice(6));
+          dest = e && e.url;
         } else {
-          const l = ((await settingsFor(env, client)).links || []).find(x => x.id === id);
+          const l = (s.links || []).find(x => x.id === id);
           dest = l && l.url;
         }
       } catch { }
       if (!linkUrl(dest)) return Response.redirect(ROOT + 'nsb/auto-link-in-bio/?c=' + client, 302);
+      const fb = U.searchParams.get('s') === 'f';
       const key = `clicks:${client}:${month()}:${id}`;
       const n = Number(await env.ALIB.get(key)) || 0;
       await env.ALIB.put(key, String(n + 1));   // close enough for link-in-bio volumes
-      let s = {}; try { s = await settingsFor(env, client); } catch { }
-      return Response.redirect(withUtm(dest, s, id), 302);
+      if (fb) { const fk = key + '~f'; await env.ALIB.put(fk, String((Number(await env.ALIB.get(fk)) || 0) + 1)); }
+      return Response.redirect(withUtm(dest, s, id, fb), 302);
     }
 
     if (route === 'stats' && req.method === 'GET') {
@@ -259,12 +355,12 @@ export default {
       const out = {};
       let cursor;
       do {
-        const page = await env.ALIB.list({ prefix: `clicks:${client}:`, cursor });
-        for (const k of page.keys) {
+        const pg = await env.ALIB.list({ prefix: `clicks:${client}:`, cursor });
+        for (const k of pg.keys) {
           const [, , m, linkId] = k.name.split(':');
           (out[m] = out[m] || {})[linkId] = Number(await env.ALIB.get(k.name)) || 0;
         }
-        cursor = page.list_complete ? null : page.cursor;
+        cursor = pg.list_complete ? null : pg.cursor;
       } while (cursor);
       return json(200, { client, clicks: out });
     }
@@ -281,7 +377,8 @@ export default {
         const feed = s.listings && s.listings.feedUrl;
         if (!safeUrl(feed)) continue;
         const data = await getJSON(feed);
-        await upsert(env, client, (data.listings || []).slice(0, 50));
+        const items = s.listings.feedType === 'wp-json' ? await fromWordPress(env, client, s, Array.isArray(data) ? data : []) : (data.listings || []).slice(0, 50);
+        await upsert(env, client, items.slice(0, 80));
       } catch (e) { console.log('feed', client, String(e)); }
     }
   }

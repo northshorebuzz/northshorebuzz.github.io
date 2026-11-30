@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — shared page · Version 8 (open houses glow in the client's accent colour; V7 open houses + date/time band, gone once it's over; V6 editor stats/height)
+  Auto Link in Bio — shared page · Version 9 (V9 Nov 30, 2026: events that glow and sit on top until they're over, button images, Business clients (no homes), Facebook page (data-src="f" or ?s=f) counted separately, light backgrounds; V8 open houses glow in the client's accent colour)
   One page for every client. Loads:
     clients/<client>/settings.json   (name, photo, colour roles, links, listing feed)
     nsb/brand/brands/<locationId>.json  (Brand Hub: colours by name)
     listings: the Worker (settings.worker) once it exists; until then clients/<client>/listings.json
-  Open as: https://northshorebuzz.github.io/nsb/auto-link-in-bio/?c=tansy
+  Open as: https://northshorebuzz.github.io/nsb/auto-link-in-bio/?c=tansy (or through the Worker: /tansy, /tansy/f, go.moso-bamboo.ca)
   Never put a client's name, colours or IDs in this file.
 -->
 <html lang="en">
@@ -63,6 +63,18 @@ footer img{width:120px;opacity:.85}
 @keyframes ohGlow{50%{box-shadow:0 0 0 1px var(--oh),0 0 26px 0 var(--oh)}}
 .oh{grid-column:1/-1;background:var(--oh);color:#fff;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:7px 12px;text-align:center}
 .oh span{opacity:.85;font-weight:500;letter-spacing:.06em;text-transform:none}
+.events{display:grid;gap:12px;margin-bottom:26px}
+.events[hidden]{display:none}
+.ev{display:block;border-radius:14px;overflow:hidden;color:inherit;text-decoration:none;border:1px solid var(--oh);box-shadow:0 0 0 1px var(--oh),0 0 16px -6px var(--oh);animation:ohGlow 2.6s ease-in-out infinite;background:var(--card);transition:transform .18s ease}
+.ev:hover,.ev:focus-visible{transform:translateY(-2px)}
+.ev:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ev .evPic{height:130px;background:center/cover no-repeat}
+.ev .evT{padding:13px 16px 12px;text-align:center;font-weight:500;font-size:15px;color:var(--name)}
+.btn.img{justify-content:flex-start;padding:0;border-radius:14px;overflow:hidden;min-height:78px}
+.btn.img i{flex:none;width:108px;align-self:stretch;background:center/cover no-repeat}
+.btn.img span{flex:1;text-align:center;padding:12px 14px}
+.light .photo img{object-fit:contain;background:#fff}
+.light .spec{color:rgba(0,0,0,.6)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -73,6 +85,7 @@ footer img{width:120px;opacity:.85}
     <h1 id="name"></h1>
     <p class="title" id="title"></p>
   </header>
+  <section class="events" id="events" hidden></section>
   <section id="newWrap">
     <h2 id="newHead"></h2>
     <div class="listings" id="listings"></div>
@@ -86,8 +99,12 @@ footer img{width:120px;opacity:.85}
 {
   const ROOT='https://northshorebuzz.github.io/';
   const client=(new URLSearchParams(location.search).get('c')||document.documentElement.dataset.client||'').replace(/[^a-z0-9-]/g,'');
+  const SRC=(document.documentElement.dataset.src||new URLSearchParams(location.search).get('s')||'')==='f'?'f':'';
+  const viaWorker=!/github\.io$/.test(location.hostname);
   const $=id=>document.getElementById(id);
   const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+  const tm12=v=>{if(!v)return'';let[hh,mm]=v.split(':').map(Number);const ap=hh>=12?'PM':'AM';hh=hh%12||12;return hh+(mm?':'+String(mm).padStart(2,'0'):'')+' '+ap};
+  const when2=(a,b)=>{const x=tm12(a),y=tm12(b);return b?(x.slice(-2)===y.slice(-2)?x.slice(0,-3):x)+'–'+y:x};
   const get=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()});
   const abs=(u,base)=>/^(https?:|data:)/.test(u||'')?u:ROOT+(base||'')+(u||'');
   let base=null,brand={colours:[]},feed={listings:[]};
@@ -103,8 +120,15 @@ footer img{width:120px;opacity:.85}
     const colour=v=>{if(!v)return null;if(/^#/.test(v))return v;const c=(brand.colours||[]).find(c=>c.name.toLowerCase()===String(v).toLowerCase());return c?c.hex:null};
     const map={background:'--bg',name:'--name',title:'--title',button:'--btn',buttonText:'--btnText',accent:'--accent'};
     for(const [role,v] of Object.entries(S.colours||{})){const hex=colour(v);if(hex&&map[role])document.documentElement.style.setProperty(map[role],hex)}
+    // light background (e.g. a Business on white): dark lines and cards instead of white ones
+    const bgHex=colour((S.colours||{}).background)||'#00374B';
+    const lum=(h=>{const n=parseInt(h.slice(1),16);return(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255})(bgHex);
+    const light=lum>0.6;document.body.classList.toggle('light',light);
+    document.documentElement.style.setProperty('--card',light?'rgba(0,0,0,.03)':'rgba(255,255,255,.06)');
+    document.documentElement.style.setProperty('--line',light?'rgba(0,0,0,.12)':'rgba(255,255,255,.14)');
     // clicks go through the Worker (counted) once it exists
-    const go=(id,url)=>S.worker?S.worker+'/go/'+client+'/'+encodeURIComponent(id):url;
+    const api=viaWorker?location.origin:S.worker;
+    const go=(id,url)=>api?api+'/go/'+client+'/'+encodeURIComponent(id)+(SRC?'?s='+SRC:''):url;
 
     const P=S.profile||{};
     document.title=(P.name||'')+' · Links';
@@ -127,7 +151,7 @@ footer img{width:120px;opacity:.85}
     // pinned first (her order), then homes with an open house coming up, then newest
     const pins=(L.pinned||[]).map(id=>live.find(h=>h.id===id)).filter(Boolean);
     const opens=live.filter(h=>!pins.includes(h)&&openNow(h.id));
-    const homes=[...pins,...opens,...live.filter(h=>!pins.includes(h)&&!opens.includes(h))].slice(0,max);
+    const homes=S.kind==='business'?[]:[...pins,...opens,...live.filter(h=>!pins.includes(h)&&!opens.includes(h))].slice(0,max);
     const newest=live[0]&&live[0].id;
     $('newHead').textContent=L.heading||'New listings';
     $('newWrap').classList.toggle('empty',!homes.length);
@@ -152,23 +176,42 @@ footer img{width:120px;opacity:.85}
       $('listings').append(a);
     });
 
+    // events: soonest first, above everything, gone once they're over
+    const evs=(S.events||[]).filter(e=>e&&e.date&&`${e.date}T${e.end||e.start||'23:59'}`>nowLocal).sort((a,b)=>(a.date+(a.start||'')).localeCompare(b.date+(b.start||'')));
+    $('events').textContent='';$('events').hidden=!evs.length;
+    evs.forEach(e=>{
+      const a=el('a','ev');a.dataset.id='event-'+e.id;
+      if(e.url){a.href=go('event-'+e.id,e.url)}else{a.removeAttribute('href');a.setAttribute('role','group')}
+      if(e.image){const p=el('div','evPic');p.style.backgroundImage=`url("${String(e.image).replace(/"/g,'%22')}")`;a.append(p)}
+      a.append(el('div','evT',e.title||''));
+      const day=new Date(e.date+'T12:00:00').toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'});
+      const band=el('div','oh','Event ');band.append(el('span',null,'· '+day+(e.start?' · '+when2(e.start,e.end):'')));a.append(band);
+      $('events').append(a);
+    });
+
     $('links').textContent='';
-    (S.links||[]).forEach(l=>{const a=el('a','btn',l.label);a.href=go(l.id,l.url);a.dataset.id=l.id;$('links').append(a)});
+    (S.links||[]).forEach(l=>{
+      const a=el('a','btn');a.href=go(l.id,l.url);a.dataset.id=l.id;
+      if(l.image){a.classList.add('img');const i=el('i');i.style.backgroundImage=`url("${String(l.image).replace(/"/g,'%22')}")`;a.append(i,el('span',null,l.label))}
+      else a.textContent=l.label;
+      $('links').append(a);
+    });
     requestAnimationFrame(report);
   };
 
   const run=async()=>{
     let S=await get(ROOT+'clients/'+client+'/settings.json');
     // live edits saved through the editor sit in the Worker
-    if(S.worker)S=await get(S.worker+'/settings/'+client).catch(()=>S);
+    const api=viaWorker?location.origin:S.worker;
+    if(api)S=await get(api+'/settings/'+client).catch(()=>S);
     base=S;
     brand=await get(ROOT+S.brandFile).catch(()=>({colours:[]}));
-    feed=await (S.worker?get(S.worker+'/listings/'+client):Promise.reject()).catch(()=>get(ROOT+'clients/'+client+'/listings.json')).catch(()=>({listings:[]}));
+    feed=S.kind==='business'?{listings:[]}:await (api?get(api+'/listings/'+client):Promise.reject()).catch(()=>get(ROOT+'clients/'+client+'/listings.json')).catch(()=>({listings:[]}));
     render(S);
     if(window.parent!==window)window.parent.postMessage({type:'alib-ready'},'*');
   };
   // editor preview: the editor sends draft settings, the page redraws (nothing saved)
-  addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.type==='alib-preview'&&base)render({...base,...e.data.settings,profile:{...base.profile,...(e.data.settings.profile||{})},listings:{...base.listings,...(e.data.settings.listings||{})}})});
+  addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.type==='alib-preview'&&base)render({...base,...e.data.settings,events:e.data.settings.events||base.events||[],profile:{...base.profile,...(e.data.settings.profile||{})},listings:{...base.listings,...(e.data.settings.listings||{})}})});
   run().catch(err=>{console.error('[auto-link-in-bio]',err);$('name').textContent='Link not set up yet'});
 }
 </script>

@@ -1,0 +1,55 @@
+{
+  "_about": "Auto Link in Bio settings for Bowen Island Real Estate Group (BIRG) · Version 2. Team page (Frances & Jade). Listings: WordPress homes feed, read hourly (Worker V10). Colours name Brand Hub colours (or a one-off #hex). No secrets here.",
+  "client": "birg",
+  "locationId": "BvXZfZS8sKPUOtmyHiRj",
+  "brandFile": "nsb/brand/brands/BvXZfZS8sKPUOtmyHiRj.json",
+  "worker": "https://nsb-auto-link-in-bio.buzz-026.workers.dev",
+  "profile": {
+    "name": "Bowen Island Real Estate Group",
+    "title": "Bringing you more 🏡",
+    "photo": "https://northshorebuzz.github.io/clients/birg/frances-jade.jpg",
+    "logo": "nsb/brand/assets/birg/horizontal-white.png"
+  },
+  "colours": {
+    "background": "Fir",
+    "name": "#FFFFFF",
+    "title": "Sky",
+    "button": "Sky",
+    "buttonText": "#FFFFFF",
+    "accent": "Sky"
+  },
+  "listings": {
+    "source": "wordpress",
+    "max": 3,
+    "newDays": 14,
+    "heading": "New on Bowen",
+    "feedType": "wp-json",
+    "feedUrl": "https://bowenislandrealestate.com/wp-json/api/v1/properties",
+    "pageBase": "https://bowenislandrealestate.com/property/"
+  },
+  "links": [
+    {
+      "id": "explore",
+      "label": "Explore Bowen Island listings",
+      "url": "https://bowenislandrealestate.com"
+    },
+    {
+      "id": "video-tours",
+      "label": "Video Tours - YouTube",
+      "url": "https://www.youtube.com/@bowenislandrealestategroup/videos"
+    },
+    {
+      "id": "contact",
+      "label": "Contact Us",
+      "url": "https://bowenislandrealestate.com/contact"
+    }
+  ],
+  "utm": {
+    "source": "instagram",
+    "medium": "link_in_bio",
+    "campaign": "auto_link_in_bio",
+    "domains": [
+      "bowenislandrealestate.com"
+    ]
+  }
+}
