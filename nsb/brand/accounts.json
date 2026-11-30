@@ -1,0 +1,14 @@
+{
+  "_about": "NSB Brand Hub Admin list (admin.html). One row per NSB CRM sub-account. Claude refreshes it from the NSB CRM connector (list locations) when a sub-account is added. menu = ticked on the 'Branding & Logos' custom menu link. Version 1, 2026-11-30.",
+  "accounts": [
+    { "name": "Tansy Sverre", "id": "gjbfEVD4yOjW0MzRQBif", "menu": true },
+    { "name": "BIRG (Bowen Island Real Estate)", "id": "BvXZfZS8sKPUOtmyHiRj", "menu": true },
+    { "name": "MOSO Bamboo Canada", "id": "ygWJrQgN18T8KnmLmDHr", "menu": false },
+    { "name": "Coast Outdoors", "id": "M7w1IRiJWp1LHRWWuBf6", "menu": false },
+    { "name": "Deep Cove Kayak", "id": "s853r0q9paUe8vypa2AQ", "menu": false },
+    { "name": "Jericho Beach Kayak", "id": "caifgjaWRGpp1Xl1z4CK", "menu": false },
+    { "name": "Kayaking Vancouver", "id": "OFTqCEpJiYF3WaskDZpi", "menu": false },
+    { "name": "NSB Marketing", "id": "jU41QhgyVagQuWSjkcA5", "menu": false },
+    { "name": "Test Realtor Account", "id": "H2h5s1S1IPH9a8CaQJq3", "menu": false }
+  ]
+}

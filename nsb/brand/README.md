@@ -35,6 +35,12 @@ When Claude adds a class to a template's master.css, it adds a row to that templ
 
 The page shows an "Open in new tab" button when it's inside the CRM, so it can sit beside a build.
 
+## Admin page (NSB only)
+
+`admin.html` lists every sub-account from `accounts.json` with a status dot (🟢 live, 🟠 brand file done but not in their sidebar, ⚪ not set up) and a Copy prompt button. Buzz pastes the prompt into the Brand Hub Claude project, which runs the onboarding (or a check-up). Opened from the agency-sidebar menu link "Brand Hub Admin": `https://northshorebuzz.github.io/nsb/brand/admin.html`.
+
+When a sub-account is added, or one gets ticked on the Branding & Logos menu link, update `accounts.json` in the same push. Future: a Build button that fires the onboarding scheduled task directly.
+
 ## Coming: logo uploads
 
 Per Tools Gold Standard V3 (Images rule): logos will be uploaded inside the Brand Hub, not through Media. A Worker puts the file in the client's NSB CRM media library and writes the URL into `logos[]` in their brand file. Not built yet; Auto Link in Bio's editor gets the same upload for headshots.
