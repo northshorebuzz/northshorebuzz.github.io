@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Brand</title>
 <!--
-  NSB Brand Hub — one template for every client.
+  NSB Brand Hub — one template for every client. Version 2 (2026-11-30): class names collapsed.
   Opened from ONE custom menu link in the NSB CRM:
     https://northshorebuzz.github.io/nsb/brand/?id={{location.id}}
   The page loads brands/<location id>.json. To add a brand, add a file there.
@@ -193,11 +193,11 @@ async function renderClasses(b) {
   }
   if (Array.isArray(b.classes)) groups = groups.concat(b.classes.map(g => ({ ...g, name: g.name + ' · ' + b.client + ' only' })));
   if (!groups.length) return;
-  box.innerHTML = `<div class="label">Class names · tap to copy</div>` +
+  box.innerHTML = `<details class="dev"><summary>Class names (for website builds) · tap to copy</summary>` +
     groups.map(g => `<div class="cls-group"><h3>${esc(g.name)}</h3>${g.where ? `<p class="cls-where">${esc(g.where)}</p>` : ''}` +
       (g.items || []).map(i => `<div class="cls-row"><button class="cls" data-c="${esc(i.name)}">${esc(i.name)}</button><div class="cls-does">${esc(i.does || '')}${i.alias ? `<span class="cls-alias">Old name: ${esc(i.alias)}</span>` : ''}</div></div>`).join('') +
       `</div>`).join('') +
-    (automatic.length ? `<ul class="cls-auto">${automatic.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : '');
+    (automatic.length ? `<ul class="cls-auto">${automatic.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : '') + `</details>`;
   box.querySelectorAll('.cls').forEach(btn => btn.addEventListener('click', async () => {
     const name = btn.dataset.c;
     if (await copy(name)) { btn.classList.add('done'); btn.textContent = 'Copied ✓'; }
