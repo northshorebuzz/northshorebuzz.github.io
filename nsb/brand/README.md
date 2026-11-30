@@ -51,4 +51,4 @@ Per Tools Gold Standard V3 (Images rule): logos will be uploaded inside the Bran
 |---|---|---|
 | BIRG | BvXZfZS8sKPUOtmyHiRj | 2026-11-21 |
 | Tansy Sverre | gjbfEVD4yOjW0MzRQBif | 2026-11-24 (full logo set 2026-11-28) |
-| MOSO Bamboo Canada | ygWJrQgN18T8KnmLmDHr | 2026-11-28 (brand board logo + menu link 2026-11-30) |
+| MOSO Bamboo Canada | ygWJrQgN18T8KnmLmDHr | 2026-11-28 (2026 logo set, Drive Logos folder, Facebook picture, menu link 2026-11-30) |

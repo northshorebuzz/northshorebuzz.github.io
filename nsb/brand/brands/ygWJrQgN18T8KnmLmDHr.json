@@ -3,8 +3,14 @@
   "name": "MOSO Bamboo Canada",
   "locationId": "ygWJrQgN18T8KnmLmDHr",
   "updated": "2026-11-30",
-  "source": "MOSO's brand.css (clients/moso/brand.css). MOSO has its own locked system, not a shared template.",
+  "source": "MOSO's brand.css (clients/moso/brand.css) for fonts and colours. Logos from MOSO's 'MOSOCan New Logo' Drive folder (2026), made transparent. MOSO has its own locked system, not a shared template.",
   "links": [
+    {
+      "label": "Logos and assets",
+      "icon": "folder",
+      "url": "https://drive.google.com/drive/folders/1NIkMHXKtE-1j1oJtzwBxqdRifDlT3tRv",
+      "open": "tab"
+    },
     {
       "label": "Brand board",
       "icon": "palette",
@@ -42,7 +48,51 @@
   ],
   "logos": [
     {
-      "label": "Logo · transparent",
+      "label": "Logo · dark",
+      "url": "assets/moso/logo-dark.png",
+      "bg": "#FFFFFF",
+      "files": [
+        {
+          "type": "PNG",
+          "url": "assets/moso/logo-dark.png"
+        }
+      ]
+    },
+    {
+      "label": "Logo · white + tagline",
+      "url": "assets/moso/logo-white-tagline.png",
+      "bg": "#000000",
+      "files": [
+        {
+          "type": "PNG",
+          "url": "assets/moso/logo-white-tagline.png"
+        }
+      ]
+    },
+    {
+      "label": "Logo · white + slogan",
+      "url": "assets/moso/logo-white-slogan.png",
+      "bg": "#000000",
+      "files": [
+        {
+          "type": "PNG",
+          "url": "assets/moso/logo-white-slogan.png"
+        }
+      ]
+    },
+    {
+      "label": "Outdoor · dark",
+      "url": "assets/moso/logo-outdoor-dark.png",
+      "bg": "#FFFFFF",
+      "files": [
+        {
+          "type": "PNG",
+          "url": "assets/moso/logo-outdoor-dark.png"
+        }
+      ]
+    },
+    {
+      "label": "Logo · plain (brand board)",
       "url": "https://assets.cdn.filesafe.space/ygWJrQgN18T8KnmLmDHr/media/6aa4283fbd832ef7bd987301.png",
       "bg": "#FFFFFF",
       "files": [
@@ -51,11 +101,13 @@
           "url": "https://assets.cdn.filesafe.space/ygWJrQgN18T8KnmLmDHr/media/6aa4283fbd832ef7bd987301.png"
         }
       ]
-    },
+    }
+  ],
+  "social": [
     {
-      "label": "Logo · NL + Canada flags",
-      "url": "https://assets.cdn.filesafe.space/ygWJrQgN18T8KnmLmDHr/media/6abffd53f30b488137b91c37.jpg",
-      "bg": "#FFFFFF"
+      "label": "Facebook profile · white",
+      "url": "assets/moso/facebook-white.png",
+      "note": "1080×1080, logo kept inside the circle"
     }
   ],
   "dev": [
