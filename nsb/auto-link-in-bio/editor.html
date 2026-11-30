@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — client editor · Version 8 (Settings > Colours: pick which brand colour goes where; V7 open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
+  Auto Link in Bio — client editor · Version 9 (View live page ↗ button next to Publish; V8 Settings > Colours: pick which brand colour goes where; V7 open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
   Served by the Worker at /<client>/editor?k=<editor key> (the client's
   NSB CRM menu link). The Worker fills in data-client and data-key.
   Saves through the Worker: POST /settings/<client>, POST /upload/<client>.
@@ -22,6 +22,8 @@ body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 Inter,system-ui,san
 .status{color:var(--mute);font-size:13px}
 button{font:inherit;cursor:pointer;border-radius:8px;min-height:40px;padding:8px 16px;border:1px solid var(--ink);background:#fff;color:var(--ink)}
 button.primary{background:var(--ink);color:#fff}
+a.btn{display:inline-flex;align-items:center;min-height:40px;padding:8px 16px;border:1px solid var(--ink);border-radius:8px;color:var(--ink);text-decoration:none;white-space:nowrap}
+a.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 button:disabled{opacity:.4;cursor:default}
 button.icon{min-height:36px;min-width:36px;padding:0;border-color:var(--line)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -104,6 +106,7 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
 <div class="top">
   <h1>Link in bio</h1>
   <span class="status" id="status">Loading…</span>
+  <a class="btn" id="viewLive" href="#" target="_blank" rel="noopener">View live page ↗</a>
   <button class="primary" id="publish" disabled>Publish</button>
 </div>
 
@@ -194,6 +197,7 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
 <script>
 {
   const D=document.documentElement.dataset, client=D.client||'', key=D.key||'';
+  document.getElementById('viewLive').href='/'+encodeURIComponent(client);
   const API=location.origin;
   const $=id=>document.getElementById(id);
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
