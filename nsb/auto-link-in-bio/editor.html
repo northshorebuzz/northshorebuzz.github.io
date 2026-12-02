@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — client editor · Version 10 (V10 Nov 30, 2026: events (+ Add event, glow on top until over), button images from the NSB CRM media library or upload, stats All / IG / FB in gold, Copy link + f (Facebook) buttons, Business clients hide Your homes; V9 View live page ↗ button next to Publish; V8 Settings > Colours: pick which brand colour goes where; V7 open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
+  Auto Link in Bio — client editor · Version 11 (V11 Dec 2, 2026: Pin button renamed Reorganize; V10 Nov 30, 2026: events (+ Add event, glow on top until over), button images from the NSB CRM media library or upload, stats All / IG / FB in gold, Copy link + f (Facebook) buttons, Business clients hide Your homes; V9 View live page ↗ button next to Publish; V8 Settings > Colours: pick which brand colour goes where; V7 open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
   Served by the Worker at /<client>/editor?k=<editor key> (the client's
   NSB CRM menu link). The Worker fills in data-client and data-key.
   Saves through the Worker: POST /settings/<client>, POST /upload/<client>,
@@ -264,7 +264,7 @@ section[hidden],.set[hidden]{display:none}
     draft.listings.openHouses[ohFor.id]={date,start,end};$('ohDlg').classList.remove('on');drawHomes();refresh();
   };
 
-  // homes: every live listing. Pinned first (her order), then newest; hidden ones at the bottom
+  // homes: every live listing. Reorganized first (her order), then newest; hidden ones at the bottom
   const drawHomes=()=>{
     const hb=$('homes');hb.textContent='';
     if(!live.length){hb.textContent='No homes yet. New listings appear here on their own.';return}
@@ -278,11 +278,11 @@ section[hidden],.set[hidden]{display:none}
       if(i===max&&!isHid)hb.append(el('div','cut','Not shown on your page right now'));
       if(isHid&&h===off[0])hb.append(el('div','cut','Hidden'));
       const row=el('div','home'+(isHid?' off':''));
-      const pin=el('button','pin'+(isPin?' on':''),isPin?'Pinned':'Pin');pin.type='button';pin.disabled=isHid;
-      pin.setAttribute('aria-pressed',String(isPin));pin.title=isPin?'Unpin: goes back to newest-first':'Pin: keep this home on top';
+      const pin=el('button','pin'+(isPin?' on':''),isPin?'In order':'Reorganize');pin.type='button';pin.disabled=isHid;
+      pin.setAttribute('aria-pressed',String(isPin));pin.title=isPin?'Undo: goes back to newest-first':'Reorganize: keep this home in your own order with the arrows';
       pin.onclick=()=>{if(isPin)pinned.splice(pi,1);else pinned.push(h.id);drawHomes();refresh()};
       const txt=el('div');txt.append(el('b',null,h.address),document.createTextNode(' · '+(h.price||'')));
-      txt.append(el('div','st',isHid?'Hidden from your page':isPin?'Pinned, stays in this spot':'Automatic, newest first'));
+      txt.append(el('div','st',isHid?'Hidden from your page':isPin?'In your order, stays in this spot':'Automatic, newest first'));
       const o=draft.listings.openHouses[h.id];
       if(o&&o.date)txt.append(el('div','st oh','Open house '+ohLabel(o)));
       const ohb=el('button','ohBtn'+(o&&o.date?' on':''),'Open house');ohb.type='button';ohb.disabled=isHid;ohb.onclick=()=>openOH(h);

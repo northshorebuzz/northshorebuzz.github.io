@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — shared page · Version 9 (V9 Nov 30, 2026: events that glow and sit on top until they're over, button images, Business clients (no homes), Facebook page (data-src="f" or ?s=f) counted separately, light backgrounds; V8 open houses glow in the client's accent colour)
+  Auto Link in Bio — shared page · Version 10 (V10 Dec 2, 2026: in the editor preview, buttons and homes keep their hover but no longer open; V9 Nov 30, 2026: events that glow and sit on top until they're over, button images, Business clients (no homes), Facebook page (data-src="f" or ?s=f) counted separately, light backgrounds; V8 open houses glow in the client's accent colour)
   One page for every client. Loads:
     clients/<client>/settings.json   (name, photo, colour roles, links, listing feed)
     nsb/brand/brands/<locationId>.json  (Brand Hub: colours by name)
@@ -211,6 +211,10 @@ footer img{width:120px;opacity:.85}
     if(window.parent!==window)window.parent.postMessage({type:'alib-ready'},'*');
   };
   // editor preview: the editor sends draft settings, the page redraws (nothing saved)
+  // V10: inside the editor preview, buttons and homes keep their hover but don't open (no browsing inside the preview)
+  let inEditor=false;try{inEditor=window.parent!==window&&/\/editor\/?$/.test(window.parent.location.pathname)}catch(_){}
+  addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.type==='alib-preview')inEditor=true});
+  addEventListener('click',e=>{if(inEditor&&e.target.closest&&e.target.closest('a')){e.preventDefault();e.stopPropagation()}},true);
   addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.type==='alib-preview'&&base)render({...base,...e.data.settings,events:e.data.settings.events||base.events||[],profile:{...base.profile,...(e.data.settings.profile||{})},listings:{...base.listings,...(e.data.settings.listings||{})}})});
   run().catch(err=>{console.error('[auto-link-in-bio]',err);$('name').textContent='Link not set up yet'});
 }
