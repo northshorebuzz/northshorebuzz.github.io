@@ -1,5 +1,5 @@
 /* ============================================================
-   NSB ADMIN WORKER (Version 1) — Cloudflare Worker
+   NSB ADMIN WORKER (Version 2) — Cloudflare Worker
    Holds the agency HighLevel key. The NSB Admin page (opened from
    the Admin-only "NSB Admin" custom menu link in each sub-account)
    talks to this, never to HighLevel.
@@ -22,12 +22,11 @@
                   custom-menu-link.readonly, custom-menu-link.write,
                   locations.readonly
      ADMIN_PIN    Buzz's PIN for the page (8+ characters)
-   Vars:
-     COMPANY_ID   agency id (needed to list sub-accounts when a link
-                  is "on for all" and gets switched off for one)
-     ADMIN_LINK_ID  id of the NSB Admin link itself (never listed,
-                  so it can't switch itself off)
+   No vars needed: the NSB Admin link is spotted by its URL (it can
+   never be listed or switched off), and the agency id is read from
+   the sub-account when a link that's "on for all" is switched off.
    V1 (Dec 2, 2026): first version.
+   V2 (Dec 2, 2026): no COMPANY_ID / ADMIN_LINK_ID vars needed.
    ============================================================ */
 
 const GHL = 'https://services.leadconnectorhq.com';
@@ -36,6 +35,7 @@ const PAGE = 'nsb/crm-admin/index.html';
 const RAW = 'https://raw.githubusercontent.com/northshorebuzz/northshorebuzz.github.io/main/';
 const LOC_RE = /^[A-Za-z0-9]{10,40}$/;
 const ID_RE = /^[A-Za-z0-9-]{10,60}$/;
+const isAdminLink = m => /nsb-crm-admin\./.test(m.url || '');
 
 export default {
   async fetch(req, env) {
@@ -79,7 +79,7 @@ export default {
         if (!LOC_RE.test(loc)) return json(400, { ok: false, error: 'No sub-account id' });
         const menus = await allMenus(ghl);
         const links = menus
-          .filter(m => m.id !== env.ADMIN_LINK_ID)
+          .filter(m => !isAdminLink(m))
           .filter(m => !(m.showOnCompany && !m.showOnLocation)) // agency-only links stay out
           .map(m => ({
             id: m.id, title: m.title, url: m.url, userRole: m.userRole,
@@ -98,12 +98,11 @@ export default {
         const b = await req.json().catch(() => ({}));
         const { id, loc } = b; const on = b.on === true;
         if (!ID_RE.test(id || '') || !LOC_RE.test(loc || '')) return json(400, { ok: false, error: 'Bad request' });
-        if (id === env.ADMIN_LINK_ID) return json(422, { ok: false, error: "NSB Admin can't switch itself off" });
-
         const g = await ghl(`/custom-menus/${id}`);
         if (!g.ok) return json(502, { ok: false, error: `HighLevel read failed (${g.status})` });
         const gj = await g.json();
         const m = gj.customMenu || gj;
+        if (isAdminLink(m)) return json(422, { ok: false, error: "NSB Admin can't switch itself off" });
         if (isOn(m, loc) === on) return json(200, { ok: true, on, note: 'Already that way' });
 
         let locations = Array.isArray(m.locations) ? [...m.locations] : [];
@@ -112,8 +111,10 @@ export default {
           if (!locations.includes(loc)) locations.push(loc);
         } else {
           if (toAll) { // was on for everyone: switch to an explicit list minus this one
-            if (!env.COMPANY_ID) return json(422, { ok: false, error: 'This link is on for every sub-account. Set COMPANY_ID first.' });
-            locations = await allLocationIds(ghl, env.COMPANY_ID);
+            const lr = await ghl(`/locations/${loc}`);
+            const companyId = lr.ok ? ((await lr.json()).location || {}).companyId : '';
+            if (!companyId) return json(502, { ok: false, error: 'Could not read the agency id' });
+            locations = await allLocationIds(ghl, companyId);
             toAll = false;
           }
           locations = locations.filter(x => x !== loc);
