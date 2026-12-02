@@ -26,6 +26,15 @@ a[href*="/objects/land_names/"] {
   display: none !important;
 }
 
+/* AI Agents (incl. its Knowledge Base + Agent Logs pages): hidden for Users only.
+   Trick: the NSB Admin link (1759c7ec…) only shows for Admins, so a menu
+   WITHOUT it belongs to a User. Admins keep AI Agents. If NSB Admin is ever
+   deleted or renamed, AI Agents disappears for Admins too. Also untick
+   AI Agents in each client user's permissions (the real lock). */
+nav:not(:has(> a[id="1759c7ec-713d-4d6a-8738-e3aa6685c523"])) > a[id="sb_AI Agents"] {
+  display: none !important;
+}
+
 /* Marketing → Social Planner: hide the Social Intelligence tab (every sub-account) */
 [id="sp-pg-landing-tabs-tab-social-listening"] {
   display: none !important;
