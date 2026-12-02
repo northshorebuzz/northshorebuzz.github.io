@@ -39,7 +39,8 @@ a[href*="/objects/land_names/"] {
 nav:has(> a[id="e1b417cf-0fc6-4ba8-901c-dad174b0dff4"],
         > a[id="c75d47d1-b8aa-403c-8029-ca73db209e40"],
         > a[id="b91e33a0-432d-4777-a9b0-08a470d0e09d"],
-        > a[id="a51e243a-df89-4229-a83d-15a84c424549"]) {
+        > a[id="a51e243a-df89-4229-a83d-15a84c424549"],
+        > a[id="1759c7ec-713d-4d6a-8738-e3aa6685c523"]) {
   display: flex !important;
   flex-direction: column !important;
 }
@@ -48,8 +49,9 @@ a[id="e1b417cf-0fc6-4ba8-901c-dad174b0dff4"] { order: 1; } /* Listing Matches */
 /* Marketing only moves under the premium line where QuickFire SMS exists */
 nav:has(> a[id="e1b417cf-0fc6-4ba8-901c-dad174b0dff4"]) > a[href*="/marketing/"] { order: 2; }  /* Marketing */
 a[id="c75d47d1-b8aa-403c-8029-ca73db209e40"] { order: 3; }  /* Branding & Logos (Brand Hub), very bottom */
-a[id="b91e33a0-432d-4777-a9b0-08a470d0e09d"] { order: 4; }  /* ADMIN: TextDesk - Add User */
-a[id="a51e243a-df89-4229-a83d-15a84c424549"] { order: 5; }  /* ADMIN: QuickFire - Add User */
+a[id="1759c7ec-713d-4d6a-8738-e3aa6685c523"] { order: 4; }  /* ADMIN: NSB Admin (every sub-account) */
+a[id="b91e33a0-432d-4777-a9b0-08a470d0e09d"] { order: 5; }  /* ADMIN: TextDesk - Add User */
+a[id="a51e243a-df89-4229-a83d-15a84c424549"] { order: 6; }  /* ADMIN: QuickFire - Add User */
 
 
 /* ---------- 3. Listing Matches — mint premium link ---------- */
@@ -100,7 +102,7 @@ nav:has(> a[id="e1b417cf-0fc6-4ba8-901c-dad174b0dff4"]):not(:has(
   > a[id="sb_app-media"], > a[id="sb_reputation"], > a[id="sb_reporting"],
   > a[id="sb_app-marketplace"], > a[id="sb_AI Agents"], > a[id="sb_vibe"],
   > a[id="sb_settings"],
-  > a:not([id^="sb_"]):not([id="e1b417cf-0fc6-4ba8-901c-dad174b0dff4"]):not([id="c75d47d1-b8aa-403c-8029-ca73db209e40"]):not([id="b91e33a0-432d-4777-a9b0-08a470d0e09d"]):not([id="a51e243a-df89-4229-a83d-15a84c424549"])
+  > a:not([id^="sb_"]):not([id="e1b417cf-0fc6-4ba8-901c-dad174b0dff4"]):not([id="c75d47d1-b8aa-403c-8029-ca73db209e40"]):not([id="b91e33a0-432d-4777-a9b0-08a470d0e09d"]):not([id="a51e243a-df89-4229-a83d-15a84c424549"]):not([id="1759c7ec-713d-4d6a-8738-e3aa6685c523"])
 )) > div {
   display: none !important;
 }
@@ -124,28 +126,31 @@ a[id="e1b417cf-0fc6-4ba8-901c-dad174b0dff4"]::after {
    Users never see these links, so the dashed line + "ADMIN" label
    (hung off the FIRST admin link) disappears for them too.
    To add an admin link: add its id to the list below and give it
-   the next order number in section 2 (5, 6...). Only the first one
-   gets the ::before line. */
+   the next order number in section 2 (7, 8...). Only the first one
+   (NSB Admin, in every sub-account) gets the ::before line. */
+a[id="1759c7ec-713d-4d6a-8738-e3aa6685c523"],   /* NSB Admin */
 a[id="b91e33a0-432d-4777-a9b0-08a470d0e09d"],   /* TextDesk - Add User */
 a[id="a51e243a-df89-4229-a83d-15a84c424549"] {   /* QuickFire - Add User */
   color: #C9B8FF !important;
   opacity: 1 !important;
 }
+a[id="1759c7ec-713d-4d6a-8738-e3aa6685c523"] *,
 a[id="b91e33a0-432d-4777-a9b0-08a470d0e09d"] *,
 a[id="a51e243a-df89-4229-a83d-15a84c424549"] * {
   color: #C9B8FF !important;
 }
+a[id="1759c7ec-713d-4d6a-8738-e3aa6685c523"]:hover,
 a[id="b91e33a0-432d-4777-a9b0-08a470d0e09d"]:hover,
 a[id="a51e243a-df89-4229-a83d-15a84c424549"]:hover {
   background: rgba(201, 184, 255, 0.12) !important;
 }
 
-/* Dashed line + ADMIN label, on the first admin link only */
-a[id="b91e33a0-432d-4777-a9b0-08a470d0e09d"] {
+/* Dashed line + ADMIN label, on the first admin link only (NSB Admin) */
+a[id="1759c7ec-713d-4d6a-8738-e3aa6685c523"] {
   position: relative !important;
   margin-top: 38px !important;
 }
-a[id="b91e33a0-432d-4777-a9b0-08a470d0e09d"]::before {
+a[id="1759c7ec-713d-4d6a-8738-e3aa6685c523"]::before {
   content: "ADMIN";
   position: absolute;
   top: -30px;
