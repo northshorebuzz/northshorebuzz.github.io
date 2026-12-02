@@ -1,0 +1,188 @@
+/* ============================================================
+   NSB ADMIN WORKER (Version 1) — Cloudflare Worker
+   Holds the agency HighLevel key. The NSB Admin page (opened from
+   the Admin-only "NSB Admin" custom menu link in each sub-account)
+   talks to this, never to HighLevel.
+
+   What it does: lists NSB custom menu links and switches each one
+   on/off for ONE sub-account, by changing that link's sub-account
+   list (the same as ticking it in Agency Settings > Custom Menu
+   Links). Official HighLevel setting, so it carries into snapshots.
+
+   Routes:
+     GET  /?loc=<location id>  -> the admin page (nsb/crm-admin/index.html,
+                                  read fresh from GitHub). This URL goes
+                                  in the menu link as ?loc={{location.id}}
+     GET  /api/links?loc=<id>  -> every switchable link + on/off for <id>
+     POST /api/toggle          -> body { id, loc, on } ; flips one link
+   Every /api call needs:  Authorization: Bearer <ADMIN_PIN>
+
+   Secrets (Cloudflare only, never in code or GitHub):
+     GHL_TOKEN    agency Private Integration Token, scopes:
+                  custom-menu-link.readonly, custom-menu-link.write,
+                  locations.readonly
+     ADMIN_PIN    Buzz's PIN for the page (8+ characters)
+   Vars:
+     COMPANY_ID   agency id (needed to list sub-accounts when a link
+                  is "on for all" and gets switched off for one)
+     ADMIN_LINK_ID  id of the NSB Admin link itself (never listed,
+                  so it can't switch itself off)
+   V1 (Dec 2, 2026): first version.
+   ============================================================ */
+
+const GHL = 'https://services.leadconnectorhq.com';
+const VERSION = '2021-07-28';
+const PAGE = 'nsb/crm-admin/index.html';
+const RAW = 'https://raw.githubusercontent.com/northshorebuzz/northshorebuzz.github.io/main/';
+const LOC_RE = /^[A-Za-z0-9]{10,40}$/;
+const ID_RE = /^[A-Za-z0-9-]{10,60}$/;
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    const json = (status, body) => new Response(JSON.stringify(body), {
+      status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+    });
+
+    // The page (no PIN needed to load it; every action needs the PIN)
+    if (url.pathname === '/' || url.pathname === '') {
+      const pg = await fetch(RAW + PAGE + '?t=' + Date.now(), { cf: { cacheTtl: 0 } });
+      if (!pg.ok) return new Response('NSB Admin is not available right now.', { status: 503 });
+      return new Response(await pg.text(), { headers: {
+        'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer'
+      } });
+    }
+
+    if (!url.pathname.startsWith('/api/')) return json(404, { ok: false, error: 'Unknown route' });
+
+    // Same-origin only: no CORS headers are ever sent, so other sites can't call this.
+    const pin = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+    if (!env.ADMIN_PIN || !env.GHL_TOKEN) return json(503, { ok: false, error: 'Not set up yet: secrets missing' });
+    if (!safeEqual(pin, env.ADMIN_PIN)) {
+      await new Promise(r => setTimeout(r, 800)); // slows guessing
+      return json(401, { ok: false, error: 'Wrong PIN' });
+    }
+
+    const ghl = (path, init = {}) => fetch(GHL + path, {
+      ...init,
+      headers: {
+        'Authorization': `Bearer ${env.GHL_TOKEN}`,
+        'Version': VERSION,
+        'Accept': 'application/json',
+        ...(init.body ? { 'Content-Type': 'application/json' } : {})
+      }
+    });
+
+    try {
+      if (url.pathname === '/api/links' && req.method === 'GET') {
+        const loc = url.searchParams.get('loc') || '';
+        if (!LOC_RE.test(loc)) return json(400, { ok: false, error: 'No sub-account id' });
+        const menus = await allMenus(ghl);
+        const links = menus
+          .filter(m => m.id !== env.ADMIN_LINK_ID)
+          .filter(m => !(m.showOnCompany && !m.showOnLocation)) // agency-only links stay out
+          .map(m => ({
+            id: m.id, title: m.title, url: m.url, userRole: m.userRole,
+            icon: m.icon, everyone: !!(m.showOnLocation && m.showToAllLocations),
+            on: isOn(m, loc),
+            count: m.showToAllLocations ? 'all' : (m.locations || []).length
+          }))
+          .sort((a, b) => a.title.localeCompare(b.title));
+        let name = '';
+        const l = await ghl(`/locations/${loc}`);
+        if (l.ok) name = ((await l.json()).location || {}).name || '';
+        return json(200, { ok: true, loc, name, links });
+      }
+
+      if (url.pathname === '/api/toggle' && req.method === 'POST') {
+        const b = await req.json().catch(() => ({}));
+        const { id, loc } = b; const on = b.on === true;
+        if (!ID_RE.test(id || '') || !LOC_RE.test(loc || '')) return json(400, { ok: false, error: 'Bad request' });
+        if (id === env.ADMIN_LINK_ID) return json(422, { ok: false, error: "NSB Admin can't switch itself off" });
+
+        const g = await ghl(`/custom-menus/${id}`);
+        if (!g.ok) return json(502, { ok: false, error: `HighLevel read failed (${g.status})` });
+        const gj = await g.json();
+        const m = gj.customMenu || gj;
+        if (isOn(m, loc) === on) return json(200, { ok: true, on, note: 'Already that way' });
+
+        let locations = Array.isArray(m.locations) ? [...m.locations] : [];
+        let toAll = !!m.showToAllLocations;
+        if (on) {
+          if (!locations.includes(loc)) locations.push(loc);
+        } else {
+          if (toAll) { // was on for everyone: switch to an explicit list minus this one
+            if (!env.COMPANY_ID) return json(422, { ok: false, error: 'This link is on for every sub-account. Set COMPANY_ID first.' });
+            locations = await allLocationIds(ghl, env.COMPANY_ID);
+            toAll = false;
+          }
+          locations = locations.filter(x => x !== loc);
+        }
+        const showOnLocation = toAll || locations.length > 0;
+
+        const body = {
+          title: m.title, url: m.url,
+          icon: m.icon && m.icon.name ? { name: m.icon.name, fontFamily: m.icon.fontFamily || 'fas' } : { name: 'link', fontFamily: 'fas' },
+          showOnCompany: !!m.showOnCompany,
+          showOnLocation,
+          showToAllLocations: toAll,
+          openMode: m.openMode || 'iframe',
+          locations,
+          userRole: m.userRole || 'all',
+          allowCamera: !!m.allowCamera,
+          allowMicrophone: !!m.allowMicrophone
+        };
+        const p = await ghl(`/custom-menus/${id}`, { method: 'PUT', body: JSON.stringify(body) });
+        if (!p.ok) return json(502, { ok: false, error: `HighLevel save failed (${p.status})`, detail: (await p.text()).slice(0, 300) });
+
+        // Read back so the page shows what HighLevel actually saved
+        const c = await ghl(`/custom-menus/${id}`);
+        const cj = c.ok ? await c.json() : {};
+        const saved = cj.customMenu || cj;
+        return json(200, { ok: true, on: c.ok ? isOn(saved, loc) : on });
+      }
+
+      return json(405, { ok: false, error: 'Not allowed' });
+    } catch (e) {
+      return json(500, { ok: false, error: 'Something went wrong' });
+    }
+  }
+};
+
+function isOn(m, loc) {
+  if (!m.showOnLocation) return false;
+  if (m.showToAllLocations) return true;
+  return (m.locations || []).includes(loc);
+}
+
+async function allMenus(ghl) {
+  const out = [];
+  for (let skip = 0; skip < 1000; skip += 100) {
+    const r = await ghl(`/custom-menus/?skip=${skip}&limit=100`);
+    if (!r.ok) throw new Error('list ' + r.status);
+    const j = await r.json();
+    const page = j.customMenus || [];
+    out.push(...page);
+    if (page.length < 100) break;
+  }
+  return out;
+}
+
+async function allLocationIds(ghl, companyId) {
+  const ids = [];
+  for (let skip = 0; skip < 2000; skip += 100) {
+    const r = await ghl(`/locations/search?companyId=${encodeURIComponent(companyId)}&skip=${skip}&limit=100`);
+    if (!r.ok) throw new Error('locations ' + r.status);
+    const page = (await r.json()).locations || [];
+    ids.push(...page.map(l => l.id));
+    if (page.length < 100) break;
+  }
+  return ids;
+}
+
+function safeEqual(a, b) {
+  a = String(a); b = String(b);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return diff === 0 && a.length > 0;
+}
