@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- ============================================================
-     NSB ADMIN (Version 6) — switch NSB custom menu links on/off
+     NSB ADMIN (Version 7) — switch NSB custom menu links on/off
      for the sub-account you're in.
      Served by the NSB Admin Worker (nsb/crm-admin-worker/worker.js),
      never loaded straight from GitHub Pages.
@@ -52,6 +52,13 @@
   .t-house { background:#e3f6e9; color:#14743a; }
   .t-lovable { background:#fde4e4; color:#b42318; }
   .t-hl { background:#fff4cc; color:#8a6100; }
+  .grp { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); font-weight:600; padding:6px 0 8px; }
+  .none { color:var(--mute); padding:12px 0; }
+  details.offgrp { margin-top:18px; }
+  details.offgrp > summary { cursor:pointer; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--mute); font-weight:600; padding:8px 0; list-style:none; }
+  details.offgrp > summary::before { content:"▸ "; }
+  details.offgrp[open] > summary::before { content:"▾ "; }
+  details.offgrp .row { opacity:.65; }
   .ai-col { width:58px; flex-shrink:0; display:flex; justify-content:flex-end; }
   .t-claude { background:#f4ece4; color:#7a4a24; padding-left:8px; }
   .t-other { background:var(--bg2); color:var(--mute); padding-left:8px; }
@@ -174,10 +181,15 @@
     setCss(r.body.on);
   });
 
-  function render(links) {
-    const on = links.filter(l => l.on).length;
-    $('count').textContent = on + ' of ' + links.length + ' on';
-    $('list').innerHTML = links.map(l => `
+  // CSS moves some links to the bottom of the sidebar (nsb-crm.css section 2).
+  // Keep in step with that file. Lower number = higher; unlisted links keep HighLevel's order above them.
+  const CSS_ORDER = {
+    'e1b417cf-0fc6-4ba8-901c-dad174b0dff4': 1,  // Listing Matches
+    'c75d47d1-b8aa-403c-8029-ca73db209e40': 3,  // Branding & Logos
+    'b91e33a0-432d-4777-a9b0-08a470d0e09d': 5,  // TextDesk - Add User
+    'a51e243a-df89-4229-a83d-15a84c424549': 6   // QuickFire - Add User
+  };
+  const row = l => `
       <div class="row">
         <div class="name"><b>${esc(l.title)}</b>
           <div class="tags">
@@ -188,7 +200,19 @@
         ${badge(l.url)}
         <span class="ai-col">${CLAUDE_API.includes(l.id) ? '<span class="tech t-claude" title="Uses the Claude API (paid in the Claude Console)">Claude</span>' : ''}</span>
         <button class="sw" role="switch" aria-checked="${l.on}" aria-label="${esc(l.title)}" data-id="${esc(l.id)}"></button>
-      </div>`).join('');
+      </div>`;
+
+  function render(links) {
+    const sideOrder = l => [CSS_ORDER[l.id] || 0, l.order || 0];
+    const on = links.filter(l => l.on).sort((a, b) => {
+      const [ca, oa] = sideOrder(a), [cb, ob] = sideOrder(b);
+      return (ca - cb) || (oa - ob) || a.title.localeCompare(b.title);
+    });
+    const off = links.filter(l => !l.on).sort((a, b) => a.title.localeCompare(b.title));
+    $('count').textContent = on.length + ' of ' + links.length + ' on';
+    $('list').innerHTML =
+      `<div class="grp">In the sidebar</div>` + (on.map(row).join('') || '<div class="none">Nothing switched on</div>') +
+      `<details class="offgrp"><summary>Not in the sidebar (${off.length})</summary>${off.map(row).join('')}</details>`;
     $('list').querySelectorAll('.sw').forEach(b => b.addEventListener('click', () => flip(b, links)));
   }
 

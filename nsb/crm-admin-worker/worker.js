@@ -126,12 +126,12 @@ export default {
           .filter(m => !isAdminLink(m))
           .filter(m => !(m.showOnCompany && !m.showOnLocation)) // agency-only links stay out
           .map(m => ({
-            id: m.id, title: m.title, url: m.url, userRole: m.userRole,
+            id: m.id, title: m.title, url: m.url, userRole: m.userRole, order: Number(m.order) || 0,
             icon: m.icon, everyone: !!(m.showOnLocation && m.showToAllLocations),
             on: isOn(m, loc),
             count: m.showToAllLocations ? 'all' : (m.locations || []).length
           }))
-          .sort((a, b) => a.title.localeCompare(b.title));
+          .sort((a, b) => (a.order - b.order) || a.title.localeCompare(b.title));
         let name = '';
         const l = await ghl(`/locations/${loc}`);
         if (l.ok) name = ((await l.json()).location || {}).name || '';
