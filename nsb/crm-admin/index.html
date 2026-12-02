@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- ============================================================
-     NSB ADMIN (Version 5) — switch NSB custom menu links on/off
+     NSB ADMIN (Version 6) — switch NSB custom menu links on/off
      for the sub-account you're in.
      Served by the NSB Admin Worker (nsb/crm-admin-worker/worker.js),
      never loaded straight from GitHub Pages.
@@ -52,6 +52,8 @@
   .t-house { background:#e3f6e9; color:#14743a; }
   .t-lovable { background:#fde4e4; color:#b42318; }
   .t-hl { background:#fff4cc; color:#8a6100; }
+  .ai-col { width:58px; flex-shrink:0; display:flex; justify-content:flex-end; }
+  .t-claude { background:#f4ece4; color:#7a4a24; padding-left:8px; }
   .t-other { background:var(--bg2); color:var(--mute); padding-left:8px; }
   .master { display:flex; align-items:center; gap:12px; padding:14px 16px; border:1px solid #000; border-radius:12px; margin-bottom:20px; }
   .master .name b { font-size:15px; }
@@ -115,6 +117,9 @@
     if (/leadconnectorhq|gohighlevel|msgsndr|highlevel|\.ai-studio|aistudio/.test(u)) return 'HighLevel';
     return 'Other';
   };
+  // Custom menu link ids of tools that call the Claude API (paid in the Claude Console).
+  // Add an id here when a tool starts using it.
+  const CLAUDE_API = [];
   const ICON = d => `<img src="https://www.google.com/s2/favicons?domain=${d}&sz=32" alt="">`;
   const badge = u => ({
     'In house': `<span class="tech t-house"><span class="nsb">NSB</span>In house</span>`,
@@ -181,6 +186,7 @@
           </div>
         </div>
         ${badge(l.url)}
+        <span class="ai-col">${CLAUDE_API.includes(l.id) ? '<span class="tech t-claude" title="Uses the Claude API (paid in the Claude Console)">Claude</span>' : ''}</span>
         <button class="sw" role="switch" aria-checked="${l.on}" aria-label="${esc(l.title)}" data-id="${esc(l.id)}"></button>
       </div>`).join('');
     $('list').querySelectorAll('.sw').forEach(b => b.addEventListener('click', () => flip(b, links)));
