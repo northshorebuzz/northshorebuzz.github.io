@@ -33,7 +33,7 @@
      Agency Custom CSS imports https://nsb-crm-admin.buzz-026.workers.dev/crm.css
    V4 (Dec 2, 2026): per sub-account "AI Agents for clients" switch.
      KV key ai_show = JSON list of location ids where client Users see AI Agents.
-     /crm.css fills the /*AI_SHOW*/ marker. POST /api/ai { loc, on }.
+     /crm.css fills the AI_SHOW marker. POST /api/ai { loc, on }.
    ============================================================ */
 
 const GHL = 'https://services.leadconnectorhq.com';
