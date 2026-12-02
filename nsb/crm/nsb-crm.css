@@ -28,10 +28,13 @@ a[href*="/objects/land_names/"] {
 
 /* AI Agents (incl. its Knowledge Base + Agent Logs pages): hidden for Users only.
    Trick: the NSB Admin link (1759c7ec…) only shows for Admins, so a page
-   WITHOUT it anywhere belongs to a User (checked page-wide, not per nav). Admins keep AI Agents. If NSB Admin is ever
+   WITHOUT it anywhere belongs to a User (checked page-wide, not per nav).
+   Per sub-account: NSB Admin's "AI Agents for clients" switch. The Worker fills
+   /*AI_SHOW*/ with :not(:has(a[href*="/location/<id>/"])) for each account
+   where clients may see it. Admins keep AI Agents. If NSB Admin is ever
    deleted or renamed, AI Agents disappears for Admins too. Also untick
    AI Agents in each client user's permissions (the real lock). */
-body:not(:has(a[id="1759c7ec-713d-4d6a-8738-e3aa6685c523"])) a[id="sb_AI Agents"] {
+body:not(:has(a[id="1759c7ec-713d-4d6a-8738-e3aa6685c523"]))/*AI_SHOW*/ a[id="sb_AI Agents"] {
   display: none !important;
 }
 

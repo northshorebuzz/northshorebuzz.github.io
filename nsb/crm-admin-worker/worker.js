@@ -1,5 +1,5 @@
 /* ============================================================
-   NSB ADMIN WORKER (Version 3) — Cloudflare Worker
+   NSB ADMIN WORKER (Version 4) — Cloudflare Worker
    Holds the agency HighLevel key. The NSB Admin page (opened from
    the Admin-only "NSB Admin" custom menu link in each sub-account)
    talks to this, never to HighLevel.
@@ -31,6 +31,9 @@
      from GitHub, ~1 min cache) with a master on/off switch:
      GET/POST /api/css  { on }. Flag lives in KV binding KV, key css_off.
      Agency Custom CSS imports https://nsb-crm-admin.buzz-026.workers.dev/crm.css
+   V4 (Dec 2, 2026): per sub-account "AI Agents for clients" switch.
+     KV key ai_show = JSON list of location ids where client Users see AI Agents.
+     /crm.css fills the /*AI_SHOW*/ marker. POST /api/ai { loc, on }.
    ============================================================ */
 
 const GHL = 'https://services.leadconnectorhq.com';
@@ -66,6 +69,8 @@ export default {
         const r = await fetch(RAW + CSS, { cf: { cacheTtl: 60, cacheEverything: true } });
         if (!r.ok) return new Response('/* NSB CSS unavailable */', { status: 200, headers: { 'Content-Type': 'text/css' } });
         body = await r.text();
+        const show = await aiShow(env);
+        body = body.replace('/*AI_SHOW*/', show.map(id => `:not(:has(a[href*="/location/${id}/"]))`).join(''));
       }
       return new Response(body, { headers: {
         'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'public, max-age=60', 'Access-Control-Allow-Origin': '*'
@@ -103,6 +108,16 @@ export default {
         return json(200, { ok: true, on: (await env.KV.get('css_off')) !== '1' });
       }
 
+      if (url.pathname === '/api/ai' && req.method === 'POST') {
+        if (!env.KV) return json(503, { ok: false, error: 'KV not bound' });
+        const b = await req.json().catch(() => ({}));
+        if (!LOC_RE.test(b.loc || '') || typeof b.on !== 'boolean') return json(400, { ok: false, error: 'Bad request' });
+        let show = (await aiShow(env)).filter(x => x !== b.loc);
+        if (b.on) show.push(b.loc);
+        await env.KV.put('ai_show', JSON.stringify(show));
+        return json(200, { ok: true, on: b.on });
+      }
+
       if (url.pathname === '/api/links' && req.method === 'GET') {
         const loc = url.searchParams.get('loc') || '';
         if (!LOC_RE.test(loc)) return json(400, { ok: false, error: 'No sub-account id' });
@@ -120,7 +135,8 @@ export default {
         let name = '';
         const l = await ghl(`/locations/${loc}`);
         if (l.ok) name = ((await l.json()).location || {}).name || '';
-        return json(200, { ok: true, loc, name, links });
+        const aiClients = (await aiShow(env)).includes(loc);
+        return json(200, { ok: true, loc, name, links, aiClients });
       }
 
       if (url.pathname === '/api/toggle' && req.method === 'POST') {
@@ -178,6 +194,12 @@ export default {
     }
   }
 };
+
+async function aiShow(env) {
+  if (!env.KV) return [];
+  try { const v = JSON.parse((await env.KV.get('ai_show')) || '[]'); return Array.isArray(v) ? v.filter(x => LOC_RE.test(x)) : []; }
+  catch (e) { return []; }
+}
 
 function isOn(m, loc) {
   if (!m.showOnLocation) return false;

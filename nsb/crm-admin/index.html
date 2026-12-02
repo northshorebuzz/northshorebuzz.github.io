@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- ============================================================
-     NSB ADMIN (Version 2) — switch NSB custom menu links on/off
+     NSB ADMIN (Version 3) — switch NSB custom menu links on/off
      for the sub-account you're in.
      Served by the NSB Admin Worker (nsb/crm-admin-worker/worker.js),
      never loaded straight from GitHub Pages.
@@ -69,6 +69,10 @@
       <div class="name"><b>NSB styling</b><div class="sub2" id="cssNote">Every sub-account</div></div>
       <button class="sw" role="switch" aria-checked="true" aria-label="NSB styling" id="cssSw"></button>
     </div>
+    <div class="master">
+      <div class="name"><b>AI Agents for clients</b><div class="sub2" id="aiNote">This sub-account</div></div>
+      <button class="sw" role="switch" aria-checked="false" aria-label="AI Agents for clients" id="aiSw"></button>
+    </div>
     <div class="bar">
       <span class="count" id="count"></span>
       <button class="btn ghost" id="lockBtn" type="button">Lock</button>
@@ -107,9 +111,25 @@
     $('lock').classList.add('hide'); $('main').classList.remove('hide');
     if (r.body.name) $('who').textContent = r.body.name;
     render(r.body.links);
+    setAi(!!r.body.aiClients);
     const c = await api('/api/css');
     if (c.body.ok) setCss(c.body.on);
   }
+
+  function setAi(on) {
+    $('aiSw').setAttribute('aria-checked', on);
+    $('aiNote').textContent = on ? 'Clients see AI Agents here' : 'Hidden from clients here (Admins still see it)';
+  }
+
+  $('aiSw').addEventListener('click', async () => {
+    const want = $('aiSw').getAttribute('aria-checked') !== 'true';
+    $('aiSw').disabled = true;
+    const r = await api('/api/ai', { method: 'POST', body: JSON.stringify({ loc, on: want }) });
+    $('aiSw').disabled = false;
+    if (r.status === 401) { lock('Wrong PIN'); return; }
+    if (!r.body.ok) { $('msg').textContent = r.body.error || 'Could not save'; return; }
+    setAi(r.body.on);
+  });
 
   function setCss(on) {
     $('cssSw').setAttribute('aria-checked', on);
