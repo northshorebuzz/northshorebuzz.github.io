@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- ============================================================
-     NSB ADMIN (Version 4) — switch NSB custom menu links on/off
+     NSB ADMIN (Version 5) — switch NSB custom menu links on/off
      for the sub-account you're in.
      Served by the NSB Admin Worker (nsb/crm-admin-worker/worker.js),
      never loaded straight from GitHub Pages.
@@ -46,6 +46,13 @@
   .count { color:var(--mute); font-size:13px; }
   .note { color:var(--mute); font-size:12px; margin-top:16px; }
   .hide { display:none; }
+  .tech { display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; border-radius:20px; padding:2px 8px 2px 4px; flex-shrink:0; }
+  .tech img { width:14px; height:14px; border-radius:3px; }
+  .tech .nsb { font-size:8px; font-weight:800; background:#000; color:#fff; border-radius:3px; padding:2px 3px; line-height:1; }
+  .t-house { background:#e3f6e9; color:#14743a; }
+  .t-lovable { background:#fde4e4; color:#b42318; }
+  .t-hl { background:#fff4cc; color:#8a6100; }
+  .t-other { background:var(--bg2); color:var(--mute); padding-left:8px; }
   .master { display:flex; align-items:center; gap:12px; padding:14px 16px; border:1px solid #000; border-radius:12px; margin-bottom:20px; }
   .master .name b { font-size:15px; }
   .master .sub2 { color:var(--mute); font-size:12px; margin-top:2px; }
@@ -108,6 +115,13 @@
     if (/leadconnectorhq|gohighlevel|msgsndr|highlevel|\.ai-studio|aistudio/.test(u)) return 'HighLevel';
     return 'Other';
   };
+  const ICON = d => `<img src="https://www.google.com/s2/favicons?domain=${d}&sz=32" alt="">`;
+  const badge = u => ({
+    'In house': `<span class="tech t-house"><span class="nsb">NSB</span>In house</span>`,
+    'Lovable': `<span class="tech t-lovable">${ICON('lovable.dev')}Lovable</span>`,
+    'HighLevel': `<span class="tech t-hl">${ICON('gohighlevel.com')}HighLevel</span>`,
+    'Other': `<span class="tech t-other">Other</span>`
+  })[tech(u)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
   async function load() {
@@ -162,11 +176,11 @@
       <div class="row">
         <div class="name"><b>${esc(l.title)}</b>
           <div class="tags">
-            <span class="tag">${tech(l.url)}</span>
             ${l.userRole === 'admin' ? '<span class="tag">Admins only</span>' : ''}
             ${l.everyone ? '<span class="tag">On for every sub-account</span>' : ''}
           </div>
         </div>
+        ${badge(l.url)}
         <button class="sw" role="switch" aria-checked="${l.on}" aria-label="${esc(l.title)}" data-id="${esc(l.id)}"></button>
       </div>`).join('');
     $('list').querySelectorAll('.sw').forEach(b => b.addEventListener('click', () => flip(b, links)));
