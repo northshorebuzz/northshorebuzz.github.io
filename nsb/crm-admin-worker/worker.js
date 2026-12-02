@@ -1,5 +1,5 @@
 /* ============================================================
-   NSB ADMIN WORKER (Version 2) — Cloudflare Worker
+   NSB ADMIN WORKER (Version 3) — Cloudflare Worker
    Holds the agency HighLevel key. The NSB Admin page (opened from
    the Admin-only "NSB Admin" custom menu link in each sub-account)
    talks to this, never to HighLevel.
@@ -27,11 +27,16 @@
    the sub-account when a link that's "on for all" is switched off.
    V1 (Dec 2, 2026): first version.
    V2 (Dec 2, 2026): no COMPANY_ID / ADMIN_LINK_ID vars needed.
+   V3 (Dec 2, 2026): serves the agency CRM CSS (GET /crm.css, read fresh
+     from GitHub, ~1 min cache) with a master on/off switch:
+     GET/POST /api/css  { on }. Flag lives in KV binding KV, key css_off.
+     Agency Custom CSS imports https://nsb-crm-admin.buzz-026.workers.dev/crm.css
    ============================================================ */
 
 const GHL = 'https://services.leadconnectorhq.com';
 const VERSION = '2021-07-28';
 const PAGE = 'nsb/crm-admin/index.html';
+const CSS = 'nsb/crm/nsb-crm.css';
 const RAW = 'https://raw.githubusercontent.com/northshorebuzz/northshorebuzz.github.io/main/';
 const LOC_RE = /^[A-Za-z0-9]{10,40}$/;
 const ID_RE = /^[A-Za-z0-9-]{10,60}$/;
@@ -50,6 +55,20 @@ export default {
       if (!pg.ok) return new Response('NSB Admin is not available right now.', { status: 503 });
       return new Response(await pg.text(), { headers: {
         'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer'
+      } });
+    }
+
+    // The agency CRM CSS (public, it's only styling). Master switch can blank it.
+    if (url.pathname === '/crm.css') {
+      const off = env.KV ? (await env.KV.get('css_off')) === '1' : false;
+      let body = '/* NSB CRM styling is switched OFF in NSB Admin */\n';
+      if (!off) {
+        const r = await fetch(RAW + CSS, { cf: { cacheTtl: 60, cacheEverything: true } });
+        if (!r.ok) return new Response('/* NSB CSS unavailable */', { status: 200, headers: { 'Content-Type': 'text/css' } });
+        body = await r.text();
+      }
+      return new Response(body, { headers: {
+        'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'public, max-age=60', 'Access-Control-Allow-Origin': '*'
       } });
     }
 
@@ -74,6 +93,16 @@ export default {
     });
 
     try {
+      if (url.pathname === '/api/css') {
+        if (!env.KV) return json(503, { ok: false, error: 'KV not bound' });
+        if (req.method === 'POST') {
+          const b = await req.json().catch(() => ({}));
+          if (b.on === true) await env.KV.delete('css_off'); else if (b.on === false) await env.KV.put('css_off', '1');
+          else return json(400, { ok: false, error: 'Bad request' });
+        }
+        return json(200, { ok: true, on: (await env.KV.get('css_off')) !== '1' });
+      }
+
       if (url.pathname === '/api/links' && req.method === 'GET') {
         const loc = url.searchParams.get('loc') || '';
         if (!LOC_RE.test(loc)) return json(400, { ok: false, error: 'No sub-account id' });

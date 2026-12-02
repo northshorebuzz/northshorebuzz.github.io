@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- ============================================================
-     NSB ADMIN (Version 1) — switch NSB custom menu links on/off
+     NSB ADMIN (Version 2) — switch NSB custom menu links on/off
      for the sub-account you're in.
      Served by the NSB Admin Worker (nsb/crm-admin-worker/worker.js),
      never loaded straight from GitHub Pages.
@@ -46,6 +46,9 @@
   .count { color:var(--mute); font-size:13px; }
   .note { color:var(--mute); font-size:12px; margin-top:16px; }
   .hide { display:none; }
+  .master { display:flex; align-items:center; gap:12px; padding:14px 16px; border:1px solid #000; border-radius:12px; margin-bottom:20px; }
+  .master .name b { font-size:15px; }
+  .master .sub2 { color:var(--mute); font-size:12px; margin-top:2px; }
 </style>
 </head>
 <body>
@@ -62,6 +65,10 @@
   </div>
 
   <div id="main" class="hide">
+    <div class="master">
+      <div class="name"><b>NSB styling</b><div class="sub2" id="cssNote">Every sub-account</div></div>
+      <button class="sw" role="switch" aria-checked="true" aria-label="NSB styling" id="cssSw"></button>
+    </div>
     <div class="bar">
       <span class="count" id="count"></span>
       <button class="btn ghost" id="lockBtn" type="button">Lock</button>
@@ -100,7 +107,25 @@
     $('lock').classList.add('hide'); $('main').classList.remove('hide');
     if (r.body.name) $('who').textContent = r.body.name;
     render(r.body.links);
+    const c = await api('/api/css');
+    if (c.body.ok) setCss(c.body.on);
   }
+
+  function setCss(on) {
+    $('cssSw').setAttribute('aria-checked', on);
+    $('cssNote').textContent = on ? 'Every sub-account' : 'OFF: raw HighLevel menu everywhere';
+  }
+
+  $('cssSw').addEventListener('click', async () => {
+    const want = $('cssSw').getAttribute('aria-checked') !== 'true';
+    if (!want && !confirm('Switch NSB styling OFF in every sub-account?')) return;
+    $('cssSw').disabled = true;
+    const r = await api('/api/css', { method: 'POST', body: JSON.stringify({ on: want }) });
+    $('cssSw').disabled = false;
+    if (r.status === 401) { lock('Wrong PIN'); return; }
+    if (!r.body.ok) { $('msg').textContent = r.body.error || 'Could not save'; return; }
+    setCss(r.body.on);
+  });
 
   function render(links) {
     const on = links.filter(l => l.on).length;
