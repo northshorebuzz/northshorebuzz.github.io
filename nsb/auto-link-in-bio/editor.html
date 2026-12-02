@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — client editor · Version 11 (V11 Dec 2, 2026: Pin button renamed Reorganize; V10 Nov 30, 2026: events (+ Add event, glow on top until over), button images from the NSB CRM media library or upload, stats All / IG / FB in gold, Copy link + f (Facebook) buttons, Business clients hide Your homes; V9 View live page ↗ button next to Publish; V8 Settings > Colours: pick which brand colour goes where; V7 open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
+  Auto Link in Bio — client editor · Version 12 (V12 Dec 2, 2026: Copy link says 'Link copied ✓' instead of showing the long URL; f button only shows for clients with their own short domain (e.g. MOSO); V11 Dec 2, 2026: Pin button renamed Reorganize; V10 Nov 30, 2026: events (+ Add event, glow on top until over), button images from the NSB CRM media library or upload, stats All / IG / FB in gold, Copy link + f (Facebook) buttons, Business clients hide Your homes; V9 View live page ↗ button next to Publish; V8 Settings > Colours: pick which brand colour goes where; V7 open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
   Served by the Worker at /<client>/editor?k=<editor key> (the client's
   NSB CRM menu link). The Worker fills in data-client and data-key.
   Saves through the Worker: POST /settings/<client>, POST /upload/<client>,
@@ -101,6 +101,7 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
 .seg+select{min-height:32px;padding:4px 8px;font-size:14px}
 .statNote{font-size:12px;color:var(--mute);margin:-6px 0 10px}
 .statLayer{--accent:#D9943B}
+button.fb[hidden]{display:none}
 button.fb{min-width:40px;padding:0;font-weight:600;font-size:17px}
 button.ok{background:var(--ink);color:#fff}
 .addRow{display:flex;gap:8px;flex-wrap:wrap}
@@ -398,7 +399,7 @@ section[hidden],.set[hidden]{display:none}
 
   // copy the public link: Instagram (the plain link) or Facebook (/f)
   const publicBase=()=>saved&&saved.domain?'https://'+saved.domain:API+'/'+client;
-  const copyBtn=async(b,u)=>{try{await navigator.clipboard.writeText(u);const t=b.textContent;b.classList.add('ok');status('Copied '+u);setTimeout(()=>b.classList.remove('ok'),1200)}catch{status(u)}};
+  const copyBtn=async(b,u)=>{try{await navigator.clipboard.writeText(u);const t=b.textContent;b.classList.add('ok');status('Link copied ✓');setTimeout(()=>b.classList.remove('ok'),1200)}catch{status(u)}};
   $('copyLink').onclick=e=>copyBtn(e.currentTarget,publicBase());
   $('copyFb').onclick=e=>copyBtn(e.currentTarget,publicBase()+'/f');
 
@@ -519,7 +520,7 @@ section[hidden],.set[hidden]{display:none}
       const s=await fetch(API+'/settings/'+client,{cache:'no-store'}).then(r=>r.json());
       s.links=s.links||[];s.listings=s.listings||{};s.listings.pinned=s.listings.pinned||[];s.listings.hidden=s.listings.hidden||[];s.listings.newTag=s.listings.newTag!==false;s.listings.max=Number(s.listings.max||3);s.listings.newDays=Number(s.listings.newDays||14);s.listings.openHouses=s.listings.openHouses||{};
       s.colours=s.colours||{};s.events=s.events||[];
-      saved=JSON.parse(JSON.stringify(s));draft=JSON.parse(JSON.stringify(s));
+      saved=JSON.parse(JSON.stringify(s));draft=JSON.parse(JSON.stringify(s));$('copyFb').hidden=!s.domain;
       try{const br=await fetch('https://northshorebuzz.github.io/'+s.brandFile,{cache:'no-cache'}).then(r=>r.json());palette=(br.colours||[]).filter(c=>/^#[0-9a-f]{6}$/i.test(c.hex))}catch{}
       [['White','#FFFFFF'],['Black','#000000']].forEach(([n,h])=>{if(!palette.some(c=>c.hex.toLowerCase()===h.toLowerCase()))palette.push({name:h,hex:h})});
       $('name').value=s.profile.name||'';$('title').value=s.profile.title||'';$('photoPrev').src=s.profile.photo||'';
