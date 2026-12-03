@@ -1,5 +1,5 @@
 /* ============================================================
-   AUTO LINK IN BIO WORKER (Version 19) — Cloudflare Worker
+   AUTO LINK IN BIO WORKER (Version 20) — Cloudflare Worker
    Worker name: nsb-auto-link-in-bio
    Address: https://nsb-auto-link-in-bio.buzz-026.workers.dev
    Reference copy only. The running copy lives in Cloudflare.
@@ -51,6 +51,8 @@
      GET  /media/<client>        the client's NSB CRM media library images
                                  (newest first) for the editor's image
                                  picker. Header X-Edit-Key. (V11)
+     GET  /og/<client>?u=<url>   (V20) the page's share image (og:image)
+                                 for a button or event. Header X-Edit-Key.
      GET  /img/<client>?u=<url>  (V19) passes an NSB CRM media image to
                                  the editor's cropper (the media host has
                                  no CORS). Header X-Edit-Key; NSB CRM
@@ -123,6 +125,10 @@
      #hex, white if unset) sits behind the logo; profile.photoSrc keeps
      the original logo so Adjust re-frames from it. The page gets
      --photoBg up front. GET /img/<client> feeds the cropper.
+   V20 (Dec 3, 2026): button and event images by default. GET /og/<client>
+     reads the linked page's og:image (then twitter:image) for the editor.
+     links[].noImage / events[].noImage = true (client chose No image)
+     is saved so the default never refills it. 'og' reserved.
    ============================================================ */
 
 const ROOT = 'https://northshorebuzz.github.io/';
@@ -308,7 +314,7 @@ async function srcFor(env, client, seg) {
 // V12: an S link code → that home, counted as Facebook
 // V18: S link words for buttons and events, { id: 'architects' }
 const W_RE = /^[a-z][a-z0-9-]{0,60}$/;
-const RESERVED = new Set(['f', 'links', 'editor', 'stats', 'go', 'settings', 'listings', 'media', 'upload', 'img']);
+const RESERVED = new Set(['f', 'links', 'editor', 'stats', 'go', 'settings', 'listings', 'media', 'upload', 'img', 'og']);
 function wordCodes(s) {
   const tail = /-(?=[a-z0-9]*\d)([a-z0-9]{6,10})$/;
   const items = [...(s.links || []).map(l => l.id), ...(s.events || []).map(e => 'event-' + e.id)];
@@ -409,7 +415,7 @@ export default {
       for (const l of (Array.isArray(b.links) ? b.links : []).slice(0, 12)) {
         const lid = str(l.id, 80).toLowerCase(), label = str(l.label, 40), url = str(l.url, 2000), image = str(l.image, 2000);
         if (!ID_RE.test(lid) || lid.startsWith('listing-') || lid.startsWith('event-') || !label || !linkUrl(url)) return json(400, { error: 'Every button needs text and a link starting with https://' });
-        if (!links.some(x => x.id === lid)) links.push(safeUrl(image) ? { id: lid, label, url, image } : { id: lid, label, url });
+        if (!links.some(x => x.id === lid)) links.push(safeUrl(image) ? { id: lid, label, url, image } : l.noImage === true ? { id: lid, label, url, noImage: true } : { id: lid, label, url });
       }
       // V11: events (date + start/end, glow on the page, gone once over)
       const events = [];
@@ -419,7 +425,7 @@ export default {
         if (!ID_RE.test(eid) || !etitle || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return json(400, { error: 'Every event needs a name and a date.' });
         if (url && !linkUrl(url)) return json(400, { error: 'Event links must start with https://' });
         if ((start && !/^\d{2}:\d{2}$/.test(start)) || (end && !/^\d{2}:\d{2}$/.test(end))) return json(400, { error: 'Check the event times.' });
-        if (!events.some(x => x.id === eid)) events.push({ id: eid, title: etitle, url, date, start, end, ...(safeUrl(image) ? { image } : {}) });
+        if (!events.some(x => x.id === eid)) events.push({ id: eid, title: etitle, url, date, start, end, ...(safeUrl(image) ? { image } : e.noImage === true ? { noImage: true } : {}) });
       }
       const pinned = [];
       for (const pid of (b.listings && Array.isArray(b.listings.pinned) ? b.listings.pinned : []).slice(0, 12)) {
@@ -472,6 +478,28 @@ export default {
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !safeUrl(j.url)) return json(502, { error: 'The NSB CRM upload failed. Try again.' });
       return json(200, { url: j.url });
+    }
+
+    // V20: the share image (og:image) of the page a button or event links to, so each gets a picture by default
+    if (route === 'og' && req.method === 'GET') {
+      if (!(await editOk(req, env, client))) return json(401, { error: 'This editor link has expired. Reload or ask Buzz.' });
+      const u = U.searchParams.get('u') || '';
+      if (!safeUrl(u)) return json(400, { error: 'Links must start with https://' });
+      try {
+        const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; NSB-LinkInBio/1.0)', Accept: 'text/html' }, redirect: 'follow', cf: { cacheTtl: 3600 } });
+        if (!r.ok || !/html/i.test(r.headers.get('content-type') || '')) return json(200, { image: '' });
+        const html = (await r.text()).slice(0, 400000);
+        const tag = (n) => {
+          for (const m of html.matchAll(/<meta\b[^>]*>/gi)) {
+            const k = (m[0].match(/\b(?:property|name)\s*=\s*["']([^"']+)["']/i) || [])[1];
+            if (k && k.toLowerCase() === n) { const c = (m[0].match(/\bcontent\s*=\s*["']([^"']+)["']/i) || [])[1]; if (c) return c.trim(); }
+          }
+          return '';
+        };
+        let img = (tag('og:image:secure_url') || tag('og:image') || tag('twitter:image')).replace(/&amp;/g, '&');
+        if (img) img = new URL(img, r.url || u).href.replace(/^http:\/\//, 'https://');
+        return json(200, { image: safeUrl(img) ? img : '' });
+      } catch (e) { console.log('og', u, String(e)); return json(200, { image: '' }); }
     }
 
     // V19: an NSB CRM media image for the editor's cropper (same origin, so the canvas can read it)

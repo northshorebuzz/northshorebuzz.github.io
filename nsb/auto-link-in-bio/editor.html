@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — client editor · Version 20 (V20 Dec 3, 2026: View live page opens the client's own go. domain (e.g. go.moso-bamboo.ca) once their settings load, so it matches the link in their bio; clients without one keep the Worker address; V19 Dec 3, 2026: Business logos: the crop step fits the whole logo inside the circle with room to spare, the zoom slider goes smaller than the circle, and a Background row picks the colour behind the logo (white by default, or a Brand Hub colour); picking a logo from the media library opens the crop step too, and Adjust re-frames from the original logo. Headshots unchanged (fill the circle); V18 Dec 3, 2026: an F button on every button and event copies its Facebook S link, e.g. go.moso-bamboo.ca/architects; a new one gets its link once published; V17 Dec 3, 2026: Change photo / Change logo opens the media library picker first (pick an existing image, or Upload new, which still goes through the crop step); V16 Dec 2, 2026: clients with fbRoot (Tansy): Copy link = <domain>/links (Instagram), f = plain <domain> (Facebook); V15 Dec 2, 2026: top f button copies <domain>/links for Facebook instead of /f; V14 Dec 2, 2026: month picker beside All / IG / FB, gold counts show that month or All time; V13 Dec 2, 2026: F button right of Hide on each home copies its Facebook S link, e.g. go.tansysverre.com/4477; V12 Dec 2, 2026: Copy link says 'Link copied ✓' instead of showing the long URL; f button only shows for clients with their own short domain (e.g. MOSO); V11 Dec 2, 2026: Pin button renamed Reorganize; V10 Nov 30, 2026: events (+ Add event, glow on top until over), button images from the NSB CRM media library or upload, stats All / IG / FB in gold, Copy link + f (Facebook) buttons, Business clients hide Your homes; V9 View live page ↗ button next to Publish; V8 Settings > Colours: pick which brand colour goes where; V7 open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
+  Auto Link in Bio — client editor · Version 21 (V21 Dec 3, 2026: every button and event gets the share image (og:image) of the page it links to by default, filled in when the editor opens or a link changes (Publish to make it live); the client can pick their own, upload one, or choose No image, which is remembered so it never refills; the image box now says Image; V20 Dec 3, 2026: View live page opens the client's own go. domain (e.g. go.moso-bamboo.ca) once their settings load, so it matches the link in their bio; clients without one keep the Worker address; V19 Dec 3, 2026: Business logos: the crop step fits the whole logo inside the circle with room to spare, the zoom slider goes smaller than the circle, and a Background row picks the colour behind the logo (white by default, or a Brand Hub colour); picking a logo from the media library opens the crop step too, and Adjust re-frames from the original logo. Headshots unchanged (fill the circle); V18 Dec 3, 2026: an F button on every button and event copies its Facebook S link, e.g. go.moso-bamboo.ca/architects; a new one gets its link once published; V17 Dec 3, 2026: Change photo / Change logo opens the media library picker first (pick an existing image, or Upload new, which still goes through the crop step); V16 Dec 2, 2026: clients with fbRoot (Tansy): Copy link = <domain>/links (Instagram), f = plain <domain> (Facebook); V15 Dec 2, 2026: top f button copies <domain>/links for Facebook instead of /f; V14 Dec 2, 2026: month picker beside All / IG / FB, gold counts show that month or All time; V13 Dec 2, 2026: F button right of Hide on each home copies its Facebook S link, e.g. go.tansysverre.com/4477; V12 Dec 2, 2026: Copy link says 'Link copied ✓' instead of showing the long URL; f button only shows for clients with their own short domain (e.g. MOSO); V11 Dec 2, 2026: Pin button renamed Reorganize; V10 Nov 30, 2026: events (+ Add event, glow on top until over), button images from the NSB CRM media library or upload, stats All / IG / FB in gold, Copy link + f (Facebook) buttons, Business clients hide Your homes; V9 View live page ↗ button next to Publish; V8 Settings > Colours: pick which brand colour goes where; V7 open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
   Served by the Worker at /<client>/editor?k=<editor key> (the client's
   NSB CRM menu link). The Worker fills in data-client and data-key.
   Saves through the Worker: POST /settings/<client>, POST /upload/<client>,
@@ -114,7 +114,7 @@ button.ok{background:var(--ink);color:#fff}
 section[hidden],.set[hidden]{display:none}
 .link{grid-template-columns:auto minmax(0,1fr) minmax(0,1.4fr) auto}
 @media(max-width:600px){.link{grid-template-columns:auto minmax(0,1fr)}.link .url{grid-column:1/-1}.link .acts{grid-column:1/-1}}
-.thumb{width:40px;height:40px;min-height:0;padding:0;border-radius:8px;border:1px dashed #bbb;background:var(--soft) center/cover no-repeat;color:var(--mute);font-size:18px}
+.thumb{width:40px;height:40px;min-height:0;padding:0;border-radius:8px;border:1px dashed #bbb;background:var(--soft) center/cover no-repeat;color:var(--mute);font-size:10px}
 .thumb.has{border:1px solid var(--line);color:transparent}
 .evRow{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;display:grid;gap:8px}
 .evTop{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:center}
@@ -248,7 +248,7 @@ section[hidden],.set[hidden]{display:none}
 
   const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'link';
   const okUrl=u=>/^(https:\/\/|tel:|mailto:)/.test(u);
-  const editable=s=>({profile:{name:s.profile.name,title:s.profile.title,photo:s.profile.photo,...(s.profile.photoBg?{photoBg:s.profile.photoBg}:{}),...(s.profile.photoSrc?{photoSrc:s.profile.photoSrc}:{})},links:s.links.map(l=>l.image?{id:l.id,label:l.label,url:l.url,image:l.image}:{id:l.id,label:l.label,url:l.url}),events:(s.events||[]).map(e=>({id:e.id,title:e.title,url:e.url||'',date:e.date,start:e.start||'',end:e.end||'',...(e.image?{image:e.image}:{})})),listings:{pinned:[...((s.listings&&s.listings.pinned)||[])],hidden:[...((s.listings&&s.listings.hidden)||[])],newTag:!(s.listings&&s.listings.newTag===false),max:Number((s.listings&&s.listings.max)||3),newDays:Number((s.listings&&s.listings.newDays)||14),openHouses:JSON.parse(JSON.stringify((s.listings&&s.listings.openHouses)||{}))},colours:{...(s.colours||{})}});
+  const editable=s=>({profile:{name:s.profile.name,title:s.profile.title,photo:s.profile.photo,...(s.profile.photoBg?{photoBg:s.profile.photoBg}:{}),...(s.profile.photoSrc?{photoSrc:s.profile.photoSrc}:{})},links:s.links.map(l=>l.image?{id:l.id,label:l.label,url:l.url,image:l.image}:l.noImage?{id:l.id,label:l.label,url:l.url,noImage:true}:{id:l.id,label:l.label,url:l.url}),events:(s.events||[]).map(e=>({id:e.id,title:e.title,url:e.url||'',date:e.date,start:e.start||'',end:e.end||'',...(e.image?{image:e.image}:e.noImage?{noImage:true}:{})})),listings:{pinned:[...((s.listings&&s.listings.pinned)||[])],hidden:[...((s.listings&&s.listings.hidden)||[])],newTag:!(s.listings&&s.listings.newTag===false),max:Number((s.listings&&s.listings.max)||3),newDays:Number((s.listings&&s.listings.newDays)||14),openHouses:JSON.parse(JSON.stringify((s.listings&&s.listings.openHouses)||{}))},colours:{...(s.colours||{})}});
   let live=[];
   const dirty=()=>JSON.stringify(editable(draft))!==JSON.stringify(editable(saved));
 
@@ -335,15 +335,20 @@ section[hidden],.set[hidden]{display:none}
   $('maxHomes').onchange=e=>{draft.listings.max=Number(e.target.value);drawHomes();refresh()};
   $('setDone').onclick=()=>$('setDlg').classList.remove('on');
 
+  // V21: a button or event without its own image gets its page's share image (og:image); No image keeps it off
+  const ogCache={};
+  const ogImage=u=>{if(!/^https:\/\//.test(u||''))return Promise.resolve('');if(!(u in ogCache))ogCache[u]=fetch(API+'/og/'+client+'?u='+encodeURIComponent(u),{headers:{'X-Edit-Key':key}}).then(r=>r.ok?r.json():{}).then(j=>j.image||'').catch(()=>'');return ogCache[u]};
+  const autoImg=async(it,redraw)=>{if(it.image||it.noImage||!it.url)return 0;const u=it.url,img=await ogImage(u);if(img&&!it.image&&!it.noImage&&it.url===u){it.image=img;redraw();refresh();return 1}return 0};
+  const fillImages=async()=>{const n=(await Promise.all([...draft.links.map(l=>autoImg(l,drawLinks)),...draft.events.map(e=>autoImg(e,drawEvents))])).reduce((a,b)=>a+b,0);if(n)status('Added '+n+' page image'+(n>1?'s':'')+'. Publish to make '+(n>1?'them':'it')+' live.')};
   const drawLinks=()=>{
     const box=$('links');box.textContent='';
     draft.links.forEach((l,i)=>{
       const row=el('div','link');
-      const th=thumb(l.image,'Image for '+(l.label||'this button'),()=>pickImage(u=>{if(u)l.image=u;else delete l.image;drawLinks();refresh()}));
+      const th=thumb(l.image,'Image for '+(l.label||'this button'),()=>pickImage(u=>{if(u){l.image=u;delete l.noImage}else{delete l.image;l.noImage=true}drawLinks();refresh()}));
       const lab=el('input');lab.value=l.label;lab.placeholder='Button text';lab.maxLength=40;lab.setAttribute('aria-label','Button text');
       const url=el('input','url');url.value=l.url;url.placeholder='https://…';url.setAttribute('aria-label','Link');
       lab.oninput=()=>{l.label=lab.value;refresh()};
-      url.oninput=()=>{l.url=url.value.trim();refresh()};
+      url.oninput=()=>{l.url=url.value.trim();refresh()};url.onchange=()=>autoImg(l,drawLinks);
       const acts=el('div','acts');
       const up=el('button','icon','↑');up.title='Move up';up.disabled=i===0;up.onclick=()=>{draft.links.splice(i-1,0,draft.links.splice(i,1)[0]);drawLinks();refresh()};
       const dn=el('button','icon','↓');dn.title='Move down';dn.disabled=i===draft.links.length-1;dn.onclick=()=>{draft.links.splice(i+1,0,draft.links.splice(i,1)[0]);drawLinks();refresh()};
@@ -353,7 +358,7 @@ section[hidden],.set[hidden]{display:none}
   };
 
   // image slot: shows the picked image, opens the media picker
-  const thumb=(img,label,onPick)=>{const b=el('button','thumb'+(img?' has':''),'+');b.type='button';b.title=label;b.setAttribute('aria-label',label);if(img)b.style.backgroundImage=`url("${String(img).replace(/"/g,'%22')}")`;b.onclick=onPick;return b};
+  const thumb=(img,label,onPick)=>{const b=el('button','thumb'+(img?' has':''),'Image');b.type='button';b.title=label;b.setAttribute('aria-label',label);if(img)b.style.backgroundImage=`url("${String(img).replace(/"/g,'%22')}")`;b.onclick=onPick;return b};
 
   // media picker: the client's NSB CRM media library, or upload straight into it
   // V17: the photo/logo button uses it too; there, Upload new goes through the crop step
@@ -387,9 +392,9 @@ section[hidden],.set[hidden]{display:none}
     const box=$('evs');box.textContent='';$('evSec').hidden=!draft.events.length;
     draft.events.forEach((ev,i)=>{
       const row=el('div','evRow'),top=el('div','evTop');
-      const th=thumb(ev.image,'Image for '+(ev.title||'this event'),()=>pickImage(u=>{if(u)ev.image=u;else delete ev.image;drawEvents();refresh()}));
+      const th=thumb(ev.image,'Image for '+(ev.title||'this event'),()=>pickImage(u=>{if(u){ev.image=u;delete ev.noImage}else{delete ev.image;ev.noImage=true}drawEvents();refresh()}));
       const t=el('input');t.value=ev.title;t.placeholder='Event name';t.maxLength=60;t.setAttribute('aria-label','Event name');t.oninput=()=>{ev.title=t.value;refresh()};
-      const u=el('input','url');u.value=ev.url||'';u.placeholder='Link (optional) https://…';u.setAttribute('aria-label','Event link');u.oninput=()=>{ev.url=u.value.trim();refresh()};
+      const u=el('input','url');u.value=ev.url||'';u.placeholder='Link (optional) https://…';u.setAttribute('aria-label','Event link');u.oninput=()=>{ev.url=u.value.trim();refresh()};u.onchange=()=>autoImg(ev,drawEvents);
       const rm=el('button','icon','✕');rm.type='button';rm.title='Remove event';rm.onclick=()=>{draft.events.splice(i,1);drawEvents();refresh()};
       const ea=el('div','acts');ea.style.display='flex';ea.style.gap='4px';ea.append(itemF('event-'+ev.id,'this event'),rm);
       top.append(th,t,u,ea);
@@ -603,7 +608,7 @@ section[hidden],.set[hidden]{display:none}
       live=(L.listings||[]).filter(h=>h.status!=='sold'&&h.status!=='off').sort((a,b)=>String(b.listed).localeCompare(String(a.listed)));
       drawHomes();
       $('frame').src=API+'/'+client;
-      refresh();loadStats();
+      refresh();loadStats();fillImages();
     }catch(err){status('Could not load. Reload the page.')}
   })();
 }
