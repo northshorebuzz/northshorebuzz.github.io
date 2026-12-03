@@ -1,5 +1,5 @@
 /* ============================================================
-   AUTO LINK IN BIO WORKER (Version 12) — Cloudflare Worker
+   AUTO LINK IN BIO WORKER (Version 13) — Cloudflare Worker
    Worker name: nsb-auto-link-in-bio
    Address: https://nsb-auto-link-in-bio.buzz-026.workers.dev
    Reference copy only. The running copy lives in Cloudflare.
@@ -35,6 +35,9 @@
      GET  /<client>/editor?k=KEY the client's editor (nsb/auto-link-in-bio/
                                  editor.html). KEY = KV editkey:<client>.
                                  This URL is the client's NSB CRM menu link.
+     GET  /<client>/stats?k=KEY  clicks widget for the client's NSB CRM
+                                 dashboard (nsb/auto-link-in-bio/stats.html):
+                                 month picker, All / IG / FB. Same key (V13)
      GET  /settings/<client>     live settings (KV, else GitHub settings.json)
      POST /settings/<client>     editor saves name, title, photo, buttons
                                  (+ image), events, listings.pinned (order),
@@ -90,12 +93,15 @@
      from the listings every time (never stored): all homes, oldest
      listed first, so a sold home keeps its code and a clash gets b, c.
      An S link click counts as a Facebook click on listing-<id>.
+   V13 (Dec 2, 2026): /<client>/stats?k=KEY serves the clicks widget
+     (stats.html) for an iframe on the client's NSB CRM dashboard.
    ============================================================ */
 
 const ROOT = 'https://northshorebuzz.github.io/';
 const RAW = 'https://raw.githubusercontent.com/northshorebuzz/northshorebuzz.github.io/main/';
 const PAGE = 'nsb/auto-link-in-bio/index.html';
 const EDITOR = 'nsb/auto-link-in-bio/editor.html';
+const STATS = 'nsb/auto-link-in-bio/stats.html';
 const CLIENT_RE = /^[a-z0-9-]{1,40}$/;
 const ID_RE = /^[a-z0-9-]{1,80}$/;
 
@@ -271,14 +277,14 @@ export default {
     // GET /<client>/f : the page for Facebook
     if (parts.length === 2 && parts[1] === 'f' && req.method === 'GET' && CLIENT_RE.test(parts[0])) return page(parts[0], 'f');
 
-    // GET /<client>/editor?k=KEY : the client's editor
-    if (parts.length === 2 && parts[1] === 'editor' && req.method === 'GET' && CLIENT_RE.test(parts[0])) {
+    // GET /<client>/editor?k=KEY : the client's editor (V13: /stats = clicks widget)
+    if (parts.length === 2 && (parts[1] === 'editor' || parts[1] === 'stats') && req.method === 'GET' && CLIENT_RE.test(parts[0])) {
       const client = parts[0];
       const k = U.searchParams.get('k') || '';
       const want = await env.ALIB.get('editkey:' + client);
       if (!want || k !== want) return new Response('This editor link has expired. Ask Buzz for a new one.', { status: 403, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
-      const r = await fetch(RAW + EDITOR, { cf: { cacheTtl: 60 } });
-      if (!r.ok) return new Response('Editor not found', { status: 502 });
+      const r = await fetch(RAW + (parts[1] === 'stats' ? STATS : EDITOR), { cf: { cacheTtl: 60 } });
+      if (!r.ok) return new Response('Page not found', { status: 502 });
       const html = (await r.text()).replace('<html lang="en">', `<html lang="en" data-client="${esc(client)}" data-key="${esc(k)}">`);
       return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
     }

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — client editor · Version 13 (V13 Dec 2, 2026: F button right of Hide on each home copies its Facebook S link, e.g. go.tansysverre.com/4477; V12 Dec 2, 2026: Copy link says 'Link copied ✓' instead of showing the long URL; f button only shows for clients with their own short domain (e.g. MOSO); V11 Dec 2, 2026: Pin button renamed Reorganize; V10 Nov 30, 2026: events (+ Add event, glow on top until over), button images from the NSB CRM media library or upload, stats All / IG / FB in gold, Copy link + f (Facebook) buttons, Business clients hide Your homes; V9 View live page ↗ button next to Publish; V8 Settings > Colours: pick which brand colour goes where; V7 open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
+  Auto Link in Bio — client editor · Version 14 (V14 Dec 2, 2026: month picker beside All / IG / FB, gold counts show that month or All time; V13 Dec 2, 2026: F button right of Hide on each home copies its Facebook S link, e.g. go.tansysverre.com/4477; V12 Dec 2, 2026: Copy link says 'Link copied ✓' instead of showing the long URL; f button only shows for clients with their own short domain (e.g. MOSO); V11 Dec 2, 2026: Pin button renamed Reorganize; V10 Nov 30, 2026: events (+ Add event, glow on top until over), button images from the NSB CRM media library or upload, stats All / IG / FB in gold, Copy link + f (Facebook) buttons, Business clients hide Your homes; V9 View live page ↗ button next to Publish; V8 Settings > Colours: pick which brand colour goes where; V7 open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
   Served by the Worker at /<client>/editor?k=<editor key> (the client's
   NSB CRM menu link). The Worker fills in data-client and data-key.
   Saves through the Worker: POST /settings/<client>, POST /upload/<client>,
@@ -100,6 +100,8 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
 .seg button{border:0;border-radius:0;min-height:32px;padding:0 12px;font-size:13px}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .seg+select{min-height:32px;padding:4px 8px;font-size:14px}
+.stRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#stMonth{min-height:34px;padding:4px 8px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
 .statNote{font-size:12px;color:var(--mute);margin:-6px 0 10px}
 .statLayer{--accent:#D9943B}
 button.fb[hidden]{display:none}
@@ -170,7 +172,7 @@ section[hidden],.set[hidden]{display:none}
 
   <aside class="preview">
     <div class="prevHead"><h2>Preview</h2>
-      <span class="seg" role="group" aria-label="Clicks from"><button type="button" data-st="all" aria-pressed="true">All</button><button type="button" data-st="ig" aria-pressed="false">IG</button><button type="button" data-st="fb" aria-pressed="false">FB</button></span></div>
+      <span class="stRow"><span class="seg" role="group" aria-label="Clicks from"><button type="button" data-st="all" aria-pressed="true">All</button><button type="button" data-st="ig" aria-pressed="false">IG</button><button type="button" data-st="fb" aria-pressed="false">FB</button></span><select id="stMonth" aria-label="Clicks for"><option value="">All time</option></select></span></div>
     <div class="phoneWrap"><div class="phone" id="phone"><iframe id="frame" title="Preview" scrolling="no"></iframe></div><div class="statLayer" id="statLayer"></div></div>
   </aside>
 </div>
@@ -447,13 +449,14 @@ section[hidden],.set[hidden]{display:none}
     C.x=S/2-cx*now;C.y=S/2-cy*now;C.zoom.dataset.last=C.zoom.value;place();
   });
   // click stats in gold beside each row: All, or just Instagram (the plain link) or Facebook (/f)
-  let clicks=null,mode='all';
+  let clicks=null,mode='all',month='';
+  const monthName=m=>new Date(m+'-15T12:00:00').toLocaleDateString('en-CA',{month:'short',year:'numeric'});
   let rows=[];
   const drawStats=()=>{
     const layer=$('statLayer');layer.textContent='';
     if(!clicks)return;
     const all={},fb={};
-    Object.values(clicks).forEach(m=>Object.entries(m||{}).forEach(([id,n])=>{if(id.endsWith('~f'))fb[id.slice(0,-2)]=(fb[id.slice(0,-2)]||0)+n;else all[id]=(all[id]||0)+n}));
+    Object.entries(clicks).filter(([m])=>!month||m===month).map(([,v])=>v).forEach(m=>Object.entries(m||{}).forEach(([id,n])=>{if(id.endsWith('~f'))fb[id.slice(0,-2)]=(fb[id.slice(0,-2)]||0)+n;else all[id]=(all[id]||0)+n}));
     const edge=$('phone').offsetWidth;
     rows.forEach(r=>{
       const a=all[r.id]||0,f=fb[r.id]||0,n=mode==='fb'?f:mode==='ig'?Math.max(0,a-f):a;
@@ -466,7 +469,11 @@ section[hidden],.set[hidden]{display:none}
     try{
       const r=await fetch(API+'/stats/'+client,{headers:{'X-Edit-Key':key},cache:'no-store'});
       const j=await r.json();if(!r.ok)throw 0;
-      clicks=j.clicks||{};drawStats();
+      clicks=j.clicks||{};
+      const sel=$('stMonth'),now=new Date().toISOString().slice(0,7);
+      [...new Set([now,...Object.keys(clicks)])].sort().reverse().forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=monthName(m);sel.append(o)});
+      sel.onchange=()=>{month=sel.value;drawStats()};
+      drawStats();
     }catch{status("Couldn't load click stats")}
   };
   document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{mode=b.dataset.st;document.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawStats()});

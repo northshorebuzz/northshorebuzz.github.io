@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!--
+  Auto Link in Bio — clicks widget · Version 1 (Dec 2, 2026)
+  Served by the Worker at /<client>/stats?k=<editor key>, for an iframe
+  widget on the client's NSB CRM dashboard. The Worker fills in
+  data-client and data-key. Reads GET /stats/<client> (X-Edit-Key),
+  /settings/<client> and /listings/<client> for the names.
+  Month picker (All time or one month), All / IG / FB, total, then
+  clicks per button, home and event. NSB black-and-white look.
+  No client data in this file.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Link in bio clicks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--mute:#6b6b6b;--line:#e4e4e4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;padding:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:15px;font-weight:600;margin:0}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select{min-height:32px;padding:4px 8px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:13px;cursor:pointer;border:0;background:#fff;color:var(--ink);min-height:32px;padding:0 12px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.total{display:flex;align-items:baseline;gap:8px;padding:8px 0 12px;border-bottom:1px solid var(--line)}
+.total b{font-size:32px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.total span{color:var(--mute);font-size:13px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .kind{color:var(--mute);font-size:12px;margin-left:6px}
+.row .n{font-weight:600;font-variant-numeric:tabular-nums}
+.bar{grid-column:1/-1;height:3px;background:var(--line);border-radius:2px;margin-top:-4px}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:2px}
+.empty,.err{color:var(--mute);padding:16px 0}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Link in bio clicks</h1>
+  <div class="ctl">
+    <span class="seg" role="group" aria-label="Clicks from"><button type="button" data-st="all" aria-pressed="true">All</button><button type="button" data-st="ig" aria-pressed="false">IG</button><button type="button" data-st="fb" aria-pressed="false">FB</button></span>
+    <select id="month" aria-label="Clicks for"><option value="">All time</option></select>
+  </div>
+</div>
+<div class="total"><b id="total">–</b><span id="totalLbl">clicks</span></div>
+<div id="list"></div>
+<script>
+{
+  const D=document.documentElement.dataset, client=D.client||'', key=D.key||'';
+  const API=location.origin, $=id=>document.getElementById(id);
+  const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  const monthName=m=>new Date(m+'-15T12:00:00').toLocaleDateString('en-CA',{month:'long',year:'numeric'});
+  let clicks={},names={},mode='all',month='';
+
+  const draw=()=>{
+    const all={},fb={};
+    Object.entries(clicks).filter(([m])=>!month||m===month).forEach(([,v])=>Object.entries(v||{}).forEach(([id,n])=>{
+      if(id.endsWith('~f'))fb[id.slice(0,-2)]=(fb[id.slice(0,-2)]||0)+n;else all[id]=(all[id]||0)+n}));
+    const count=id=>{const a=all[id]||0,f=fb[id]||0;return mode==='fb'?f:mode==='ig'?Math.max(0,a-f):a};
+    const ids=[...new Set([...Object.keys(names),...Object.keys(all)])];
+    const rows=ids.map(id=>({id,n:count(id),...(names[id]||{label:id.replace(/^(listing|event)-/,'').replace(/-/g,' '),kind:id.startsWith('listing-')?'Home':id.startsWith('event-')?'Event':'Button'})}))
+      .filter(r=>r.n>0||names[r.id]).sort((a,b)=>b.n-a.n);
+    const total=rows.reduce((t,r)=>t+r.n,0),top=Math.max(1,...rows.map(r=>r.n));
+    $('total').textContent=total.toLocaleString('en-CA');
+    $('totalLbl').textContent=(total===1?'click':'clicks')+(mode==='ig'?' from Instagram':mode==='fb'?' from Facebook':'')+' · '+(month?monthName(month):'all time');
+    const L=$('list');L.textContent='';
+    if(!rows.length){L.append(el('div','empty','No clicks yet.'));return}
+    rows.forEach(r=>{
+      const row=el('div','row'),nm=el('div','nm');nm.append(document.createTextNode(r.label),el('span','kind',r.kind));
+      const bar=el('div','bar'),i=el('i');i.style.width=(r.n/top*100)+'%';bar.append(i);
+      row.append(nm,el('div','n',r.n.toLocaleString('en-CA')),bar);L.append(row);
+    });
+  };
+
+  document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{mode=b.dataset.st;document.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));draw()});
+  $('month').onchange=e=>{month=e.target.value;draw()};
+
+  (async()=>{
+    try{
+      const [st,s,L]=await Promise.all([
+        fetch(API+'/stats/'+client,{headers:{'X-Edit-Key':key},cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}),
+        fetch(API+'/settings/'+client,{cache:'no-store'}).then(r=>r.json()).catch(()=>({})),
+        fetch(API+'/listings/'+client).then(r=>r.json()).catch(()=>({listings:[]}))
+      ]);
+      clicks=st.clicks||{};
+      (s.links||[]).forEach(l=>names[l.id]={label:l.label,kind:'Button'});
+      (s.events||[]).forEach(e=>names['event-'+e.id]={label:e.title,kind:'Event'});
+      (L.listings||[]).filter(h=>h.status!=='sold'&&h.status!=='off').forEach(h=>names['listing-'+h.id]={label:h.address,kind:'Home'});
+      (L.listings||[]).filter(h=>h.status==='sold'||h.status==='off').forEach(h=>names['listing-'+h.id]={label:h.address,kind:h.status==='sold'?'Sold':'Home'});
+      // sold or off homes only show when they had clicks
+      Object.keys(names).forEach(id=>{if(names[id].kind==='Sold'){const has=Object.values(clicks).some(m=>m&&m[id]);if(!has)delete names[id]}});
+      const now=new Date().toISOString().slice(0,7),sel=$('month');
+      [...new Set([now,...Object.keys(clicks)])].sort().reverse().forEach(m=>{const o=document.createElement('option');o.value=m;o.textContent=monthName(m);sel.append(o)});
+      draw();
+    }catch{$('list').textContent='';$('list').append(el('div','err',"Couldn't load clicks. Reload, or ask Buzz."))}
+  })();
+}
+</script>
+</body>
+</html>

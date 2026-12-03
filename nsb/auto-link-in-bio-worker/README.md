@@ -1,4 +1,4 @@
-# Auto Link in Bio Worker · Version 12
+# Auto Link in Bio Worker · Version 13
 
 Reference copy of the Cloudflare Worker behind Auto Link in Bio. The running copy lives in Cloudflare.
 
@@ -10,6 +10,8 @@ Reference copy of the Cloudflare Worker behind Auto Link in Bio. The running cop
 - Timer: hourly, re-reads `listings.feedUrl` for outside sites
 
 Secrets (Cloudflare only, never here): `WRITE_KEY` (POST listings, read stats) and `CRM_TOKENS` (photo uploads, JSON per client).
+
+Clicks widget (V13): `/<client>/stats?k=<key>` (same key as the editor), an iframe for the client's NSB CRM dashboard: month picker, All / IG / FB.
 
 Client editor: `/<client>/editor?k=<key>` (key = KV `editkey:<client>`; swap it to lock an old link out). Saves go to KV `settings:<client>`, last 10 in `history:<client>`.
 
