@@ -1,4 +1,4 @@
-# Auto Link in Bio Worker · Version 16
+# Auto Link in Bio Worker · Version 17
 
 Reference copy of the Cloudflare Worker behind Auto Link in Bio. The running copy lives in Cloudflare.
 
@@ -26,3 +26,5 @@ V14 (Dec 2, 2026): `/links` = the page for Facebook (e.g. go.tansysverre.com/lin
 V15 (Dec 2, 2026): `settings.fbRoot: true` flips a client's own domain: plain = Facebook (profile), `/links` = Instagram (bio). Tansy first. `/f` is always Facebook. Without it (MOSO): plain = Instagram, `/links` = Facebook.
 
 V16 (Dec 3, 2026): one photo-upload token secret per client, `CRM_TOKEN_<CLIENT>` (e.g. `CRM_TOKEN_MOSO`), so Buzz adds a new client's token in Cloudflare himself without touching anyone else's. Falls back to `CRM_TOKENS` (Tansy). Tokens never go in chat or the repo.
+
+V17 (Dec 3, 2026): the page is sent already in the client's colours (worked out from their settings and Brand Hub file), so it no longer flashes the default navy before switching (MOSO's white).

@@ -1,5 +1,5 @@
 /* ============================================================
-   AUTO LINK IN BIO WORKER (Version 16) — Cloudflare Worker
+   AUTO LINK IN BIO WORKER (Version 17) — Cloudflare Worker
    Worker name: nsb-auto-link-in-bio
    Address: https://nsb-auto-link-in-bio.buzz-026.workers.dev
    Reference copy only. The running copy lives in Cloudflare.
@@ -107,6 +107,8 @@
      plain = Instagram, /links = Facebook.
    V16 (Dec 3, 2026): one photo-upload token secret per client,
      CRM_TOKEN_<CLIENT> (e.g. CRM_TOKEN_MOSO), checked before CRM_TOKENS.
+   V17 (Dec 3, 2026): the page is sent already in the client's colours
+     (settings + Brand Hub worked out here), so no navy flash first.
    ============================================================ */
 
 const ROOT = 'https://northshorebuzz.github.io/';
@@ -179,10 +181,28 @@ const withUtm = (u, s, id, fb) => {
 };
 
 // the page, with the client (and Facebook marker) filled in
-async function page(client, src) {
-  const r = await fetch(RAW + PAGE, { cf: { cacheTtl: 60 } });
+// V17: the client's colours, worked out here so the page arrives in them
+// (no flash of the default navy before settings load)
+async function theme(env, client) {
+  try {
+    const s = await settingsFor(env, client);
+    const brand = s.brandFile ? await getJSON(ROOT + s.brandFile).catch(() => ({ colours: [] })) : { colours: [] };
+    const hexOf = (v) => { if (!v) return null; if (/^#[0-9a-f]{6}$/i.test(v)) return v; const c = (brand.colours || []).find(c => String(c.name).toLowerCase() === String(v).toLowerCase()); return c && /^#[0-9a-f]{6}$/i.test(c.hex) ? c.hex : null; };
+    const map = { background: '--bg', name: '--name', title: '--title', button: '--btn', buttonText: '--btnText', accent: '--accent' };
+    const vars = [];
+    for (const [role, v] of Object.entries(s.colours || {})) { const h = hexOf(v); if (h && map[role]) vars.push(`${map[role]}:${h}`); }
+    const bg = hexOf((s.colours || {}).background) || '#00374B';
+    const n = parseInt(bg.slice(1), 16), light = (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255 > 0.6;
+    vars.push(light ? '--card:rgba(0,0,0,.03);--line:rgba(0,0,0,.12)' : '--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.14)');
+    return { css: `<style id="alib-theme">:root{${vars.join(';')}}html{background:${bg}}</style>`, light };
+  } catch { return { css: '', light: false }; }
+}
+
+async function page(client, src, env) {
+  const [r, t] = await Promise.all([fetch(RAW + PAGE, { cf: { cacheTtl: 60 } }), theme(env, client)]);
   if (!r.ok) return new Response('Page not found', { status: 502 });
-  const html = (await r.text()).replace('<html lang="en">', `<html lang="en" data-client="${client}"${src ? ` data-src="${src}"` : ''}>`);
+  const html = (await r.text()).replace('<html lang="en">', `<html lang="en" data-client="${client}"${src ? ` data-src="${src}"` : ''}>`)
+    .replace('</head>', t.css + '</head>').replace('<body>', t.light ? '<body class="light">' : '<body>');
   return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60' } });
 }
 
@@ -288,7 +308,7 @@ export default {
     // V11: the client's own address, e.g. go.moso-bamboo.ca → moso
     if (req.method === 'GET' && !U.hostname.endsWith('.workers.dev') && (parts.length === 0 || (parts.length === 1 && (parts[0] === 'f' || parts[0] === 'links')))) {
       const hc = await env.ALIB.get('host:' + U.hostname);
-      if (hc && CLIENT_RE.test(hc)) return page(hc, await srcFor(env, hc, parts[0] || ''));
+      if (hc && CLIENT_RE.test(hc)) return page(hc, await srcFor(env, hc, parts[0] || ''), env);
     }
     // V12: S link on the client's own address, e.g. go.tansysverre.com/4477
     if (req.method === 'GET' && !U.hostname.endsWith('.workers.dev') && parts.length === 1 && S_RE.test(parts[0])) {
@@ -299,9 +319,9 @@ export default {
     if (parts.length === 2 && req.method === 'GET' && CLIENT_RE.test(parts[0]) && S_RE.test(parts[1])) return sLink(env, parts[0], parts[1]);
 
     // GET /<client> : the page
-    if (parts.length === 1 && req.method === 'GET' && CLIENT_RE.test(parts[0])) return page(parts[0], '');
+    if (parts.length === 1 && req.method === 'GET' && CLIENT_RE.test(parts[0])) return page(parts[0], '', env);
     // GET /<client>/f : the page for Facebook
-    if (parts.length === 2 && (parts[1] === 'f' || parts[1] === 'links') && req.method === 'GET' && CLIENT_RE.test(parts[0])) return page(parts[0], await srcFor(env, parts[0], parts[1]));
+    if (parts.length === 2 && (parts[1] === 'f' || parts[1] === 'links') && req.method === 'GET' && CLIENT_RE.test(parts[0])) return page(parts[0], await srcFor(env, parts[0], parts[1]), env);
 
     // GET /<client>/editor?k=KEY : the client's editor (V13: /stats = clicks widget)
     if (parts.length === 2 && (parts[1] === 'editor' || parts[1] === 'stats') && req.method === 'GET' && CLIENT_RE.test(parts[0])) {
