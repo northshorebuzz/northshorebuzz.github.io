@@ -1,5 +1,5 @@
 /* ============================================================
-   AUTO LINK IN BIO WORKER (Version 15) — Cloudflare Worker
+   AUTO LINK IN BIO WORKER (Version 16) — Cloudflare Worker
    Worker name: nsb-auto-link-in-bio
    Address: https://nsb-auto-link-in-bio.buzz-026.workers.dev
    Reference copy only. The running copy lives in Cloudflare.
@@ -64,6 +64,10 @@
      CRM_TOKENS JSON {"<client>":"<NSB CRM private integration token,
                 View + Edit Medias>"} for image uploads and the picker.
                 Until set, they say "not switched on yet".
+     CRM_TOKEN_<CLIENT>  (V16) one secret per client, e.g.
+                CRM_TOKEN_MOSO, CRM_TOKEN_BIRG. Checked first; adding
+                one never touches another client's token. CRM_TOKENS
+                stays as the fallback (Tansy).
    KV keys: listings:<client>, settings:<client>, history:<client>,
      editkey:<client> (the editor link's key; swap it in KV to lock
      an old link out), clicks:<client>:<yyyy-mm>:<id>[~f], clients,
@@ -101,6 +105,8 @@
      plain go.<domain> = Facebook (profile), /links = Instagram (bio).
      Tansy first. /f is always Facebook. Clients without it (MOSO) keep
      plain = Instagram, /links = Facebook.
+   V16 (Dec 3, 2026): one photo-upload token secret per client,
+     CRM_TOKEN_<CLIENT> (e.g. CRM_TOKEN_MOSO), checked before CRM_TOKENS.
    ============================================================ */
 
 const ROOT = 'https://northshorebuzz.github.io/';
@@ -139,7 +145,11 @@ const editOk = async (req, env, client) => { const k = await env.ALIB.get('editk
 const linkUrl = (u) => typeof u === 'string' && /^(https:\/\/|tel:|mailto:)/.test(u) && u.length < 2000;
 const str = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const crmToken = (env, client) => { try { return JSON.parse(env.CRM_TOKENS || '{}')[client] || ''; } catch { return ''; } };
+const crmToken = (env, client) => {
+  const own = env['CRM_TOKEN_' + String(client).toUpperCase().replace(/[^A-Z0-9]/g, '_')];
+  if (own) return own;
+  try { return JSON.parse(env.CRM_TOKENS || '{}')[client] || ''; } catch { return ''; }
+};
 
 async function listingsFor(env, client) {
   const saved = await env.ALIB.get('listings:' + client, 'json');
