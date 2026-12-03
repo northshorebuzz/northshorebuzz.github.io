@@ -1,5 +1,5 @@
 /* ============================================================
-   AUTO LINK IN BIO WORKER (Version 13) — Cloudflare Worker
+   AUTO LINK IN BIO WORKER (Version 14) — Cloudflare Worker
    Worker name: nsb-auto-link-in-bio
    Address: https://nsb-auto-link-in-bio.buzz-026.workers.dev
    Reference copy only. The running copy lives in Cloudflare.
@@ -95,6 +95,8 @@
      An S link click counts as a Facebook click on listing-<id>.
    V13 (Dec 2, 2026): /<client>/stats?k=KEY serves the clicks widget
      (stats.html) for an iframe on the client's NSB CRM dashboard.
+   V14 (Dec 2, 2026): /links = the page for Facebook (friendlier than /f,
+     e.g. go.tansysverre.com/links). /f still works for links already out.
    ============================================================ */
 
 const ROOT = 'https://northshorebuzz.github.io/';
@@ -260,9 +262,9 @@ export default {
     const parts = U.pathname.split('/').filter(Boolean);
 
     // V11: the client's own address, e.g. go.moso-bamboo.ca → moso
-    if (req.method === 'GET' && !U.hostname.endsWith('.workers.dev') && (parts.length === 0 || (parts.length === 1 && parts[0] === 'f'))) {
+    if (req.method === 'GET' && !U.hostname.endsWith('.workers.dev') && (parts.length === 0 || (parts.length === 1 && (parts[0] === 'f' || parts[0] === 'links')))) {
       const hc = await env.ALIB.get('host:' + U.hostname);
-      if (hc && CLIENT_RE.test(hc)) return page(hc, parts[0] === 'f' ? 'f' : '');
+      if (hc && CLIENT_RE.test(hc)) return page(hc, parts.length ? 'f' : '');
     }
     // V12: S link on the client's own address, e.g. go.tansysverre.com/4477
     if (req.method === 'GET' && !U.hostname.endsWith('.workers.dev') && parts.length === 1 && S_RE.test(parts[0])) {
@@ -275,7 +277,7 @@ export default {
     // GET /<client> : the page
     if (parts.length === 1 && req.method === 'GET' && CLIENT_RE.test(parts[0])) return page(parts[0], '');
     // GET /<client>/f : the page for Facebook
-    if (parts.length === 2 && parts[1] === 'f' && req.method === 'GET' && CLIENT_RE.test(parts[0])) return page(parts[0], 'f');
+    if (parts.length === 2 && (parts[1] === 'f' || parts[1] === 'links') && req.method === 'GET' && CLIENT_RE.test(parts[0])) return page(parts[0], 'f');
 
     // GET /<client>/editor?k=KEY : the client's editor (V13: /stats = clicks widget)
     if (parts.length === 2 && (parts[1] === 'editor' || parts[1] === 'stats') && req.method === 'GET' && CLIENT_RE.test(parts[0])) {

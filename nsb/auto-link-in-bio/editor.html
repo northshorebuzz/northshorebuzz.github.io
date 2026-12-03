@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — client editor · Version 14 (V14 Dec 2, 2026: month picker beside All / IG / FB, gold counts show that month or All time; V13 Dec 2, 2026: F button right of Hide on each home copies its Facebook S link, e.g. go.tansysverre.com/4477; V12 Dec 2, 2026: Copy link says 'Link copied ✓' instead of showing the long URL; f button only shows for clients with their own short domain (e.g. MOSO); V11 Dec 2, 2026: Pin button renamed Reorganize; V10 Nov 30, 2026: events (+ Add event, glow on top until over), button images from the NSB CRM media library or upload, stats All / IG / FB in gold, Copy link + f (Facebook) buttons, Business clients hide Your homes; V9 View live page ↗ button next to Publish; V8 Settings > Colours: pick which brand colour goes where; V7 open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
+  Auto Link in Bio — client editor · Version 15 (V15 Dec 2, 2026: top f button copies <domain>/links for Facebook instead of /f; V14 Dec 2, 2026: month picker beside All / IG / FB, gold counts show that month or All time; V13 Dec 2, 2026: F button right of Hide on each home copies its Facebook S link, e.g. go.tansysverre.com/4477; V12 Dec 2, 2026: Copy link says 'Link copied ✓' instead of showing the long URL; f button only shows for clients with their own short domain (e.g. MOSO); V11 Dec 2, 2026: Pin button renamed Reorganize; V10 Nov 30, 2026: events (+ Add event, glow on top until over), button images from the NSB CRM media library or upload, stats All / IG / FB in gold, Copy link + f (Facebook) buttons, Business clients hide Your homes; V9 View live page ↗ button next to Publish; V8 Settings > Colours: pick which brand colour goes where; V7 open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
   Served by the Worker at /<client>/editor?k=<editor key> (the client's
   NSB CRM menu link). The Worker fills in data-client and data-key.
   Saves through the Worker: POST /settings/<client>, POST /upload/<client>,
@@ -403,13 +403,13 @@ section[hidden],.set[hidden]{display:none}
     drawEvents();refresh();$('evs').lastChild.querySelector('input:not(.thumb)').focus();
   };
 
-  // copy the public link: Instagram (the plain link) or Facebook (/f)
+  // copy the public link: Instagram (the plain link) or Facebook (/links, V15)
   const publicBase=()=>saved&&saved.domain?'https://'+saved.domain:API+'/'+client;
   // V13: a home's Facebook S link (go.<domain>/4477), else the long counted link
   const homeFb=h=>h.s&&saved&&saved.domain?'https://'+saved.domain+'/'+h.s:h.s?API+'/'+client+'/'+h.s:API+'/go/'+client+'/listing-'+h.id+'?s=f';
   const copyBtn=async(b,u)=>{try{await navigator.clipboard.writeText(u);const t=b.textContent;b.classList.add('ok');status('Link copied ✓');setTimeout(()=>b.classList.remove('ok'),1200)}catch{status(u)}};
   $('copyLink').onclick=e=>copyBtn(e.currentTarget,publicBase());
-  $('copyFb').onclick=e=>copyBtn(e.currentTarget,publicBase()+'/f');
+  $('copyFb').onclick=e=>copyBtn(e.currentTarget,publicBase()+'/links');
 
   $('add').onclick=()=>{
     if(draft.links.length>=12){$('linkMsg').textContent='12 buttons is the most.';return}

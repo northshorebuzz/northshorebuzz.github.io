@@ -1,4 +1,4 @@
-# Auto Link in Bio Worker · Version 13
+# Auto Link in Bio Worker · Version 14
 
 Reference copy of the Cloudflare Worker behind Auto Link in Bio. The running copy lives in Cloudflare.
 
@@ -20,3 +20,5 @@ To change it: Claude edits `worker.js` here, pushes, and redeploys the same code
 V11 (Nov 30, 2026): Business clients (MOSO first, `kind: business`, no homes). A client's own address via KV `host:<hostname>` (e.g. `host:go.moso-bamboo.ca` = `moso`): `/` = page (Instagram), `/f` = page for Facebook. Also `/<client>/f`. Clicks from the Facebook page are counted again under `<id>~f` and get UTM source `facebook`. Events (`settings.events`), button images (`links[].image`), and `GET /media/<client>` (the client's NSB CRM media library for the image picker, needs `CRM_TOKENS`).
 
 V12 (Dec 2, 2026): S links. `go.<client domain>/<address number>` (e.g. go.tansysverre.com/4477) counts a Facebook click on that home and sends people to it. Also `/<client>/<code>` on workers.dev. Codes are worked out from the listings (oldest keeps the plain number, a clash gets b, c); `GET /listings` shows each home's code as `s`. The editor's F button on each home copies it.
+
+V14 (Dec 2, 2026): `/links` = the page for Facebook (e.g. go.tansysverre.com/links), friendlier than `/f`, which still works. The editor's top f button copies /links.
