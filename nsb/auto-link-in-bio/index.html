@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — shared page · Version 10 (V10 Dec 2, 2026: in the editor preview, buttons and homes keep their hover but no longer open; V9 Nov 30, 2026: events that glow and sit on top until they're over, button images, Business clients (no homes), Facebook page (data-src="f" or ?s=f) counted separately, light backgrounds; V8 open houses glow in the client's accent colour)
+  Auto Link in Bio — shared page · Version 11 (V11 Dec 3, 2026: Business logos sit whole inside the ring (contain, never cropped) on the client's logo background colour, profile.photoBg, white by default; V10 Dec 2, 2026: in the editor preview, buttons and homes keep their hover but no longer open; V9 Nov 30, 2026: events that glow and sit on top until they're over, button images, Business clients (no homes), Facebook page (data-src="f" or ?s=f) counted separately, light backgrounds; V8 open houses glow in the client's accent colour)
   One page for every client. Loads:
     clients/<client>/settings.json   (name, photo, colour roles, links, listing feed)
     nsb/brand/brands/<locationId>.json  (Brand Hub: colours by name)
@@ -22,7 +22,7 @@
    PICTURE: headshot, then the newest homes as real photo cards
    COLOUR and TYPE: from the client's Brand Hub file; Montserrat light + medium
    LAYOUT: one 440px column, full-bleed brand colour, phone first */
-:root{--bg:#00374B;--name:#FFFFFF;--title:#87B6BE;--btn:#87B6BE;--btnText:#FFFFFF;--accent:#D9943B;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--font:'Montserrat','Helvetica Neue',Arial,sans-serif}
+:root{--bg:#00374B;--name:#FFFFFF;--title:#87B6BE;--btn:#87B6BE;--btnText:#FFFFFF;--accent:#D9943B;--photoBg:#FFFFFF;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--font:'Montserrat','Helvetica Neue',Arial,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--name);font:15px/1.5 var(--font);font-weight:300;-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -74,6 +74,7 @@ footer img{width:120px;opacity:.85}
 .btn.img i{flex:none;width:108px;align-self:stretch;background:center/cover no-repeat}
 .btn.img span{flex:1;text-align:center;padding:12px 14px}
 .light .photo img{object-fit:contain;background:#fff}
+.biz .photo img{object-fit:contain;background:var(--photoBg)}
 .light .spec{color:rgba(0,0,0,.6)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -131,6 +132,9 @@ footer img{width:120px;opacity:.85}
     const go=(id,url)=>api?api+'/go/'+client+'/'+encodeURIComponent(id)+(SRC?'?s='+SRC:''):url;
 
     const P=S.profile||{};
+    // V11: Business logo — whole logo on its own background colour (white unless picked)
+    document.body.classList.toggle('biz',S.kind==='business');
+    const pbg=colour(P.photoBg);if(pbg)document.documentElement.style.setProperty('--photoBg',pbg);
     document.title=(P.name||'')+' · Links';
     const parts=(P.name||'').trim().split(' ');
     const h1=$('name');h1.textContent='';h1.append(parts.slice(0,-1).join(' ')+' ');h1.append(el('b',null,parts.slice(-1)[0]));

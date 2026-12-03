@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — client editor · Version 18 (V18 Dec 3, 2026: an F button on every button and event copies its Facebook S link, e.g. go.moso-bamboo.ca/architects; a new one gets its link once published; V17 Dec 3, 2026: Change photo / Change logo opens the media library picker first (pick an existing image, or Upload new, which still goes through the crop step); V16 Dec 2, 2026: clients with fbRoot (Tansy): Copy link = <domain>/links (Instagram), f = plain <domain> (Facebook); V15 Dec 2, 2026: top f button copies <domain>/links for Facebook instead of /f; V14 Dec 2, 2026: month picker beside All / IG / FB, gold counts show that month or All time; V13 Dec 2, 2026: F button right of Hide on each home copies its Facebook S link, e.g. go.tansysverre.com/4477; V12 Dec 2, 2026: Copy link says 'Link copied ✓' instead of showing the long URL; f button only shows for clients with their own short domain (e.g. MOSO); V11 Dec 2, 2026: Pin button renamed Reorganize; V10 Nov 30, 2026: events (+ Add event, glow on top until over), button images from the NSB CRM media library or upload, stats All / IG / FB in gold, Copy link + f (Facebook) buttons, Business clients hide Your homes; V9 View live page ↗ button next to Publish; V8 Settings > Colours: pick which brand colour goes where; V7 open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
+  Auto Link in Bio — client editor · Version 19 (V19 Dec 3, 2026: Business logos: the crop step fits the whole logo inside the circle with room to spare, the zoom slider goes smaller than the circle, and a Background row picks the colour behind the logo (white by default, or a Brand Hub colour); picking a logo from the media library opens the crop step too, and Adjust re-frames from the original logo. Headshots unchanged (fill the circle); V18 Dec 3, 2026: an F button on every button and event copies its Facebook S link, e.g. go.moso-bamboo.ca/architects; a new one gets its link once published; V17 Dec 3, 2026: Change photo / Change logo opens the media library picker first (pick an existing image, or Upload new, which still goes through the crop step); V16 Dec 2, 2026: clients with fbRoot (Tansy): Copy link = <domain>/links (Instagram), f = plain <domain> (Facebook); V15 Dec 2, 2026: top f button copies <domain>/links for Facebook instead of /f; V14 Dec 2, 2026: month picker beside All / IG / FB, gold counts show that month or All time; V13 Dec 2, 2026: F button right of Hide on each home copies its Facebook S link, e.g. go.tansysverre.com/4477; V12 Dec 2, 2026: Copy link says 'Link copied ✓' instead of showing the long URL; f button only shows for clients with their own short domain (e.g. MOSO); V11 Dec 2, 2026: Pin button renamed Reorganize; V10 Nov 30, 2026: events (+ Add event, glow on top until over), button images from the NSB CRM media library or upload, stats All / IG / FB in gold, Copy link + f (Facebook) buttons, Business clients hide Your homes; V9 View live page ↗ button next to Publish; V8 Settings > Colours: pick which brand colour goes where; V7 open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
   Served by the Worker at /<client>/editor?k=<editor key> (the client's
   NSB CRM menu link). The Worker fills in data-client and data-key.
   Saves through the Worker: POST /settings/<client>, POST /upload/<client>,
@@ -93,6 +93,8 @@ details{margin-top:8px;font-size:13px;color:var(--mute)}
 .crop img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .zoomRow{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
 .zoomRow input{flex:1;padding:0;border:0}
+.cropBg{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin-top:12px}
+.cropBg .sw button{width:26px;height:26px}
 .photoBtns{display:flex;gap:6px;flex-wrap:wrap}
 .prevHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .prevHead h2{margin:0}
@@ -227,9 +229,10 @@ section[hidden],.set[hidden]{display:none}
 <div class="dialog" id="cropDlg" role="dialog" aria-modal="true" aria-labelledby="cropT">
   <div class="box">
     <h3 id="cropT">Position your photo</h3>
-    <div style="color:var(--mute);font-size:14px">Drag to move. Use the slider to zoom.</div>
+    <div style="color:var(--mute);font-size:14px" id="cropHint">Drag to move. Use the slider to zoom.</div>
     <div class="crop" id="crop"><img id="cropImg" alt=""></div>
     <div class="zoomRow"><span>Zoom</span><input type="range" id="zoom" min="1" max="3" step="0.01" value="1" aria-label="Zoom"></div>
+    <div class="cropBg" id="cropBgRow" hidden><span>Background</span><div class="sw" id="cropBg"></div></div>
     <div class="row"><button id="cropNo" type="button">Cancel</button><button class="primary" id="cropYes" type="button">Use photo</button></div>
   </div>
 </div>
@@ -241,11 +244,11 @@ section[hidden],.set[hidden]{display:none}
   const API=location.origin;
   const $=id=>document.getElementById(id);
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-  let saved=null, draft=null, ready=false;
+  let saved=null, draft=null, ready=false, biz=false;
 
   const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'link';
   const okUrl=u=>/^(https:\/\/|tel:|mailto:)/.test(u);
-  const editable=s=>({profile:{name:s.profile.name,title:s.profile.title,photo:s.profile.photo},links:s.links.map(l=>l.image?{id:l.id,label:l.label,url:l.url,image:l.image}:{id:l.id,label:l.label,url:l.url}),events:(s.events||[]).map(e=>({id:e.id,title:e.title,url:e.url||'',date:e.date,start:e.start||'',end:e.end||'',...(e.image?{image:e.image}:{})})),listings:{pinned:[...((s.listings&&s.listings.pinned)||[])],hidden:[...((s.listings&&s.listings.hidden)||[])],newTag:!(s.listings&&s.listings.newTag===false),max:Number((s.listings&&s.listings.max)||3),newDays:Number((s.listings&&s.listings.newDays)||14),openHouses:JSON.parse(JSON.stringify((s.listings&&s.listings.openHouses)||{}))},colours:{...(s.colours||{})}});
+  const editable=s=>({profile:{name:s.profile.name,title:s.profile.title,photo:s.profile.photo,...(s.profile.photoBg?{photoBg:s.profile.photoBg}:{}),...(s.profile.photoSrc?{photoSrc:s.profile.photoSrc}:{})},links:s.links.map(l=>l.image?{id:l.id,label:l.label,url:l.url,image:l.image}:{id:l.id,label:l.label,url:l.url}),events:(s.events||[]).map(e=>({id:e.id,title:e.title,url:e.url||'',date:e.date,start:e.start||'',end:e.end||'',...(e.image?{image:e.image}:{})})),listings:{pinned:[...((s.listings&&s.listings.pinned)||[])],hidden:[...((s.listings&&s.listings.hidden)||[])],newTag:!(s.listings&&s.listings.newTag===false),max:Number((s.listings&&s.listings.max)||3),newDays:Number((s.listings&&s.listings.newDays)||14),openHouses:JSON.parse(JSON.stringify((s.listings&&s.listings.openHouses)||{}))},colours:{...(s.colours||{})}});
   let live=[];
   const dirty=()=>JSON.stringify(editable(draft))!==JSON.stringify(editable(saved));
 
@@ -426,23 +429,55 @@ section[hidden],.set[hidden]{display:none}
 
   // headshot: pick or adjust, frame it in a circle, then upload the square
   // through the Worker into the client's NSB CRM media library
-  const C={img:$('cropImg'),box:$('crop'),zoom:$('zoom'),w:0,h:0,base:1,x:0,y:0,name:'headshot.jpg'};
+  // V19: Business logos fit whole inside the circle (zoom can go smaller than
+  // the circle) on a background colour; headshots still fill the circle
+  const C={img:$('cropImg'),box:$('crop'),zoom:$('zoom'),w:0,h:0,base:1,x:0,y:0,name:'headshot.jpg',logo:false,bg:'#FFFFFF',src:'',file:null};
   const S=280;
   const place=()=>{
     const s=C.base*Number(C.zoom.value),w=C.w*s,h=C.h*s;
-    C.x=Math.min(0,Math.max(S-w,C.x));C.y=Math.min(0,Math.max(S-h,C.y));
+    if(C.logo){C.x=Math.min(S-w/2,Math.max(-w/2,C.x));C.y=Math.min(S-h/2,Math.max(-h/2,C.y))} // logo centre stays inside
+    else{C.x=Math.min(0,Math.max(S-w,C.x));C.y=Math.min(0,Math.max(S-h,C.y))}
     Object.assign(C.img.style,{width:w+'px',height:h+'px',transform:`translate(${C.x}px,${C.y}px)`});
+  };
+  const photoLook=()=>{const p=$('photoPrev');p.style.objectFit=biz?'contain':'';p.style.background=biz?(hexOf(draft.profile.photoBg)||'#FFFFFF'):''};
+  const drawCropBg=()=>{
+    const sw=$('cropBg');sw.textContent='';
+    palette.forEach(c=>{
+      const b=el('button');b.type='button';b.style.background=c.hex;b.title=c.name+' '+c.hex;b.setAttribute('aria-label','Background: '+c.name);
+      b.setAttribute('aria-pressed',String(C.bg.toLowerCase()===c.hex.toLowerCase()));
+      b.onclick=()=>{C.bg=c.hex;C.bgName=c.name.startsWith('#')?c.hex:c.name;C.box.style.background=C.bg;drawCropBg()};
+      sw.append(b);
+    });
+  };
+  // NSB CRM media images have no CORS, so the Worker passes them through (V19)
+  const getBlob=async src=>{
+    if(src instanceof Blob)return src;
+    try{const r=await fetch(src);if(r.ok)return await r.blob()}catch{}
+    const r=await fetch(API+'/img/'+client+'?u='+encodeURIComponent(src),{headers:{'X-Edit-Key':key}});
+    if(!r.ok)throw 0;return r.blob();
   };
   const openCrop=async(src,name)=>{
     const m=$('photoMsg');m.className='msg';m.textContent='';
     try{
-      const blob=src instanceof Blob?src:await fetch(src).then(r=>{if(!r.ok)throw 0;return r.blob()});
+      const blob=await getBlob(src);
       const url=URL.createObjectURL(blob);
       await new Promise((ok,bad)=>{C.img.onload=ok;C.img.onerror=bad;C.img.src=url});
-      C.w=C.img.naturalWidth;C.h=C.img.naturalHeight;C.base=S/Math.min(C.w,C.h);C.name=name||'headshot.jpg';
+      C.logo=biz;C.src=typeof src==='string'?src:'';C.file=src instanceof Blob?src:null;
+      C.w=C.img.naturalWidth;C.h=C.img.naturalHeight;C.name=name||(C.logo?'logo.png':'headshot.jpg');
+      if(C.logo){
+        C.base=0.84*S/Math.hypot(C.w,C.h); // whole logo inside the circle, with room to spare
+        C.zoom.min='0.3';C.zoom.max='4';
+        C.bg=hexOf(draft.profile.photoBg)||'#FFFFFF';C.bgName=draft.profile.photoBg||'#FFFFFF';
+        C.box.style.background=C.bg;drawCropBg();
+        $('cropT').textContent='Position your logo';$('cropHint').textContent='Drag to move. Slide left to shrink it, right to grow it.';$('cropYes').textContent='Use logo';
+      }else{
+        C.base=S/Math.min(C.w,C.h);C.zoom.min='1';C.zoom.max='3';C.box.style.background='';
+        $('cropT').textContent='Position your photo';$('cropHint').textContent='Drag to move. Use the slider to zoom.';$('cropYes').textContent='Use photo';
+      }
+      $('cropBgRow').hidden=!C.logo;
       C.zoom.value=1;C.zoom.dataset.last='1';C.x=(S-C.w*C.base)/2;C.y=(S-C.h*C.base)/2;place();
       $('cropDlg').classList.add('on');
-    }catch{m.className='msg err';m.textContent="Couldn't open that photo. Try another one."}
+    }catch{m.className='msg err';m.textContent="Couldn't open that "+(biz?'logo':'photo')+". Try another one."}
   };
   let drag=null;
   C.box.addEventListener('pointerdown',e=>{drag={px:e.clientX,py:e.clientY,x:C.x,y:C.y};C.box.setPointerCapture(e.pointerId)});
@@ -484,22 +519,39 @@ section[hidden],.set[hidden]{display:none}
   document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{mode=b.dataset.st;document.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawStats()});
 
   $('cropNo').onclick=()=>$('cropDlg').classList.remove('on');
+  const upload=async(blob,name)=>{
+    const fd=new FormData();fd.append('file',blob,name);
+    const r=await fetch(API+'/upload/'+client,{method:'POST',headers:{'X-Edit-Key':key},body:fd});
+    const j=await r.json();
+    if(!r.ok)throw new Error(j.error||'Upload failed');
+    return j.url;
+  };
   $('cropYes').onclick=async()=>{
     $('cropDlg').classList.remove('on');
     const m=$('photoMsg');m.className='msg';m.textContent='Uploading…';
-    const out=600,s=C.base*Number(C.zoom.value),cv=document.createElement('canvas');cv.width=cv.height=out;
-    cv.getContext('2d').drawImage(C.img,-C.x/s,-C.y/s,S/s,S/s,0,0,out,out);
+    const base=C.name.replace(/\.[a-z]+$/i,'');
     try{
-      const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));
-      const fd=new FormData();fd.append('file',blob,C.name.replace(/\.[a-z]+$/i,'')+'.jpg');
-      const r=await fetch(API+'/upload/'+client,{method:'POST',headers:{'X-Edit-Key':key},body:fd});
-      const j=await r.json();
-      if(!r.ok)throw new Error(j.error||'Upload failed');
-      draft.profile.photo=j.url;$('photoPrev').src=j.url;m.textContent='Done. Publish to make it live.';refresh();
-    }catch(err){m.className='msg err';m.textContent=err.message}
+      let blob,src='';
+      if(C.logo){
+        // the whole circle as a square: background colour, then the logo where it sits
+        const out=800,k=out/S,sc=C.base*Number(C.zoom.value),cv=document.createElement('canvas');cv.width=cv.height=out;
+        const g=cv.getContext('2d');g.fillStyle=C.bg;g.fillRect(0,0,out,out);g.imageSmoothingQuality='high';
+        g.drawImage(C.img,C.x*k,C.y*k,C.w*sc*k,C.h*sc*k);
+        blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+        src=C.src||(C.file?await upload(C.file,C.file.name||'logo.png').catch(()=>''):''); // keep the original for Adjust
+      }else{
+        const out=600,s=C.base*Number(C.zoom.value),cv=document.createElement('canvas');cv.width=cv.height=out;
+        cv.getContext('2d').drawImage(C.img,-C.x/s,-C.y/s,S/s,S/s,0,0,out,out);
+        blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));
+      }
+      const url=await upload(blob,base+(C.logo?'-logo.png':'.jpg'));
+      draft.profile.photo=url;
+      if(C.logo){draft.profile.photoBg=C.bgName;if(src)draft.profile.photoSrc=src}
+      $('photoPrev').src=url;photoLook();m.textContent='Done. Publish to make it live.';refresh();
+    }catch(err){m.className='msg err';m.textContent=err.message||'Upload failed'}
   };
-  $('photoBtn').onclick=()=>pickImage(u=>{if(!u)return;draft.profile.photo=u;$('photoPrev').src=u;const m=$('photoMsg');m.className='msg';m.textContent='Done. Publish to make it live.';refresh()},true);
-  $('adjustBtn').onclick=()=>openCrop(draft.profile.photo,'headshot.jpg');
+  $('photoBtn').onclick=()=>pickImage(u=>{if(!u)return;if(biz){openCrop(u,'logo.png');return}draft.profile.photo=u;$('photoPrev').src=u;const m=$('photoMsg');m.className='msg';m.textContent='Done. Publish to make it live.';refresh()},true);
+  $('adjustBtn').onclick=()=>biz?openCrop(draft.profile.photoSrc||draft.profile.photo,'logo.png'):openCrop(draft.profile.photo,'headshot.jpg');
   $('photoFile').onchange=e=>{
     const f=e.target.files[0];e.target.value='';if(!f)return;
     if(f.size>20e6){const m=$('photoMsg');m.className='msg err';m.textContent='That photo is over 20 MB. Try a smaller one.';return}
@@ -544,7 +596,7 @@ section[hidden],.set[hidden]{display:none}
       [['White','#FFFFFF'],['Black','#000000']].forEach(([n,h])=>{if(!palette.some(c=>c.hex.toLowerCase()===h.toLowerCase()))palette.push({name:h,hex:h})});
       $('name').value=s.profile.name||'';$('title').value=s.profile.title||'';$('photoPrev').src=s.profile.photo||'';
       drawLinks();drawEvents();
-      const biz=s.kind==='business';
+      biz=s.kind==='business';photoLook();
       $('homesSec').hidden=biz;document.querySelectorAll('.homesOnly').forEach(x=>x.hidden=biz);
       if(biz){$('photoBtn').textContent='Change logo'}
       const L=await fetch(API+'/listings/'+client).then(r=>r.json()).catch(()=>({listings:[]}));

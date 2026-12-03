@@ -1,5 +1,5 @@
 /* ============================================================
-   AUTO LINK IN BIO WORKER (Version 18) — Cloudflare Worker
+   AUTO LINK IN BIO WORKER (Version 19) — Cloudflare Worker
    Worker name: nsb-auto-link-in-bio
    Address: https://nsb-auto-link-in-bio.buzz-026.workers.dev
    Reference copy only. The running copy lives in Cloudflare.
@@ -51,6 +51,10 @@
      GET  /media/<client>        the client's NSB CRM media library images
                                  (newest first) for the editor's image
                                  picker. Header X-Edit-Key. (V11)
+     GET  /img/<client>?u=<url>  (V19) passes an NSB CRM media image to
+                                 the editor's cropper (the media host has
+                                 no CORS). Header X-Edit-Key; NSB CRM
+                                 media hosts only; images up to 20 MB.
 
    Timer (hourly): clients whose settings have listings.feedUrl get
    that feed re-read (outside sites, e.g. WordPress). NSB CRM sites
@@ -115,6 +119,10 @@
      without its random tail; worked out every time (never stored),
      oldest first so a clash gets -2. Counts as a Facebook click.
      GET /settings adds _s {id: word} for the editor's F buttons.
+   V19 (Dec 3, 2026): logos. profile.photoBg (Brand Hub colour name or
+     #hex, white if unset) sits behind the logo; profile.photoSrc keeps
+     the original logo so Adjust re-frames from it. The page gets
+     --photoBg up front. GET /img/<client> feeds the cropper.
    ============================================================ */
 
 const ROOT = 'https://northshorebuzz.github.io/';
@@ -199,6 +207,7 @@ async function theme(env, client) {
     for (const [role, v] of Object.entries(s.colours || {})) { const h = hexOf(v); if (h && map[role]) vars.push(`${map[role]}:${h}`); }
     const bg = hexOf((s.colours || {}).background) || '#00374B';
     const n = parseInt(bg.slice(1), 16), light = (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255 > 0.6;
+    const pb = hexOf(((s.profile || {}).photoBg)); if (pb) vars.push('--photoBg:' + pb);   // V19
     vars.push(light ? '--card:rgba(0,0,0,.03);--line:rgba(0,0,0,.12)' : '--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.14)');
     return { css: `<style id="alib-theme">:root{${vars.join(';')}}html{background:${bg}}</style>`, light };
   } catch { return { css: '', light: false }; }
@@ -299,7 +308,7 @@ async function srcFor(env, client, seg) {
 // V12: an S link code → that home, counted as Facebook
 // V18: S link words for buttons and events, { id: 'architects' }
 const W_RE = /^[a-z][a-z0-9-]{0,60}$/;
-const RESERVED = new Set(['f', 'links', 'editor', 'stats', 'go', 'settings', 'listings', 'media', 'upload']);
+const RESERVED = new Set(['f', 'links', 'editor', 'stats', 'go', 'settings', 'listings', 'media', 'upload', 'img']);
 function wordCodes(s) {
   const tail = /-(?=[a-z0-9]*\d)([a-z0-9]{6,10})$/;
   const items = [...(s.links || []).map(l => l.id), ...(s.events || []).map(e => 'event-' + e.id)];
@@ -391,6 +400,11 @@ export default {
       const name = str(p.name, 60), title = str(p.title, 60), photo = str(p.photo, 2000);
       if (!name) return json(400, { error: "Your name can't be empty." });
       if (photo && !safeUrl(photo)) return json(400, { error: 'Photo must be an https link.' });
+      // V19: logo background colour + the original logo for re-framing
+      const photoBg = str(p.photoBg, 40), photoSrc = str(p.photoSrc, 2000);
+      const pOut = {};
+      if (/^#[0-9a-f]{6}$/i.test(photoBg) || /^[A-Za-z0-9 ]{1,40}$/.test(photoBg)) pOut.photoBg = photoBg;
+      if (safeUrl(photoSrc)) pOut.photoSrc = photoSrc;
       const links = [];
       for (const l of (Array.isArray(b.links) ? b.links : []).slice(0, 12)) {
         const lid = str(l.id, 80).toLowerCase(), label = str(l.label, 40), url = str(l.url, 2000), image = str(l.image, 2000);
@@ -436,7 +450,7 @@ export default {
         if (v && (/^#[0-9a-f]{6}$/i.test(v) || /^[A-Za-z0-9 ]{1,40}$/.test(v))) colours[role] = v;
       }
       const listings = cur.kind === 'business' ? L0 : { ...L0, pinned: pinned.filter(x => !hidden.includes(x)), hidden, newTag, max, newDays, openHouses };
-      const next = { ...cur, profile: { ...cur.profile, name, title, photo: photo || cur.profile.photo }, links, events, listings, colours };
+      const next = { ...cur, profile: { ...cur.profile, name, title, photo: photo || cur.profile.photo, ...pOut }, links, events, listings, colours };
       const hist = (await env.ALIB.get('history:' + client, 'json')) || [];
       hist.unshift({ at: new Date().toISOString(), settings: cur });
       await env.ALIB.put('history:' + client, JSON.stringify(hist.slice(0, 10)));
@@ -458,6 +472,18 @@ export default {
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !safeUrl(j.url)) return json(502, { error: 'The NSB CRM upload failed. Try again.' });
       return json(200, { url: j.url });
+    }
+
+    // V19: an NSB CRM media image for the editor's cropper (same origin, so the canvas can read it)
+    if (route === 'img' && req.method === 'GET') {
+      if (!(await editOk(req, env, client))) return json(401, { error: 'This editor link has expired. Reload or ask Buzz.' });
+      const u = U.searchParams.get('u') || '';
+      let h = ''; try { h = new URL(u).hostname; } catch { }
+      if (!safeUrl(u) || !/(^|\.)(leadconnectorhq\.com|filesafe\.space|msgsndr\.com|storage\.googleapis\.com)$/.test(h)) return json(400, { error: "That image can't be opened here." });
+      const r = await fetch(u, { cf: { cacheTtl: 300 } });
+      const type = r.headers.get('content-type') || '';
+      if (!r.ok || !/^image\//.test(type) || Number(r.headers.get('content-length') || 0) > 20e6) return json(502, { error: "Couldn't open that image." });
+      return new Response(r.body, { headers: { ...cors, 'Content-Type': type, 'Cache-Control': 'no-store' } });
     }
 
     // V11: the client's NSB CRM media library images, newest first
