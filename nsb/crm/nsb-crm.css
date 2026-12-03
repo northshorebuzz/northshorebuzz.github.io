@@ -44,33 +44,15 @@ body:not(:has(a[id="1759c7ec-713d-4d6a-8738-e3aa6685c523"]))/*AI_SHOW*/ a[id="sb
 }
 
 
-/* ---------- 2. Menu order (premium section under the 2nd line) ---------- */
-/* Whole menu is one list, so "order" can move items.
-   No number = normal spot above the line. 1, 2, 3... = under the line. */
-/* Turn on reordering for any menu with a premium, brand or admin link */
-nav:has(> a[id="e1b417cf-0fc6-4ba8-901c-dad174b0dff4"],
-        > a[id="c75d47d1-b8aa-403c-8029-ca73db209e40"],
-        > a[id="b91e33a0-432d-4777-a9b0-08a470d0e09d"],
-        > a[id="a51e243a-df89-4229-a83d-15a84c424549"],
-        > a[id="1759c7ec-713d-4d6a-8738-e3aa6685c523"]) {
-  display: flex !important;
-  flex-direction: column !important;
-}
-
-a[id="e1b417cf-0fc6-4ba8-901c-dad174b0dff4"] { order: 1; } /* Listing Matches */
-/* Marketing only moves under the premium line where QuickFire SMS exists */
-nav:has(> a[id="e1b417cf-0fc6-4ba8-901c-dad174b0dff4"]) > a[href*="/marketing/"] { order: 2; }  /* Marketing */
-a[id="c75d47d1-b8aa-403c-8029-ca73db209e40"] { order: 3; }  /* Branding & Logos (Brand Hub), very bottom */
-a[id="1759c7ec-713d-4d6a-8738-e3aa6685c523"] { order: 4; }  /* ADMIN: NSB Admin (every sub-account) */
-a[id="b91e33a0-432d-4777-a9b0-08a470d0e09d"] { order: 5; }  /* ADMIN: TextDesk - Add User */
-a[id="a51e243a-df89-4229-a83d-15a84c424549"] { order: 6; }  /* ADMIN: QuickFire - Add User */
+/* ---------- 2. Menu order: OFF (Dec 2, 2026) ---------- */
+/* Buzz is ordering the menu the CRM way first (agency view order).
+   No order numbers here. Old rules are in git history (commit before this). */
 
 
 /* ---------- 3. Listing Matches — mint premium link ---------- */
 /* Custom menu link. ID starts with a number, so a[id="..."] not #id */
 a[id="e1b417cf-0fc6-4ba8-901c-dad174b0dff4"] {
   position: relative !important;
-  margin-top: 28px !important;
   color: #4FE3C1 !important;
   opacity: 1 !important;
   border-radius: 8px !important;
@@ -89,34 +71,6 @@ a[id="e1b417cf-0fc6-4ba8-901c-dad174b0dff4"]:hover {
 
 a[id="e1b417cf-0fc6-4ba8-901c-dad174b0dff4"]:hover > * {
   transform: translateX(4px);
-}
-
-/* The 2nd white divider line — hangs off the FIRST premium link */
-a[id="e1b417cf-0fc6-4ba8-901c-dad174b0dff4"]::before {
-  content: "";
-  position: absolute;
-  top: -15px;
-  left: 12px;
-  right: 12px;
-  height: 1px;
-  background: #ffffff;
-  opacity: 0.9;
-  pointer-events: none;
-}
-
-/* No double line: when a user has NONE of the middle-section items
-   (Automation, Sites, Media Storage... all switched off for them),
-   hide HighLevel's own divider so only the premium line shows.
-   Built-ins matched by their fixed sb_ IDs (Sites' href changes with
-   which features are on). Any other custom link also counts as "middle". */
-nav:has(> a[id="e1b417cf-0fc6-4ba8-901c-dad174b0dff4"]):not(:has(
-  > a[id="sb_automation"], > a[id="sb_sites"], > a[id="sb_memberships"],
-  > a[id="sb_app-media"], > a[id="sb_reputation"], > a[id="sb_reporting"],
-  > a[id="sb_app-marketplace"], > a[id="sb_AI Agents"], > a[id="sb_vibe"],
-  > a[id="sb_settings"],
-  > a:not([id^="sb_"]):not([id="e1b417cf-0fc6-4ba8-901c-dad174b0dff4"]):not([id="c75d47d1-b8aa-403c-8029-ca73db209e40"]):not([id="b91e33a0-432d-4777-a9b0-08a470d0e09d"]):not([id="a51e243a-df89-4229-a83d-15a84c424549"]):not([id="1759c7ec-713d-4d6a-8738-e3aa6685c523"])
-)) > div {
-  display: none !important;
 }
 
 /* "New" badge, right edge */
