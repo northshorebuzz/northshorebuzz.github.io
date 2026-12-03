@@ -1,12 +1,12 @@
 <!doctype html>
 <!-- ============================================================
-     NSB ADMIN (Version 7) — switch NSB custom menu links on/off
+     NSB ADMIN (Version 8) — switch NSB custom menu links on/off
      for the sub-account you're in.
      Served by the NSB Admin Worker (nsb/crm-admin-worker/worker.js),
      never loaded straight from GitHub Pages.
      Menu link URL (Admin-only, every sub-account, iFrame):
        https://<worker address>/?loc={{location.id}}
-     Dec 2, 2026.
+     Dec 2, 2026. V8 (Dec 3): NSB / Premium tag button per link.
      ============================================================ -->
 <html lang="en">
 <head>
@@ -64,6 +64,9 @@
   .t-other { background:var(--bg2); color:var(--mute); padding-left:8px; }
   .master { display:flex; align-items:center; gap:12px; padding:14px 16px; border:1px solid #000; border-radius:12px; margin-bottom:20px; }
   .master .name b { font-size:15px; }
+  .prem { font-size:11px; font-weight:600; border:1px solid var(--line); background:#fff; color:var(--mute); border-radius:20px; padding:2px 9px; cursor:pointer; flex-shrink:0; }
+  .prem[aria-pressed="true"] { background:#000; color:#fff; border-color:#000; }
+  .prem:disabled { opacity:.4; cursor:wait; }
   .master .sub2 { color:var(--mute); font-size:12px; margin-top:2px; }
 </style>
 </head>
@@ -197,6 +200,7 @@
             ${l.everyone ? '<span class="tag">On for every sub-account</span>' : ''}
           </div>
         </div>
+        <button class="prem" type="button" aria-pressed="${!!l.premium}" data-pid="${esc(l.id)}" title="Which sidebar section: NSB tools or Premium">${l.premium ? 'Premium' : 'NSB'}</button>
         ${badge(l.url)}
         <span class="ai-col">${CLAUDE_API.includes(l.id) ? '<span class="tech t-claude" title="Uses the Claude API (paid in the Claude Console)">Claude</span>' : ''}</span>
         <button class="sw" role="switch" aria-checked="${l.on}" aria-label="${esc(l.title)}" data-id="${esc(l.id)}"></button>
@@ -214,6 +218,20 @@
       `<div class="grp">In the sidebar</div>` + (on.map(row).join('') || '<div class="none">Nothing switched on</div>') +
       `<details class="offgrp"><summary>Not in the sidebar (${off.length})</summary>${off.map(row).join('')}</details>`;
     $('list').querySelectorAll('.sw').forEach(b => b.addEventListener('click', () => flip(b, links)));
+    $('list').querySelectorAll('.prem').forEach(b => b.addEventListener('click', () => setPrem(b)));
+  }
+
+  // Premium tag is agency-wide: same link, same section in every sub-account
+  async function setPrem(b) {
+    const want = b.getAttribute('aria-pressed') !== 'true';
+    b.disabled = true; $('msg').textContent = '';
+    const r = await api('/api/premium', { method: 'POST', body: JSON.stringify({ id: b.dataset.pid, on: want }) });
+    b.disabled = false;
+    if (r.status === 401) { lock('Wrong PIN'); return; }
+    if (!r.body.ok) { $('msg').textContent = r.body.error || 'Could not save'; return; }
+    document.querySelectorAll(`.prem[data-pid="${b.dataset.pid}"]`).forEach(x => {
+      x.setAttribute('aria-pressed', r.body.on); x.textContent = r.body.on ? 'Premium' : 'NSB';
+    });
   }
 
   async function flip(b, links) {

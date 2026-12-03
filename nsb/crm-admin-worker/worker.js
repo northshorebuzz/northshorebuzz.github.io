@@ -1,5 +1,5 @@
 /* ============================================================
-   NSB ADMIN WORKER (Version 5) — Cloudflare Worker
+   NSB ADMIN WORKER (Version 6) — Cloudflare Worker
    Holds the agency HighLevel key. The NSB Admin page (opened from
    the Admin-only "NSB Admin" custom menu link in each sub-account)
    talks to this, never to HighLevel.
@@ -38,6 +38,10 @@
      20 wrong from anywhere in an hour = locked 1 hour for everyone.
      KV keys pinfail:<ip> and pinfail:all. Locked out yourself? Delete
      those keys in Cloudflare > KV > nsb-crm-admin (or wait it out).
+   V6 (Dec 3, 2026): Premium tag. KV key premium = JSON list of custom menu
+     link ids tagged Premium (agency-wide). /crm.css fills the
+     PREMIUM_LINE marker: a white line + "PREMIUM" label above the first
+     Premium link in each run. POST /api/premium { id, on }.
    ============================================================ */
 
 const GHL = 'https://services.leadconnectorhq.com';
@@ -75,6 +79,7 @@ export default {
         body = await r.text();
         const show = await aiShow(env);
         body = body.replace('/*AI_SHOW*/', show.map(id => `:not(:has(a[href*="/location/${id}/"]))`).join(''));
+        body = body.replace('/*PREMIUM_LINE*/', premiumCss(await premiumIds(env)));
       }
       return new Response(body, { headers: {
         'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'public, max-age=60', 'Access-Control-Allow-Origin': '*'
@@ -131,17 +136,28 @@ export default {
         return json(200, { ok: true, on: b.on });
       }
 
+      if (url.pathname === '/api/premium' && req.method === 'POST') {
+        if (!env.KV) return json(503, { ok: false, error: 'KV not bound' });
+        const b = await req.json().catch(() => ({}));
+        if (!ID_RE.test(b.id || '') || typeof b.on !== 'boolean') return json(400, { ok: false, error: 'Bad request' });
+        let ids = (await premiumIds(env)).filter(x => x !== b.id);
+        if (b.on) ids.push(b.id);
+        await env.KV.put('premium', JSON.stringify(ids));
+        return json(200, { ok: true, on: b.on });
+      }
+
       if (url.pathname === '/api/links' && req.method === 'GET') {
         const loc = url.searchParams.get('loc') || '';
         if (!LOC_RE.test(loc)) return json(400, { ok: false, error: 'No sub-account id' });
         const menus = await allMenus(ghl);
+        const prem = await premiumIds(env);
         const links = menus
           .filter(m => !isAdminLink(m))
           .filter(m => !(m.showOnCompany && !m.showOnLocation)) // agency-only links stay out
           .map(m => ({
             id: m.id, title: m.title, url: m.url, userRole: m.userRole, order: Number(m.order) || 0,
             icon: m.icon, everyone: !!(m.showOnLocation && m.showToAllLocations),
-            on: isOn(m, loc),
+            on: isOn(m, loc), premium: prem.includes(m.id),
             count: m.showToAllLocations ? 'all' : (m.locations || []).length
           }))
           .sort((a, b) => (a.order - b.order) || a.title.localeCompare(b.title));
@@ -207,6 +223,22 @@ export default {
     }
   }
 };
+
+// ---- Premium tag (V6) ----
+async function premiumIds(env) {
+  if (!env.KV) return [];
+  try { const v = JSON.parse((await env.KV.get('premium')) || '[]'); return Array.isArray(v) ? v.filter(x => ID_RE.test(x)) : []; }
+  catch (e) { return []; }
+}
+// Line + "PREMIUM" label above the first Premium link in each run
+// (a Premium link NOT straight after another Premium link).
+function premiumCss(ids) {
+  if (!ids.length) return '';
+  const sel = ids.map(id => `[id="${id}"]`).join(',');
+  const first = `nav > a:is(${sel}):not(:is(${sel}) + a)`;
+  return `${first} { position: relative !important; margin-top: 38px !important; }
+${first}::before { content: "PREMIUM" !important; position: absolute !important; top: -30px !important; left: 12px !important; right: 12px !important; height: auto !important; padding-top: 6px !important; background: none !important; border-top: 1px solid rgba(255,255,255,0.9) !important; font-size: 10px !important; letter-spacing: 0.14em !important; line-height: 1 !important; color: #ffffff !important; opacity: 1 !important; pointer-events: none !important; }`;
+}
 
 // ---- PIN lockout (V5) ----
 const IP_MAX = 5, IP_LOCK_S = 15 * 60;

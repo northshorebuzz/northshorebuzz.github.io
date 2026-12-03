@@ -77,6 +77,13 @@ nav > a[id^="sb_"] + a:not([id^="sb_"]):not([id="1759c7ec-713d-4d6a-8738-e3aa668
   pointer-events: none;
 }
 
+/* Divider: NSB tools | Premium (Dec 3, 2026) */
+/* Links tagged Premium on the NSB Admin page get a white line + "PREMIUM"
+   label above the first one in each run. The NSB Admin Worker fills the
+   marker below when it serves this file (KV key premium). Seen straight
+   from GitHub, the marker is empty and nothing happens. */
+/*PREMIUM_LINE*/
+
 
 /* ---------- 3. Listing Matches — mint premium link ---------- */
 /* Custom menu link. ID starts with a number, so a[id="..."] not #id */
