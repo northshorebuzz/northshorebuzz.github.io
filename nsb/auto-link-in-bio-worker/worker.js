@@ -1,5 +1,5 @@
 /* ============================================================
-   AUTO LINK IN BIO WORKER (Version 11) — Cloudflare Worker
+   AUTO LINK IN BIO WORKER (Version 12) — Cloudflare Worker
    Worker name: nsb-auto-link-in-bio
    Address: https://nsb-auto-link-in-bio.buzz-026.workers.dev
    Reference copy only. The running copy lives in Cloudflare.
@@ -13,8 +13,14 @@
      Client's own address (V11): KV host:<hostname> = client, e.g.
        host:go.moso-bamboo.ca = moso. Then "/" = the page (Instagram)
        and "/f" = the page for Facebook. All other routes work there too.
+     S links (V12): GET /<s code> on the client's own address, e.g.
+       go.tansysverre.com/4477 = the home whose address starts 4477.
+       Counts the click as Facebook, then sends people to the home.
+       Also /<client>/<s code> on workers.dev. A clash gets a letter
+       (4477b), oldest listing keeps the plain number.
      GET  /listings/<client>     the client's listings (KV, else the
-                                 starter clients/<client>/listings.json)
+                                 starter clients/<client>/listings.json),
+                                 each with its S link code "s" (V12)
      POST /listings/<client>     add or update one listing (new listing
                                  skill Stage 9b). Needs the write key.
      GET  /go/<client>/<id>      counts the click, then sends people to
@@ -79,6 +85,11 @@
      (~f), events (settings.events: id, title, url, date, start, end,
      image), button images (links[].image), media picker (/media).
      A Facebook click's UTM source is "facebook".
+   V12 (Dec 2, 2026): S links. Each home gets a short code from its
+     address number (go.tansysverre.com/4477). The code is worked out
+     from the listings every time (never stored): all homes, oldest
+     listed first, so a sold home keeps its code and a clash gets b, c.
+     An S link click counts as a Facebook click on listing-<id>.
    ============================================================ */
 
 const ROOT = 'https://northshorebuzz.github.io/';
@@ -90,6 +101,22 @@ const ID_RE = /^[a-z0-9-]{1,80}$/;
 
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Edit-Key' };
 const json = (status, body, extra = {}) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extra } });
+
+// V12: S link codes, { listingId: '4477' }
+const S_RE = /^[0-9]{1,6}[a-z]?$/;
+function sCodes(listings) {
+  const out = {}, taken = new Set();
+  const all = [...(listings || [])].sort((a, b) => String(a.listed || '').localeCompare(String(b.listed || '')) || String(a.id).localeCompare(String(b.id)));
+  for (const h of all) {
+    const m = String(h.address || '').match(/^\s*(\d{1,6})/);
+    if (!m) continue;
+    let code = m[1], i = 0;
+    while (taken.has(code) && i < 25) code = m[1] + 'bcdefghijklmnopqrstuvwxyz'[i++];
+    if (taken.has(code)) continue;
+    taken.add(code); out[h.id] = code;
+  }
+  return out;
+}
 
 const getJSON = async (url) => { const r = await fetch(url, { cf: { cacheTtl: 60 } }); if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); };
 async function settingsFor(env, client) {
@@ -187,6 +214,39 @@ async function upsert(env, client, items) {
   return n;
 }
 
+// count the click, then send people on (V12: shared by /go and S links)
+async function go(env, client, id, fb) {
+  let dest = null, s = {};
+  try { s = await settingsFor(env, client); } catch { }
+  try {
+    if (id.startsWith('listing-')) {
+      const h = (await listingsFor(env, client)).listings.find(x => x.id === id.slice(8));
+      dest = h && h.url;
+    } else if (id.startsWith('event-')) {
+      const e = (s.events || []).find(x => x.id === id.slice(6));
+      dest = e && e.url;
+    } else {
+      const l = (s.links || []).find(x => x.id === id);
+      dest = l && l.url;
+    }
+  } catch { }
+  if (!linkUrl(dest)) return Response.redirect(ROOT + 'nsb/auto-link-in-bio/?c=' + client, 302);
+  const key = `clicks:${client}:${month()}:${id}`;
+  const n = Number(await env.ALIB.get(key)) || 0;
+  await env.ALIB.put(key, String(n + 1));   // close enough for link-in-bio volumes
+  if (fb) { const fk = key + '~f'; await env.ALIB.put(fk, String((Number(await env.ALIB.get(fk)) || 0) + 1)); }
+  return Response.redirect(withUtm(dest, s, id, fb), 302);
+}
+
+// V12: an S link code → that home, counted as Facebook
+async function sLink(env, client, code) {
+  const L = await listingsFor(env, client);
+  const codes = sCodes(L.listings);
+  const hid = Object.keys(codes).find(k => codes[k] === code);
+  if (!hid) return Response.redirect(ROOT + 'nsb/auto-link-in-bio/?c=' + client, 302);
+  return go(env, client, 'listing-' + hid, true);
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
@@ -198,6 +258,13 @@ export default {
       const hc = await env.ALIB.get('host:' + U.hostname);
       if (hc && CLIENT_RE.test(hc)) return page(hc, parts[0] === 'f' ? 'f' : '');
     }
+    // V12: S link on the client's own address, e.g. go.tansysverre.com/4477
+    if (req.method === 'GET' && !U.hostname.endsWith('.workers.dev') && parts.length === 1 && S_RE.test(parts[0])) {
+      const hc = await env.ALIB.get('host:' + U.hostname);
+      if (hc && CLIENT_RE.test(hc)) return sLink(env, hc, parts[0]);
+    }
+    // V12: S link on workers.dev, /<client>/<code>
+    if (parts.length === 2 && req.method === 'GET' && CLIENT_RE.test(parts[0]) && S_RE.test(parts[1])) return sLink(env, parts[0], parts[1]);
 
     // GET /<client> : the page
     if (parts.length === 1 && req.method === 'GET' && CLIENT_RE.test(parts[0])) return page(parts[0], '');
@@ -316,7 +383,10 @@ export default {
       return json(200, { files });
     }
 
-    if (route === 'listings' && req.method === 'GET') return json(200, await listingsFor(env, client));
+    if (route === 'listings' && req.method === 'GET') {
+      const L = await listingsFor(env, client), codes = sCodes(L.listings);
+      return json(200, { ...L, listings: (L.listings || []).map(h => codes[h.id] ? { ...h, s: codes[h.id] } : h) });
+    }
 
     if (route === 'listings' && req.method === 'POST') {
       if (!authed(req, env)) return json(401, { error: 'key needed' });
@@ -326,29 +396,7 @@ export default {
       return n ? json(200, { saved: n }) : json(400, { error: 'listing needs id, address and an https url' });
     }
 
-    if (route === 'go' && req.method === 'GET' && id && ID_RE.test(id)) {
-      let dest = null, s = {};
-      try { s = await settingsFor(env, client); } catch { }
-      try {
-        if (id.startsWith('listing-')) {
-          const h = (await listingsFor(env, client)).listings.find(x => x.id === id.slice(8));
-          dest = h && h.url;
-        } else if (id.startsWith('event-')) {
-          const e = (s.events || []).find(x => x.id === id.slice(6));
-          dest = e && e.url;
-        } else {
-          const l = (s.links || []).find(x => x.id === id);
-          dest = l && l.url;
-        }
-      } catch { }
-      if (!linkUrl(dest)) return Response.redirect(ROOT + 'nsb/auto-link-in-bio/?c=' + client, 302);
-      const fb = U.searchParams.get('s') === 'f';
-      const key = `clicks:${client}:${month()}:${id}`;
-      const n = Number(await env.ALIB.get(key)) || 0;
-      await env.ALIB.put(key, String(n + 1));   // close enough for link-in-bio volumes
-      if (fb) { const fk = key + '~f'; await env.ALIB.put(fk, String((Number(await env.ALIB.get(fk)) || 0) + 1)); }
-      return Response.redirect(withUtm(dest, s, id, fb), 302);
-    }
+    if (route === 'go' && req.method === 'GET' && id && ID_RE.test(id)) return go(env, client, id, U.searchParams.get('s') === 'f');
 
     if (route === 'stats' && req.method === 'GET') {
       if (!authed(req, env) && !(await editOk(req, env, client))) return json(401, { error: 'key needed' });
