@@ -1,5 +1,5 @@
 /* ============================================================
-   NSB ADMIN WORKER (Version 6) — Cloudflare Worker
+   NSB ADMIN WORKER (Version 7) — Cloudflare Worker
    Holds the agency HighLevel key. The NSB Admin page (opened from
    the Admin-only "NSB Admin" custom menu link in each sub-account)
    talks to this, never to HighLevel.
@@ -42,6 +42,9 @@
      link ids tagged Premium (agency-wide). /crm.css fills the
      PREMIUM_LINE marker: a white line + "PREMIUM" label above the first
      Premium link in each run. POST /api/premium { id, on }.
+   V7 (Dec 3, 2026): links whose title starts with --- (Buzz's divider
+     labels in the agency menu list) are hidden from the page and can't be
+     switched.
    ============================================================ */
 
 const GHL = 'https://services.leadconnectorhq.com';
@@ -52,6 +55,8 @@ const RAW = 'https://raw.githubusercontent.com/northshorebuzz/northshorebuzz.git
 const LOC_RE = /^[A-Za-z0-9]{10,40}$/;
 const ID_RE = /^[A-Za-z0-9-]{10,60}$/;
 const isAdminLink = m => /nsb-crm-admin\./.test(m.url || '');
+// Buzz's organising labels in the agency menu list (e.g. "------ Realtors ------"): never listed or switched
+const isDivider = m => /^\s*-{3,}/.test(m.title || '');
 
 export default {
   async fetch(req, env) {
@@ -152,7 +157,7 @@ export default {
         const menus = await allMenus(ghl);
         const prem = await premiumIds(env);
         const links = menus
-          .filter(m => !isAdminLink(m))
+          .filter(m => !isAdminLink(m) && !isDivider(m))
           .filter(m => !(m.showOnCompany && !m.showOnLocation)) // agency-only links stay out
           .map(m => ({
             id: m.id, title: m.title, url: m.url, userRole: m.userRole, order: Number(m.order) || 0,
@@ -177,6 +182,7 @@ export default {
         const gj = await g.json();
         const m = gj.customMenu || gj;
         if (isAdminLink(m)) return json(422, { ok: false, error: "NSB Admin can't switch itself off" });
+        if (isDivider(m)) return json(422, { ok: false, error: "Divider labels can't be switched on" });
         if (isOn(m, loc) === on) return json(200, { ok: true, on, note: 'Already that way' });
 
         let locations = Array.isArray(m.locations) ? [...m.locations] : [];
