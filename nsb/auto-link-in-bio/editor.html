@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — client editor · Version 21 (V21 Dec 3, 2026: every button and event gets the share image (og:image) of the page it links to by default, filled in when the editor opens or a link changes (Publish to make it live); the client can pick their own, upload one, or choose No image, which is remembered so it never refills; the image box now says Image; V20 Dec 3, 2026: View live page opens the client's own go. domain (e.g. go.moso-bamboo.ca) once their settings load, so it matches the link in their bio; clients without one keep the Worker address; V19 Dec 3, 2026: Business logos: the crop step fits the whole logo inside the circle with room to spare, the zoom slider goes smaller than the circle, and a Background row picks the colour behind the logo (white by default, or a Brand Hub colour); picking a logo from the media library opens the crop step too, and Adjust re-frames from the original logo. Headshots unchanged (fill the circle); V18 Dec 3, 2026: an F button on every button and event copies its Facebook S link, e.g. go.moso-bamboo.ca/architects; a new one gets its link once published; V17 Dec 3, 2026: Change photo / Change logo opens the media library picker first (pick an existing image, or Upload new, which still goes through the crop step); V16 Dec 2, 2026: clients with fbRoot (Tansy): Copy link = <domain>/links (Instagram), f = plain <domain> (Facebook); V15 Dec 2, 2026: top f button copies <domain>/links for Facebook instead of /f; V14 Dec 2, 2026: month picker beside All / IG / FB, gold counts show that month or All time; V13 Dec 2, 2026: F button right of Hide on each home copies its Facebook S link, e.g. go.tansysverre.com/4477; V12 Dec 2, 2026: Copy link says 'Link copied ✓' instead of showing the long URL; f button only shows for clients with their own short domain (e.g. MOSO); V11 Dec 2, 2026: Pin button renamed Reorganize; V10 Nov 30, 2026: events (+ Add event, glow on top until over), button images from the NSB CRM media library or upload, stats All / IG / FB in gold, Copy link + f (Facebook) buttons, Business clients hide Your homes; V9 View live page ↗ button next to Publish; V8 Settings > Colours: pick which brand colour goes where; V7 open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
+  Auto Link in Bio — client editor · Version 22 (V22 Dec 3, 2026: a Page image button in the image picker for buttons and events fetches the linked page's share image on demand, or says the page has none; V21 Dec 3, 2026: every button and event gets the share image (og:image) of the page it links to by default, filled in when the editor opens or a link changes (Publish to make it live); the client can pick their own, upload one, or choose No image, which is remembered so it never refills; the image box now says Image; V20 Dec 3, 2026: View live page opens the client's own go. domain (e.g. go.moso-bamboo.ca) once their settings load, so it matches the link in their bio; clients without one keep the Worker address; V19 Dec 3, 2026: Business logos: the crop step fits the whole logo inside the circle with room to spare, the zoom slider goes smaller than the circle, and a Background row picks the colour behind the logo (white by default, or a Brand Hub colour); picking a logo from the media library opens the crop step too, and Adjust re-frames from the original logo. Headshots unchanged (fill the circle); V18 Dec 3, 2026: an F button on every button and event copies its Facebook S link, e.g. go.moso-bamboo.ca/architects; a new one gets its link once published; V17 Dec 3, 2026: Change photo / Change logo opens the media library picker first (pick an existing image, or Upload new, which still goes through the crop step); V16 Dec 2, 2026: clients with fbRoot (Tansy): Copy link = <domain>/links (Instagram), f = plain <domain> (Facebook); V15 Dec 2, 2026: top f button copies <domain>/links for Facebook instead of /f; V14 Dec 2, 2026: month picker beside All / IG / FB, gold counts show that month or All time; V13 Dec 2, 2026: F button right of Hide on each home copies its Facebook S link, e.g. go.tansysverre.com/4477; V12 Dec 2, 2026: Copy link says 'Link copied ✓' instead of showing the long URL; f button only shows for clients with their own short domain (e.g. MOSO); V11 Dec 2, 2026: Pin button renamed Reorganize; V10 Nov 30, 2026: events (+ Add event, glow on top until over), button images from the NSB CRM media library or upload, stats All / IG / FB in gold, Copy link + f (Facebook) buttons, Business clients hide Your homes; V9 View live page ↗ button next to Publish; V8 Settings > Colours: pick which brand colour goes where; V7 open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
   Served by the Worker at /<client>/editor?k=<editor key> (the client's
   NSB CRM menu link). The Worker fills in data-client and data-key.
   Saves through the Worker: POST /settings/<client>, POST /upload/<client>,
@@ -222,7 +222,7 @@ section[hidden],.set[hidden]{display:none}
     <div class="mgrid" id="mgrid"></div>
     <div class="msg" id="mediaMsg"></div>
     <input type="file" id="mediaFile" accept="image/jpeg,image/png,image/webp" hidden>
-    <div class="row"><button type="button" id="mediaUp">Upload new</button><button type="button" id="mediaNone">No image</button><span style="flex:1"></span><button type="button" id="mediaNo">Cancel</button></div>
+    <div class="row"><button type="button" id="mediaUp">Upload new</button><button type="button" id="mediaPage">Page image</button><button type="button" id="mediaNone">No image</button><span style="flex:1"></span><button type="button" id="mediaNo">Cancel</button></div>
   </div>
 </div>
 
@@ -344,7 +344,7 @@ section[hidden],.set[hidden]{display:none}
     const box=$('links');box.textContent='';
     draft.links.forEach((l,i)=>{
       const row=el('div','link');
-      const th=thumb(l.image,'Image for '+(l.label||'this button'),()=>pickImage(u=>{if(u){l.image=u;delete l.noImage}else{delete l.image;l.noImage=true}drawLinks();refresh()}));
+      const th=thumb(l.image,'Image for '+(l.label||'this button'),()=>pickImage(u=>{if(u){l.image=u;delete l.noImage}else{delete l.image;l.noImage=true}drawLinks();refresh()},false,l.url));
       const lab=el('input');lab.value=l.label;lab.placeholder='Button text';lab.maxLength=40;lab.setAttribute('aria-label','Button text');
       const url=el('input','url');url.value=l.url;url.placeholder='https://…';url.setAttribute('aria-label','Link');
       lab.oninput=()=>{l.label=lab.value;refresh()};
@@ -368,13 +368,17 @@ section[hidden],.set[hidden]{display:none}
     const g=$('mgrid');g.textContent='';
     (media||[]).forEach(f=>{const b=el('button');b.type='button';b.title=f.name;b.setAttribute('aria-label',f.name||'Image');b.style.backgroundImage=`url("${f.url.replace(/"/g,'%22')}")`;b.onclick=()=>{const cb=onPicked;closeMedia();cb&&cb(f.url)};g.append(b)});
   };
-  const pickImage=async(cb,photo)=>{
-    onPicked=cb;forPhoto=!!photo;$('mediaNone').hidden=forPhoto;const m=$('mediaMsg');m.className='msg';$('mediaDlg').classList.add('on');$('mediaNo').focus();
+  const pickImage=async(cb,photo,pageUrl)=>{
+    onPicked=cb;forPhoto=!!photo;pickUrl=pageUrl||'';$('mediaNone').hidden=forPhoto;$('mediaPage').hidden=forPhoto||!/^https:\/\//.test(pickUrl);const m=$('mediaMsg');m.className='msg';$('mediaDlg').classList.add('on');$('mediaNo').focus();
     if(!media){m.textContent='Opening your media library…';$('mgrid').textContent='';
       try{const r=await fetch(API+'/media/'+client,{headers:{'X-Edit-Key':key},cache:'no-store'});const j=await r.json();if(!r.ok)throw new Error(j.error||'');media=j.files||[];m.textContent=media.length?'':'No images in your media library yet. Upload one.'}
       catch(err){m.className='msg err';m.textContent=err.message||"Couldn't open your media library."}}
     drawMedia();
   };
+  // V22: Page image: fetch the linked page's share image now
+  let pickUrl='';
+  $('mediaPage').onclick=async()=>{const m=$('mediaMsg');m.className='msg';m.textContent='Finding the page image…';const u=pickUrl;delete ogCache[u];const img=await ogImage(u);
+    if(img){const cb=onPicked;closeMedia();m.textContent='';cb&&cb(img)}else{m.className='msg err';m.textContent="That page has no share image set. Pick or upload one here, or set one in that page's SEO settings."}};
   $('mediaNo').onclick=closeMedia;
   $('mediaNone').onclick=()=>{const cb=onPicked;closeMedia();cb&&cb('')};
   $('mediaUp').onclick=()=>{if(forPhoto){closeMedia();$('photoFile').click()}else $('mediaFile').click()};
@@ -392,7 +396,7 @@ section[hidden],.set[hidden]{display:none}
     const box=$('evs');box.textContent='';$('evSec').hidden=!draft.events.length;
     draft.events.forEach((ev,i)=>{
       const row=el('div','evRow'),top=el('div','evTop');
-      const th=thumb(ev.image,'Image for '+(ev.title||'this event'),()=>pickImage(u=>{if(u){ev.image=u;delete ev.noImage}else{delete ev.image;ev.noImage=true}drawEvents();refresh()}));
+      const th=thumb(ev.image,'Image for '+(ev.title||'this event'),()=>pickImage(u=>{if(u){ev.image=u;delete ev.noImage}else{delete ev.image;ev.noImage=true}drawEvents();refresh()},false,ev.url));
       const t=el('input');t.value=ev.title;t.placeholder='Event name';t.maxLength=60;t.setAttribute('aria-label','Event name');t.oninput=()=>{ev.title=t.value;refresh()};
       const u=el('input','url');u.value=ev.url||'';u.placeholder='Link (optional) https://…';u.setAttribute('aria-label','Event link');u.oninput=()=>{ev.url=u.value.trim();refresh()};u.onchange=()=>autoImg(ev,drawEvents);
       const rm=el('button','icon','✕');rm.type='button';rm.title='Remove event';rm.onclick=()=>{draft.events.splice(i,1);drawEvents();refresh()};
