@@ -55,6 +55,28 @@ body:not(:has(a[id="1759c7ec-713d-4d6a-8738-e3aa6685c523"]))/*AI_SHOW*/ a[id="sb
 /* Buzz is ordering the menu the CRM way first (agency view order).
    No order numbers here. Old rules are in git history (commit before this). */
 
+/* Divider: native CRM items | NSB tools (Dec 3, 2026) */
+/* A white line above any custom menu link that sits straight after a
+   built-in item (sb_ IDs). No order numbers, so it follows the agency
+   view order in every sub-account. Admin links are left out: they have
+   their own dashed ADMIN line. If custom links are mixed in between
+   built-in items, each run of them gets its own line. */
+nav > a[id^="sb_"] + a:not([id^="sb_"]):not([id="1759c7ec-713d-4d6a-8738-e3aa6685c523"]):not([id="b91e33a0-432d-4777-a9b0-08a470d0e09d"]):not([id="a51e243a-df89-4229-a83d-15a84c424549"]) {
+  position: relative !important;
+  margin-top: 28px !important;
+}
+nav > a[id^="sb_"] + a:not([id^="sb_"]):not([id="1759c7ec-713d-4d6a-8738-e3aa6685c523"]):not([id="b91e33a0-432d-4777-a9b0-08a470d0e09d"]):not([id="a51e243a-df89-4229-a83d-15a84c424549"])::before {
+  content: "";
+  position: absolute;
+  top: -15px;
+  left: 12px;
+  right: 12px;
+  height: 1px;
+  background: #ffffff;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
 
 /* ---------- 3. Listing Matches — mint premium link ---------- */
 /* Custom menu link. ID starts with a number, so a[id="..."] not #id */
