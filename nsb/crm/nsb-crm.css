@@ -38,6 +38,13 @@ body:not(:has(a[id="1759c7ec-713d-4d6a-8738-e3aa6685c523"]))/*AI_SHOW*/ a[id="sb
   display: none !important;
 }
 
+/* Settings → Calendars: hide the Services + Rentals tabs (every sub-account).
+   No HighLevel setting turns them off. Tabs sit on the main page (tb_ IDs). */
+[id="tb_services"],
+[id="tb_rentals"] {
+  display: none !important;
+}
+
 /* Marketing → Social Planner: hide the Social Intelligence tab (every sub-account) */
 [id="sp-pg-landing-tabs-tab-social-listening"] {
   display: none !important;
