@@ -1,4 +1,4 @@
-# Auto Link in Bio Worker · Version 14
+# Auto Link in Bio Worker · Version 15
 
 Reference copy of the Cloudflare Worker behind Auto Link in Bio. The running copy lives in Cloudflare.
 
@@ -22,3 +22,5 @@ V11 (Nov 30, 2026): Business clients (MOSO first, `kind: business`, no homes). A
 V12 (Dec 2, 2026): S links. `go.<client domain>/<address number>` (e.g. go.tansysverre.com/4477) counts a Facebook click on that home and sends people to it. Also `/<client>/<code>` on workers.dev. Codes are worked out from the listings (oldest keeps the plain number, a clash gets b, c); `GET /listings` shows each home's code as `s`. The editor's F button on each home copies it.
 
 V14 (Dec 2, 2026): `/links` = the page for Facebook (e.g. go.tansysverre.com/links), friendlier than `/f`, which still works. The editor's top f button copies /links.
+
+V15 (Dec 2, 2026): `settings.fbRoot: true` flips a client's own domain: plain = Facebook (profile), `/links` = Instagram (bio). Tansy first. `/f` is always Facebook. Without it (MOSO): plain = Instagram, `/links` = Facebook.

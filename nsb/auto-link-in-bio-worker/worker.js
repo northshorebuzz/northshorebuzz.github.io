@@ -1,5 +1,5 @@
 /* ============================================================
-   AUTO LINK IN BIO WORKER (Version 14) — Cloudflare Worker
+   AUTO LINK IN BIO WORKER (Version 15) — Cloudflare Worker
    Worker name: nsb-auto-link-in-bio
    Address: https://nsb-auto-link-in-bio.buzz-026.workers.dev
    Reference copy only. The running copy lives in Cloudflare.
@@ -97,6 +97,10 @@
      (stats.html) for an iframe on the client's NSB CRM dashboard.
    V14 (Dec 2, 2026): /links = the page for Facebook (friendlier than /f,
      e.g. go.tansysverre.com/links). /f still works for links already out.
+   V15 (Dec 2, 2026): settings.fbRoot = true flips it for that client:
+     plain go.<domain> = Facebook (profile), /links = Instagram (bio).
+     Tansy first. /f is always Facebook. Clients without it (MOSO) keep
+     plain = Instagram, /links = Facebook.
    ============================================================ */
 
 const ROOT = 'https://northshorebuzz.github.io/';
@@ -246,6 +250,16 @@ async function go(env, client, id, fb) {
   return Response.redirect(withUtm(dest, s, id, fb), 302);
 }
 
+// V15: which page a path is. '' = Instagram, 'f' = Facebook.
+// /f is always Facebook. settings.fbRoot flips plain vs /links.
+async function srcFor(env, client, seg) {
+  if (seg === 'f') return 'f';
+  let fbRoot = false;
+  try { fbRoot = !!(await settingsFor(env, client)).fbRoot; } catch { }
+  const fb = seg === 'links' ? !fbRoot : fbRoot;
+  return fb ? 'f' : '';
+}
+
 // V12: an S link code → that home, counted as Facebook
 async function sLink(env, client, code) {
   const L = await listingsFor(env, client);
@@ -264,7 +278,7 @@ export default {
     // V11: the client's own address, e.g. go.moso-bamboo.ca → moso
     if (req.method === 'GET' && !U.hostname.endsWith('.workers.dev') && (parts.length === 0 || (parts.length === 1 && (parts[0] === 'f' || parts[0] === 'links')))) {
       const hc = await env.ALIB.get('host:' + U.hostname);
-      if (hc && CLIENT_RE.test(hc)) return page(hc, parts.length ? 'f' : '');
+      if (hc && CLIENT_RE.test(hc)) return page(hc, await srcFor(env, hc, parts[0] || ''));
     }
     // V12: S link on the client's own address, e.g. go.tansysverre.com/4477
     if (req.method === 'GET' && !U.hostname.endsWith('.workers.dev') && parts.length === 1 && S_RE.test(parts[0])) {
@@ -277,7 +291,7 @@ export default {
     // GET /<client> : the page
     if (parts.length === 1 && req.method === 'GET' && CLIENT_RE.test(parts[0])) return page(parts[0], '');
     // GET /<client>/f : the page for Facebook
-    if (parts.length === 2 && (parts[1] === 'f' || parts[1] === 'links') && req.method === 'GET' && CLIENT_RE.test(parts[0])) return page(parts[0], 'f');
+    if (parts.length === 2 && (parts[1] === 'f' || parts[1] === 'links') && req.method === 'GET' && CLIENT_RE.test(parts[0])) return page(parts[0], await srcFor(env, parts[0], parts[1]));
 
     // GET /<client>/editor?k=KEY : the client's editor (V13: /stats = clicks widget)
     if (parts.length === 2 && (parts[1] === 'editor' || parts[1] === 'stats') && req.method === 'GET' && CLIENT_RE.test(parts[0])) {
