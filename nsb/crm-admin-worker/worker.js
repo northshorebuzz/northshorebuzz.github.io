@@ -1,5 +1,5 @@
 /* ============================================================
-   NSB ADMIN WORKER (Version 4) — Cloudflare Worker
+   NSB ADMIN WORKER (Version 5) — Cloudflare Worker
    Holds the agency HighLevel key. The NSB Admin page (opened from
    the Admin-only "NSB Admin" custom menu link in each sub-account)
    talks to this, never to HighLevel.
@@ -34,6 +34,10 @@
    V4 (Dec 2, 2026): per sub-account "AI Agents for clients" switch.
      KV key ai_show = JSON list of location ids where client Users see AI Agents.
      /crm.css fills the AI_SHOW marker. POST /api/ai { loc, on }.
+   V5 (Dec 3, 2026): PIN lockout. 5 wrong from one address = locked 15 min;
+     20 wrong from anywhere in an hour = locked 1 hour for everyone.
+     KV keys pinfail:<ip> and pinfail:all. Locked out yourself? Delete
+     those keys in Cloudflare > KV > nsb-crm-admin (or wait it out).
    ============================================================ */
 
 const GHL = 'https://services.leadconnectorhq.com';
@@ -82,10 +86,19 @@ export default {
     // Same-origin only: no CORS headers are ever sent, so other sites can't call this.
     const pin = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
     if (!env.ADMIN_PIN || !env.GHL_TOKEN) return json(503, { ok: false, error: 'Not set up yet: secrets missing' });
+    // V5 lockout: 5 wrong PINs from one address = that address locked 15 min;
+    // 20 wrong PINs from anywhere within an hour = page locked 1 hour for everyone
+    // (stops guessing from many addresses). Checked BEFORE the PIN, so a locked
+    // caller can't keep guessing. Counters live in KV (keys pinfail:<ip>, pinfail:all).
+    const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
+    const lockMsg = await pinLocked(env, ip);
+    if (lockMsg) return json(429, { ok: false, error: lockMsg });
     if (!safeEqual(pin, env.ADMIN_PIN)) {
+      await pinFail(env, ip);
       await new Promise(r => setTimeout(r, 800)); // slows guessing
       return json(401, { ok: false, error: 'Wrong PIN' });
     }
+    if (env.KV) await env.KV.delete('pinfail:' + ip); // right PIN clears this address
 
     const ghl = (path, init = {}) => fetch(GHL + path, {
       ...init,
@@ -194,6 +207,36 @@ export default {
     }
   }
 };
+
+// ---- PIN lockout (V5) ----
+const IP_MAX = 5, IP_LOCK_S = 15 * 60;
+const ALL_MAX = 20, ALL_WINDOW_S = 60 * 60;
+async function readCount(env, key) {
+  try { const v = JSON.parse((await env.KV.get(key)) || 'null'); return v && typeof v.n === 'number' ? v : { n: 0, until: 0 }; }
+  catch (e) { return { n: 0, until: 0 }; }
+}
+async function pinLocked(env, ip) {
+  if (!env.KV) return '';
+  const now = Date.now();
+  const all = await readCount(env, 'pinfail:all');
+  if (all.n >= ALL_MAX && all.until > now) return `Too many wrong PINs. Locked for everyone, try again in ${Math.ceil((all.until - now) / 60000)} min`;
+  const one = await readCount(env, 'pinfail:' + ip);
+  if (one.n >= IP_MAX && one.until > now) return `Too many wrong PINs. Locked, try again in ${Math.ceil((one.until - now) / 60000)} min`;
+  return '';
+}
+async function pinFail(env, ip) {
+  if (!env.KV) return;
+  const now = Date.now();
+  const bump = async (key, max, lockS, windowS) => {
+    const c = await readCount(env, key);
+    const fresh = !(c.until > now);
+    const n = fresh ? 1 : c.n + 1;
+    const until = n >= max ? now + lockS * 1000 : (fresh ? now + windowS * 1000 : c.until);
+    await env.KV.put(key, JSON.stringify({ n, until }), { expirationTtl: Math.max(60, Math.ceil((until - now) / 1000) + 60) });
+  };
+  await bump('pinfail:' + ip, IP_MAX, IP_LOCK_S, IP_LOCK_S);
+  await bump('pinfail:all', ALL_MAX, ALL_WINDOW_S, ALL_WINDOW_S);
+}
 
 async function aiShow(env) {
   if (!env.KV) return [];
