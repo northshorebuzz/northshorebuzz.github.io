@@ -1,5 +1,5 @@
 /* ============================================================
-   AUTO LINK IN BIO WORKER (Version 17) — Cloudflare Worker
+   AUTO LINK IN BIO WORKER (Version 18) — Cloudflare Worker
    Worker name: nsb-auto-link-in-bio
    Address: https://nsb-auto-link-in-bio.buzz-026.workers.dev
    Reference copy only. The running copy lives in Cloudflare.
@@ -109,6 +109,12 @@
      CRM_TOKEN_<CLIENT> (e.g. CRM_TOKEN_MOSO), checked before CRM_TOKENS.
    V17 (Dec 3, 2026): the page is sent already in the client's colours
      (settings + Brand Hub worked out here), so no navy flash first.
+   V18 (Dec 3, 2026): S links for buttons and events, both skins:
+     go.<domain>/<word> (e.g. go.moso-bamboo.ca/architects), also
+     /<client>/<word> on workers.dev. The word is the button or event id
+     without its random tail; worked out every time (never stored),
+     oldest first so a clash gets -2. Counts as a Facebook click.
+     GET /settings adds _s {id: word} for the editor's F buttons.
    ============================================================ */
 
 const ROOT = 'https://northshorebuzz.github.io/';
@@ -291,6 +297,33 @@ async function srcFor(env, client, seg) {
 }
 
 // V12: an S link code → that home, counted as Facebook
+// V18: S link words for buttons and events, { id: 'architects' }
+const W_RE = /^[a-z][a-z0-9-]{0,60}$/;
+const RESERVED = new Set(['f', 'links', 'editor', 'stats', 'go', 'settings', 'listings', 'media', 'upload']);
+function wordCodes(s) {
+  const tail = /-(?=[a-z0-9]*\d)([a-z0-9]{6,10})$/;
+  const items = [...(s.links || []).map(l => l.id), ...(s.events || []).map(e => 'event-' + e.id)];
+  const age = (id) => { const m = id.match(tail); return m ? m[1] : ''; };   // the tail is when it was made
+  items.sort((a, b) => age(a).localeCompare(age(b)) || a.localeCompare(b));
+  const out = {}, taken = new Set();
+  for (const id of items) {
+    const raw = id.startsWith('event-') ? id.slice(6) : id;
+    let base = raw.replace(tail, '') || raw;
+    if (!W_RE.test(base)) continue;
+    let code = base, i = 2;
+    while (taken.has(code) || RESERVED.has(code)) code = base + '-' + i++;
+    taken.add(code); out[id] = code;
+  }
+  return out;
+}
+async function wordLink(env, client, code) {
+  let s = {}; try { s = await settingsFor(env, client); } catch { }
+  const codes = wordCodes(s);
+  const id = Object.keys(codes).find(k => codes[k] === code);
+  if (!id) return Response.redirect(ROOT + 'nsb/auto-link-in-bio/?c=' + client, 302);
+  return go(env, client, id, true);
+}
+
 async function sLink(env, client, code) {
   const L = await listingsFor(env, client);
   const codes = sCodes(L.listings);
@@ -315,6 +348,11 @@ export default {
       const hc = await env.ALIB.get('host:' + U.hostname);
       if (hc && CLIENT_RE.test(hc)) return sLink(env, hc, parts[0]);
     }
+    // V18: S link word on the client's own address, e.g. go.moso-bamboo.ca/architects
+    if (req.method === 'GET' && !U.hostname.endsWith('.workers.dev') && parts.length === 1 && W_RE.test(parts[0]) && !RESERVED.has(parts[0])) {
+      const hc = await env.ALIB.get('host:' + U.hostname);
+      if (hc && CLIENT_RE.test(hc)) return wordLink(env, hc, parts[0]);
+    }
     // V12: S link on workers.dev, /<client>/<code>
     if (parts.length === 2 && req.method === 'GET' && CLIENT_RE.test(parts[0]) && S_RE.test(parts[1])) return sLink(env, parts[0], parts[1]);
 
@@ -335,11 +373,14 @@ export default {
       return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
     }
 
+    // V18: S link word on workers.dev, /<client>/<word>
+    if (parts.length === 2 && req.method === 'GET' && CLIENT_RE.test(parts[0]) && !RESERVED.has(parts[0]) && W_RE.test(parts[1]) && !RESERVED.has(parts[1])) return wordLink(env, parts[0], parts[1]);
+
     const [route, client, id] = parts;
     if (!client || !CLIENT_RE.test(client)) return json(404, { error: 'not found' });
 
     if (route === 'settings' && req.method === 'GET') {
-      try { return json(200, await settingsFor(env, client)); } catch { return json(404, { error: 'no settings' }); }
+      try { const s = await settingsFor(env, client); return json(200, { ...s, _s: wordCodes(s) }); } catch { return json(404, { error: 'no settings' }); }
     }
 
     if (route === 'settings' && req.method === 'POST') {

@@ -1,4 +1,4 @@
-# Auto Link in Bio Worker · Version 17
+# Auto Link in Bio Worker · Version 18
 
 Reference copy of the Cloudflare Worker behind Auto Link in Bio. The running copy lives in Cloudflare.
 
@@ -28,3 +28,5 @@ V15 (Dec 2, 2026): `settings.fbRoot: true` flips a client's own domain: plain = 
 V16 (Dec 3, 2026): one photo-upload token secret per client, `CRM_TOKEN_<CLIENT>` (e.g. `CRM_TOKEN_MOSO`), so Buzz adds a new client's token in Cloudflare himself without touching anyone else's. Falls back to `CRM_TOKENS` (Tansy). Tokens never go in chat or the repo.
 
 V17 (Dec 3, 2026): the page is sent already in the client's colours (worked out from their settings and Brand Hub file), so it no longer flashes the default navy before switching (MOSO's white).
+
+V18 (Dec 3, 2026): S links for buttons and events, both skins. `go.<domain>/<word>` (e.g. go.moso-bamboo.ca/architects, go.tansysverre.com/contact), also `/<client>/<word>` on workers.dev. The word is the button or event id without its random tail, worked out every time; counted as a Facebook click. `GET /settings` adds `_s` so the editor's F buttons can copy them.

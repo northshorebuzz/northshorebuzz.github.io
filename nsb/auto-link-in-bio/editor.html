@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Auto Link in Bio — client editor · Version 17 (V17 Dec 3, 2026: Change photo / Change logo opens the media library picker first (pick an existing image, or Upload new, which still goes through the crop step); V16 Dec 2, 2026: clients with fbRoot (Tansy): Copy link = <domain>/links (Instagram), f = plain <domain> (Facebook); V15 Dec 2, 2026: top f button copies <domain>/links for Facebook instead of /f; V14 Dec 2, 2026: month picker beside All / IG / FB, gold counts show that month or All time; V13 Dec 2, 2026: F button right of Hide on each home copies its Facebook S link, e.g. go.tansysverre.com/4477; V12 Dec 2, 2026: Copy link says 'Link copied ✓' instead of showing the long URL; f button only shows for clients with their own short domain (e.g. MOSO); V11 Dec 2, 2026: Pin button renamed Reorganize; V10 Nov 30, 2026: events (+ Add event, glow on top until over), button images from the NSB CRM media library or upload, stats All / IG / FB in gold, Copy link + f (Facebook) buttons, Business clients hide Your homes; V9 View live page ↗ button next to Publish; V8 Settings > Colours: pick which brand colour goes where; V7 open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
+  Auto Link in Bio — client editor · Version 18 (V18 Dec 3, 2026: an F button on every button and event copies its Facebook S link, e.g. go.moso-bamboo.ca/architects; a new one gets its link once published; V17 Dec 3, 2026: Change photo / Change logo opens the media library picker first (pick an existing image, or Upload new, which still goes through the crop step); V16 Dec 2, 2026: clients with fbRoot (Tansy): Copy link = <domain>/links (Instagram), f = plain <domain> (Facebook); V15 Dec 2, 2026: top f button copies <domain>/links for Facebook instead of /f; V14 Dec 2, 2026: month picker beside All / IG / FB, gold counts show that month or All time; V13 Dec 2, 2026: F button right of Hide on each home copies its Facebook S link, e.g. go.tansysverre.com/4477; V12 Dec 2, 2026: Copy link says 'Link copied ✓' instead of showing the long URL; f button only shows for clients with their own short domain (e.g. MOSO); V11 Dec 2, 2026: Pin button renamed Reorganize; V10 Nov 30, 2026: events (+ Add event, glow on top until over), button images from the NSB CRM media library or upload, stats All / IG / FB in gold, Copy link + f (Facebook) buttons, Business clients hide Your homes; V9 View live page ↗ button next to Publish; V8 Settings > Colours: pick which brand colour goes where; V7 open houses: date + time per home; V6 stats outside the phone + Off switch, full-height preview, New label weeks; V5 click stats: Total / Monthly over the preview; V4 hide homes, Settings: New label + how many homes; V3 pin/reorder; V2 photo crop)
   Served by the Worker at /<client>/editor?k=<editor key> (the client's
   NSB CRM menu link). The Worker fills in data-client and data-key.
   Saves through the Worker: POST /settings/<client>, POST /upload/<client>,
@@ -345,7 +345,7 @@ section[hidden],.set[hidden]{display:none}
       const up=el('button','icon','↑');up.title='Move up';up.disabled=i===0;up.onclick=()=>{draft.links.splice(i-1,0,draft.links.splice(i,1)[0]);drawLinks();refresh()};
       const dn=el('button','icon','↓');dn.title='Move down';dn.disabled=i===draft.links.length-1;dn.onclick=()=>{draft.links.splice(i+1,0,draft.links.splice(i,1)[0]);drawLinks();refresh()};
       const rm=el('button','icon','✕');rm.title='Remove';rm.onclick=()=>{draft.links.splice(i,1);drawLinks();refresh()};
-      acts.append(up,dn,rm);row.append(th,lab,url,acts);box.append(row);
+      acts.append(itemF(l.id,'this button'),up,dn,rm);row.append(th,lab,url,acts);box.append(row);
     });
   };
 
@@ -388,7 +388,8 @@ section[hidden],.set[hidden]{display:none}
       const t=el('input');t.value=ev.title;t.placeholder='Event name';t.maxLength=60;t.setAttribute('aria-label','Event name');t.oninput=()=>{ev.title=t.value;refresh()};
       const u=el('input','url');u.value=ev.url||'';u.placeholder='Link (optional) https://…';u.setAttribute('aria-label','Event link');u.oninput=()=>{ev.url=u.value.trim();refresh()};
       const rm=el('button','icon','✕');rm.type='button';rm.title='Remove event';rm.onclick=()=>{draft.events.splice(i,1);drawEvents();refresh()};
-      top.append(th,t,u,rm);
+      const ea=el('div','acts');ea.style.display='flex';ea.style.gap='4px';ea.append(itemF('event-'+ev.id,'this event'),rm);
+      top.append(th,t,u,ea);
       const when=el('div','evWhen');
       [['date','Date','date'],['start','Starts','time'],['end','Ends','time']].forEach(([k,lab,type])=>{
         const f=el('div','field'),L=el('label',null,lab),inp=el('input');inp.type=type;if(type==='time')inp.step=900;inp.value=ev[k]||'';inp.id='ev'+i+k;L.htmlFor=inp.id;
@@ -408,6 +409,8 @@ section[hidden],.set[hidden]{display:none}
   const publicBase=()=>saved&&saved.domain?'https://'+saved.domain:API+'/'+client;
   // V13: a home's Facebook S link (go.<domain>/4477), else the long counted link
   const homeFb=h=>h.s&&saved&&saved.domain?'https://'+saved.domain+'/'+h.s:h.s?API+'/'+client+'/'+h.s:API+'/go/'+client+'/listing-'+h.id+'?s=f';
+  // V18: F button for a button or event: copies its S link (counted as Facebook). The Worker sends the words in _s
+  const itemF=(key,what)=>{const c=saved&&saved._s&&saved._s[key],u=c?publicBase()+'/'+c:'';const f=el('button','hfb','F');f.type='button';f.disabled=!u;f.title=u?'Copy the Facebook link for '+what+' ('+u.replace(/^https:\/\//,'')+')':'Publish first to get the Facebook link for '+what;f.setAttribute('aria-label',f.title);f.onclick=e=>copyBtn(e.currentTarget,u);return f};
   const copyBtn=async(b,u)=>{try{await navigator.clipboard.writeText(u);const t=b.textContent;b.classList.add('ok');status('Link copied ✓');setTimeout(()=>b.classList.remove('ok'),1200)}catch{status(u)}};
   const fbRoot=()=>!!(saved&&saved.fbRoot&&saved.domain);
   $('copyLink').onclick=e=>copyBtn(e.currentTarget,fbRoot()?publicBase()+'/links':publicBase());
@@ -525,6 +528,7 @@ section[hidden],.set[hidden]{display:none}
       const r=await fetch(API+'/settings/'+client,{method:'POST',headers:{'X-Edit-Key':key,'Content-Type':'application/json'},body:JSON.stringify(editable(draft))});
       const j=await r.json();if(!r.ok)throw new Error(j.error||'Publish failed');
       saved=JSON.parse(JSON.stringify(draft));drawLinks();drawEvents();drawHomes();refresh();status('Published');
+      fetch(API+'/settings/'+client,{cache:'no-store'}).then(r=>r.json()).then(x=>{saved._s=draft._s=x._s;drawLinks();drawEvents()}).catch(()=>{});
     }catch(err){status(err.message);$('publish').disabled=false}
   };
   addEventListener('beforeunload',e=>{if(draft&&dirty()){e.preventDefault();e.returnValue=''}});
