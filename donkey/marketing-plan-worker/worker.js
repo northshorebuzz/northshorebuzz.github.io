@@ -1,5 +1,5 @@
 /* ============================================================
-   MARKETING PLAN WORKER (Version 6) — Cloudflare Worker
+   MARKETING PLAN WORKER (Version 7) — Cloudflare Worker
    Coast Outdoors + Deep Cove Kayak marketing calendar.
    Built by Buzz, Marketing Director & Media Buyer.
 
@@ -16,6 +16,9 @@
    POST /b/<BUZZ_KEY>/tick {card, items:[ids], done} -> ticks the
                              boxes in Trello (only on campaign cards
                              listed in data.json). Buzz + Ash only.
+   POST /dep {card, item, note} -> team link: ticks ONE dependency item
+                             (must be a dependency in data.json), posts
+                             the note as a Trello comment, pings Slack.
      /mailchimp/lists     -> Mailchimp audience names
      /mailchimp/campaigns -> ?list=<name>&since=<ISO> campaign names,
                              dates, status, preview links (no content)
@@ -30,6 +33,7 @@
      BUZZ_KEY       the secret part of Buzz's link (shared with Ash)
      TRELLO_KEY     Trello API key (Buzz's)
      TRELLO_TOKEN   Trello token (Buzz's), needed to tick boxes
+     SLACK_WEBHOOK  Slack incoming-webhook URL for dependency pings
    KV binding:
      STATE          namespace "marketing-plan-state", key "hidden" = JSON
                     list of switched-off ids. The sync never touches it,
@@ -44,6 +48,8 @@
    V4 (Dec 7, 2026): serves campaigns.json (campaign register).
    V5 (Dec 7, 2026): 📅 date overrides saved in KV.
    V6 (Dec 7, 2026): tick checklist boxes in Trello from the page.
+   V7 (Dec 7, 2026): team marks own dependency done + note -> Trello
+                     comment + Slack ping.
    ============================================================ */
 
 const RAW = 'https://raw.githubusercontent.com/northshorebuzz/northshorebuzz.github.io/main/donkey/marketing-plan/';
@@ -125,6 +131,27 @@ export default {
       let t = {}; try { t = JSON.parse(await env.STATE.get('ticks') || '{}'); } catch (e) {}
       const at = new Date().toISOString();
       for (const it of items) t[it] = { done: !!b.done, at };
+      await env.STATE.put('ticks', JSON.stringify(t));
+      return json({ ok: true }, 200, 'no-store');
+    }
+    if (req.method === 'POST' && p === '/dep') {
+      if (!env.TRELLO_KEY || !env.TRELLO_TOKEN) return json({ error: 'Trello key not set yet' }, 503, 'no-store');
+      let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad body' }, 400, 'no-store'); }
+      const hex = v => /^[a-f0-9]{24}$/.test(String(v));
+      const note = String(b.note || '').trim().slice(0, 400);
+      if (!hex(b.card) || !hex(b.item) || note.length < 3) return json({ error: 'bad input' }, 400, 'no-store');
+      let data; try { data = JSON.parse(await fromGitHub('data.json')); } catch (e) { return json({ error: 'no data' }, 500, 'no-store'); }
+      const camp = (data.campaigns || []).find(c => c.card === b.card);
+      const dep = camp && (camp.deps || []).find(d => (d.ci || []).includes(b.item));
+      if (!dep) return json({ error: 'not a dependency' }, 403, 'no-store');
+      const T = `key=${env.TRELLO_KEY}&token=${env.TRELLO_TOKEN}`;
+      const r1 = await fetch(`https://api.trello.com/1/cards/${b.card}/checkItem/${b.item}?state=complete&${T}`, { method: 'PUT' });
+      if (!r1.ok) return json({ error: `Trello ${r1.status}` }, 502, 'no-store');
+      const msg = `✅ ${dep.w} marked done: ${dep.t}\n"${note}"\n(via Marketing Plan)`;
+      await fetch(`https://api.trello.com/1/cards/${b.card}/actions/comments?${T}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: msg }) });
+      if (env.SLACK_WEBHOOK) await fetch(env.SLACK_WEBHOOK, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: `✅ *${dep.w}* marked done: ${dep.t} — ${camp.n}\n>${note}\n<https://trello.com/c/${camp.u}|Open card>` }) });
+      let t = {}; try { t = JSON.parse(await env.STATE.get('ticks') || '{}'); } catch (e) {}
+      t[b.item] = { done: true, at: new Date().toISOString() };
       await env.STATE.put('ticks', JSON.stringify(t));
       return json({ ok: true }, 200, 'no-store');
     }

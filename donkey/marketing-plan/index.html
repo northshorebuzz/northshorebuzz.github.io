@@ -110,6 +110,10 @@ summary::after{content:"⌄";color:var(--mut)}details[open] summary::after{conte
 .grp{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mut);margin:10px 0 2px}
 .it{display:flex;gap:8px;font-size:13px;padding:2px 0}.it .tk{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid #d1d5db;margin-top:2px}
 .it.done .tk{background:var(--coast);border-color:var(--coast)}
+.dps .mk{margin-left:auto;border:1.5px solid #B45309;background:#fff;color:#B45309;border-radius:8px;padding:2px 10px;font:700 12px 'Open Sans';cursor:pointer}
+.dps .it{align-items:center}
+.dps textarea{width:100%;margin-top:8px;font:13px 'Open Sans';padding:8px 10px;border:1.5px solid #fcd34d;border-radius:10px;min-height:64px}
+.dps .snd{margin-top:6px;border:0;background:#111;color:#fff;padding:8px 14px;border-radius:10px;font:700 13px 'Open Sans'}
 .it button.tk{padding:0;cursor:pointer;background:#fff}.it button.tk:hover{border-color:#111}.it.done button.tk{background:var(--coast)}.it.done span{color:#9ca3af;text-decoration:line-through}
 .card a{display:inline-block;margin-top:10px;background:#111;color:#fff;text-decoration:none;padding:8px 14px;border-radius:10px;font-weight:700;font-size:13px}
 .how{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--mut)}
@@ -242,6 +246,13 @@ function render(){
  for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',b.dataset.t===S.tab);
  for(const b of document.querySelectorAll('#brands button'))b.setAttribute('aria-pressed',b.dataset.b===S.brand);
  document.getElementById('side').onclick=async e=>{if(e.target.closest('.sx')){S.camp=null;render();return}
+ const mk=e.target.closest('[data-mk]');if(mk){S.mk=S.camp+':'+mk.dataset.mk;render();const ta=document.getElementById('mk-note');if(ta)ta.focus();return}
+ const sn=e.target.closest('[data-snd]');if(sn){const c=C.find(x=>x.id===S.camp),d=c.deps[+sn.dataset.snd],note=(document.getElementById('mk-note').value||'').trim();
+  if(note.length<3){document.getElementById('mk-note').placeholder='Please say what you sent or did first';document.getElementById('mk-note').focus();return}
+  sn.disabled=true;sn.textContent='Sending…';
+  try{const r=await fetch('/dep',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({card:c.card,item:d.ci[0],note})});if(!r.ok){const j=await r.json().catch(()=>({}));throw j.error||r.status}
+   d.x=1;S.mk=null;render()}
+  catch(err){sn.disabled=false;sn.textContent='Couldn’t send. Try again'}return}
  const b=e.target.closest('[data-tk]');if(!b)return;const t=TK[+b.dataset.tk],nd=!t.o.x;t.o.x=nd?1:0;render();
  try{const r=await fetch(location.pathname.replace(/\/+$/,'')+'/tick',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({card:t.c.card,items:t.o.ci,done:nd})});
   if(!r.ok){const j=await r.json().catch(()=>({}));throw j.error||r.status}}
@@ -253,7 +264,7 @@ function render(){
  sd.hidden=!sc;document.body.classList.toggle('panel',!!sc);
  TK.length=0;PANEL=true;
  if(sc){const od=sc.deps.filter(d=>!d.x),who=[...new Set(od.map(d=>d.w))];
-  const dp=sc.deps.length?'<div class="dps'+(od.length?'':' ok')+'"><h4>Dependencies</h4>'+(od.length?'<div class="who">Needed from: '+who.map(esc).join(', ')+'</div>':'<div class="who" style="color:inherit">✓ Nothing needed from anyone</div>')+sc.deps.map(d=>'<div class="it'+(d.x?' done':'')+'">'+tkBtn(d,sc)+'<span>'+esc(d.w)+' – '+esc(d.t)+'</span></div>').join('')+'</div>':'<div class="dps ok"><h4>Dependencies</h4>None on the Trello card</div>';
+  const dp=sc.deps.length?'<div class="dps'+(od.length?'':' ok')+'"><h4>Dependencies</h4>'+(od.length?'<div class="who">Needed from: '+who.map(esc).join(', ')+'</div>':'<div class="who" style="color:inherit">✓ Nothing needed from anyone</div>')+sc.deps.map((d,di)=>'<div class="it'+(d.x?' done':'')+'">'+tkBtn(d,sc)+'<span>'+esc(d.w)+' – '+esc(d.t)+'</span>'+(MODE==='team'&&!d.x&&d.ci?'<button class="mk" data-mk="'+di+'">Mark done</button>':'')+'</div>'+(MODE==='team'&&S.mk===sc.id+':'+di?'<div class="mkf"><textarea id="mk-note" maxlength="400" placeholder="What did you send or do? (needed)"></textarea><button class="snd" data-snd="'+di+'">Done – tell Buzz &amp; Ash</button></div>':'')).join('')+'</div>':'<div class="dps ok"><h4>Dependencies</h4>None on the Trello card</div>';
   sd.innerHTML='<button class="sx" aria-label="Close and show everything">×</button>'+cardHTML({...sc,deps:[]}).replace('<details>','<details open>').replace(/<\/div>$/,dp+'</div>')}
  PANEL=false;
 }
