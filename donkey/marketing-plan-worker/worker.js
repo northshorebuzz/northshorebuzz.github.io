@@ -1,5 +1,5 @@
 /* ============================================================
-   MARKETING PLAN WORKER (Version 3) — Cloudflare Worker
+   MARKETING PLAN WORKER (Version 4) — Cloudflare Worker
    Coast Outdoors + Deep Cove Kayak marketing calendar.
    Built by Buzz, Marketing Director & Media Buyer.
 
@@ -7,6 +7,7 @@
      /                    -> team view (clean, no toggles)
      /b/<BUZZ_KEY>        -> Buzz's view (Everything view + switches)
      /data.json           -> the calendar data the sync writes
+     /campaigns.json      -> campaign register (Buzz's word beats Trello)
      /hidden              -> ids Buzz switched off (team view hides them)
    POST /b/<BUZZ_KEY>/hidden  {id, hidden:true|false} -> saves a switch
      /mailchimp/lists     -> Mailchimp audience names
@@ -28,6 +29,7 @@
    V1 (Dec 7, 2026): Mailchimp routes only.
    V2 (Dec 7, 2026): serves the page + data from GitHub.
    V3 (Dec 7, 2026): hide/show switches saved in KV.
+   V4 (Dec 7, 2026): serves campaigns.json (campaign register).
    ============================================================ */
 
 const RAW = 'https://raw.githubusercontent.com/northshorebuzz/northshorebuzz.github.io/main/donkey/marketing-plan/';
@@ -85,8 +87,8 @@ export default {
       if (p === '/hidden') return json(await getHidden(), 200, 'no-store');
       if (p === '/') return page('team');
       if (env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}`) return page('buzz');
-      if (p === '/data.json') {
-        return new Response(await fromGitHub('data.json'), {
+      if (p === '/data.json' || p === '/campaigns.json') {
+        return new Response(await fromGitHub(p.slice(1)), {
           headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }
         });
       }

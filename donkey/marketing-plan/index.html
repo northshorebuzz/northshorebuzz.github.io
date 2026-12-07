@@ -121,6 +121,12 @@ summary::after{content:"⌄";color:var(--mut)}details[open] summary::after{conte
 const MODE=window.MP_MODE==='buzz'?'buzz':'team';
 let D;
 try{const r=await fetch('/data.json',{cache:'no-store'});D=await r.json()}catch(e){document.querySelector('.wrap').insertAdjacentHTML('beforeend','<div class="err">Couldn’t load the plan data. Try again in a minute.</div>');return}
+let R={};try{const r=await fetch('/campaigns.json',{cache:'no-store'});R=(await r.json()).campaigns||{}}catch(e){}
+for(const c of (D.campaigns||[])){const o=R[c.id];if(!o)continue;
+ if(o.goal_day){c.a=o.goal_day;c.set=1}
+ const f2=x=>{const[y,m,d]=x.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-CA',{month:'short',day:'numeric'})};const bits=[];if(o.start)bits.push('starts '+f2(o.start));if(o.end)bits.push('ends '+f2(o.end));
+ if(o.goal||bits.length)c.an=[o.goal,bits.length?'('+bits.join(', ')+')':''].filter(Boolean).join(' ');
+ c.start=o.start||null;c.end=o.end||null;c.by=o.set_by||'';if(o.goal_day&&c.by)c.an=(c.an||'')+' · set by '+c.by;if(o.cards&&o.cards.length)c.u=o.cards[0]}
 let HS=new Set(D.hidden||[]);try{const r=await fetch('/hidden',{cache:'no-store'});(await r.json()).forEach(x=>HS.add(x))}catch(e){}
 const off=c=>HS.has(c.id);
 const C=(D.campaigns||[]).filter(c=>MODE==='buzz'||!off(c)),L=MODE==='buzz'?(D.loose||[]):[],P=(D.posts||[]),EM=(D.emails||[]);
