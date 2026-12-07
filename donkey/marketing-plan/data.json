@@ -1,6 +1,1204 @@
 {
-  "updated": null,
-  "campaigns": [],
-  "items": [],
-  "hidden": []
+ "updated": "2026-12-07T12:20:00-07:00",
+ "source": "One-off pulls Dec 7, 2026 (Trello, HighLevel Social Planner, Mailchimp). The daily sync will replace this file.",
+ "campaigns": [
+  {
+   "id": "gift",
+   "n": "Coast Gift Guides",
+   "b": [
+    "coast"
+   ],
+   "a": "2026-11-26",
+   "u": "IpqideYL",
+   "q": "Q4 2026",
+   "deps": [],
+   "g": {
+    "LS emails": [
+     {
+      "d": "2026-12-01",
+      "wk": 1,
+      "k": "LS",
+      "t": "LS – week of Nov 30",
+      "x": 1
+     }
+    ],
+    "GEN slots": [
+     {
+      "d": "2026-12-01",
+      "k": "GEN",
+      "t": "Coast slot in GEN D1 – paddling",
+      "x": 1
+     },
+     {
+      "d": "2026-12-03",
+      "k": "GEN",
+      "t": "Coast slot in GEN D3 – gift guide (all companies)",
+      "x": 1
+     }
+    ],
+    "Social": [
+     {
+      "d": null,
+      "k": "SM",
+      "t": "Gift guide s/m post",
+      "x": 0
+     }
+    ],
+    "Other": [
+     {
+      "d": null,
+      "k": "Web",
+      "t": "Build tagging system + 6 tags",
+      "x": 1
+     },
+     {
+      "d": null,
+      "k": "LS",
+      "t": "LS gift guide 1-topic emails (linked card)",
+      "x": 0
+     }
+    ]
+   }
+  },
+  {
+   "id": "gggg",
+   "n": "Give a Gift, Get a Gift",
+   "b": [
+    "coast",
+    "dck"
+   ],
+   "a": "2026-12-31",
+   "an": "End date, from card notes",
+   "u": "fkPivLl3",
+   "q": "Q4 2026",
+   "deps": [
+    {
+     "w": "EJ",
+     "t": "T&C",
+     "x": 1
+    },
+    {
+     "w": "Lucas",
+     "t": "T&C",
+     "x": 1
+    },
+    {
+     "w": "Bram",
+     "t": "T&C",
+     "x": 1
+    },
+    {
+     "w": "Heather",
+     "t": "T&C",
+     "x": 1
+    }
+   ],
+   "g": {
+    "GEN emails": [
+     {
+      "d": "2026-12-01",
+      "wk": 1,
+      "k": "GEN",
+      "t": "GEN – week of Nov 30",
+      "x": 1,
+      "b": [
+       "dck"
+      ]
+     },
+     {
+      "d": "2026-12-08",
+      "wk": 1,
+      "k": "GEN",
+      "t": "GEN – week of Dec 7",
+      "x": 1,
+      "b": [
+       "dck"
+      ]
+     },
+     {
+      "d": "2026-12-15",
+      "wk": 1,
+      "k": "GEN",
+      "t": "GEN – week of Dec 14",
+      "x": 0,
+      "b": [
+       "dck"
+      ]
+     },
+     {
+      "d": "2026-12-22",
+      "wk": 1,
+      "k": "GEN",
+      "t": "GEN – week of Dec 21",
+      "x": 0,
+      "b": [
+       "dck"
+      ]
+     }
+    ],
+    "Poster": [
+     {
+      "d": null,
+      "k": "Poster",
+      "t": "Make poster",
+      "x": 1
+     },
+     {
+      "d": null,
+      "k": "Poster",
+      "t": "Get poster approved",
+      "x": 0
+     },
+     {
+      "d": null,
+      "k": "Poster",
+      "t": "Print poster",
+      "x": 0
+     },
+     {
+      "d": null,
+      "k": "Poster",
+      "t": "Distribute poster",
+      "x": 0
+     }
+    ],
+    "Website": [
+     {
+      "d": null,
+      "k": "Web",
+      "t": "Landing page",
+      "x": 0
+     }
+    ]
+   }
+  },
+  {
+   "id": "sp",
+   "n": "Early Bird Season Pass",
+   "b": [
+    "dck"
+   ],
+   "a": "2027-01-01",
+   "u": "p4eafG0N",
+   "q": "Q4 2026",
+   "deps": [
+    {
+     "w": "Lucas",
+     "t": "send Ash the season pass .csv",
+     "x": 1
+    }
+   ],
+   "g": {
+    "Season pass emails": [
+     {
+      "d": null,
+      "k": "Email",
+      "t": "Early Bird announcement",
+      "x": 1
+     },
+     {
+      "d": "2026-12-01",
+      "k": "Email",
+      "t": "1 month left",
+      "x": 1
+     },
+     {
+      "d": "2026-12-17",
+      "k": "Email",
+      "t": "2 weeks left",
+      "x": 0
+     },
+     {
+      "d": "2026-12-24",
+      "k": "Email",
+      "t": "1 week left",
+      "x": 0
+     },
+     {
+      "d": "2026-12-29",
+      "k": "Email",
+      "t": "48 hour reminder",
+      "x": 0
+     },
+     {
+      "d": "2026-12-30",
+      "k": "Email",
+      "t": "24 hour reminder",
+      "x": 0
+     },
+     {
+      "d": "2026-12-31",
+      "k": "Email",
+      "t": "4 hour reminder",
+      "x": 0
+     }
+    ],
+    "WOW emails": [
+     {
+      "d": null,
+      "k": "Email",
+      "t": "WOW – benefits of a pass",
+      "x": 1
+     },
+     {
+      "d": "2026-12-28",
+      "k": "Email",
+      "t": "WOW – 3 days left",
+      "x": 0
+     }
+    ],
+    "GEN slots": [
+     {
+      "d": "2026-12-01",
+      "wk": 1,
+      "k": "GEN",
+      "t": "GEN – week of Nov 30",
+      "x": 1
+     },
+     {
+      "d": "2026-12-08",
+      "wk": 1,
+      "k": "GEN",
+      "t": "GEN – week of Dec 7",
+      "x": 1
+     },
+     {
+      "d": "2026-12-15",
+      "wk": 1,
+      "k": "GEN",
+      "t": "GEN – week of Dec 14",
+      "x": 0
+     },
+     {
+      "d": "2026-12-22",
+      "wk": 1,
+      "k": "GEN",
+      "t": "GEN – week of Dec 21",
+      "x": 0
+     }
+    ],
+    "Social": [
+     {
+      "d": null,
+      "k": "SM",
+      "t": "Launch post",
+      "x": 1
+     },
+     {
+      "d": null,
+      "k": "SM",
+      "t": "~1 month left post",
+      "x": 1
+     },
+     {
+      "d": "2026-12-18",
+      "k": "SM",
+      "t": "s/m – 2 weeks left (reel)",
+      "x": 0,
+      "src": 1
+     },
+     {
+      "d": "2026-12-25",
+      "k": "SM",
+      "t": "s/m – 1 week left",
+      "x": 0,
+      "src": 1
+     },
+     {
+      "d": "2026-12-29",
+      "k": "SM",
+      "t": "s/m – 48 hours left",
+      "x": 0,
+      "src": 1
+     },
+     {
+      "d": "2026-12-30",
+      "k": "SM",
+      "t": "s/m – 24 hours left",
+      "x": 0
+     }
+    ],
+    "Website": [
+     {
+      "d": null,
+      "k": "Web",
+      "t": "New prices + banner countdown",
+      "x": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "box",
+   "n": "Boxing Week Sale",
+   "b": [
+    "coast",
+    "dck"
+   ],
+   "a": "2026-12-27",
+   "an": "Dec 27 – Jan 3, from card notes",
+   "u": "ofCgcY3d",
+   "q": "Q4 2026",
+   "deps": [],
+   "g": {
+    "LS emails": [
+     {
+      "d": "2026-12-26",
+      "k": "LS",
+      "t": "LS – sale announcement",
+      "x": 0,
+      "b": [
+       "coast"
+      ]
+     },
+     {
+      "d": "2026-12-31",
+      "k": "LS",
+      "t": "LS – 48 hours left",
+      "x": 0,
+      "b": [
+       "coast"
+      ]
+     },
+     {
+      "d": "2027-01-02",
+      "k": "LS",
+      "t": "LS – last chance",
+      "x": 0,
+      "b": [
+       "coast"
+      ]
+     }
+    ],
+    "GEN slots": [
+     {
+      "d": "2026-12-29",
+      "wk": 1,
+      "k": "GEN",
+      "t": "GEN – week of Dec 28",
+      "x": 0,
+      "b": [
+       "dck"
+      ]
+     }
+    ],
+    "Social": [
+     {
+      "d": "2026-12-26",
+      "k": "SM",
+      "t": "s/m – sale is on",
+      "x": 0,
+      "b": [
+       "coast"
+      ]
+     }
+    ],
+    "Other": [
+     {
+      "d": null,
+      "k": "Web",
+      "t": "Graphics (4:5 + 9:16)",
+      "x": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "peng",
+   "n": "Penguin Plunge",
+   "b": [
+    "dck"
+   ],
+   "a": null,
+   "an": "No date on card yet",
+   "u": "Mm8ABkuG",
+   "q": "Q4 2026",
+   "deps": [],
+   "g": {
+    "Social": [
+     {
+      "d": "2026-12-28",
+      "k": "SM",
+      "t": "s/m post",
+      "x": 0
+     },
+     {
+      "d": "2026-12-30",
+      "k": "SM",
+      "t": "s/m post",
+      "x": 0
+     }
+    ],
+    "GEN (last year’s dates)": [
+     {
+      "d": "2026-12-22",
+      "k": "GEN",
+      "t": "GEN – last year’s Dec 22 slot",
+      "x": 0
+     },
+     {
+      "d": "2026-12-27",
+      "k": "GEN",
+      "t": "GEN – last year’s Dec 27 slot",
+      "x": 0
+     },
+     {
+      "d": "2026-12-30",
+      "k": "GEN",
+      "t": "GEN – last year’s Dec 30 slot",
+      "x": 0
+     },
+     {
+      "d": "2026-12-31",
+      "k": "GEN",
+      "t": "GEN – 1 topic",
+      "x": 0
+     }
+    ],
+    "Other": [
+     {
+      "d": null,
+      "k": "Email",
+      "t": "Season pass email (D24)",
+      "x": 1
+     },
+     {
+      "d": null,
+      "k": "Web",
+      "t": "Research what we did in 2025",
+      "x": 1
+     }
+    ]
+   }
+  },
+  {
+   "id": "nordic",
+   "n": "Nordic Demo Day – Cypress",
+   "b": [
+    "coast"
+   ],
+   "a": "2027-01-23",
+   "u": "vYYqQ34A",
+   "q": "Q1 2027",
+   "deps": [
+    {
+     "w": "Bram",
+     "t": "all event details",
+     "x": 1
+    }
+   ],
+   "g": {
+    "Website": [
+     {
+      "d": null,
+      "k": "Web",
+      "t": "Update for 2027 events",
+      "x": 1
+     },
+     {
+      "d": null,
+      "k": "Web",
+      "t": "Webscorer reg link",
+      "x": 1
+     },
+     {
+      "d": null,
+      "k": "Web",
+      "t": "Google search crawling",
+      "x": 1
+     }
+    ],
+    "To do": [
+     {
+      "d": null,
+      "k": "Email",
+      "t": "Reply to Tanya (assets + landing page)",
+      "x": 0
+     }
+    ]
+   }
+  },
+  {
+   "id": "arts",
+   "n": "Arts & Crafts Day – sponsorships",
+   "b": [
+    "coast"
+   ],
+   "a": null,
+   "an": "No date or steps yet",
+   "u": "rYpWKeZg",
+   "q": "Q4 2026",
+   "deps": [],
+   "g": {}
+  },
+  {
+   "id": "pre",
+   "n": "Pre-season ski sale",
+   "b": [
+    "coast"
+   ],
+   "a": null,
+   "an": "No date or steps · quiet since Sept",
+   "u": "SH641UvF",
+   "q": "Q4 2026",
+   "deps": [],
+   "g": {}
+  }
+ ],
+ "loose": [
+  {
+   "d": "2026-12-15",
+   "k": "GEN",
+   "t": "GEN D15 – winter tour, Triple Pass",
+   "x": 0,
+   "b": [
+    "dck"
+   ],
+   "u": "QO0xQeTb"
+  },
+  {
+   "d": "2026-12-15",
+   "k": "GEN",
+   "t": "Coast slot in GEN D15 – gifts",
+   "x": 0,
+   "b": [
+    "coast"
+   ],
+   "u": "QO0xQeTb"
+  },
+  {
+   "d": null,
+   "k": "SM",
+   "t": "Snow hype s/m post",
+   "x": 0,
+   "b": [
+    "coast"
+   ],
+   "u": "StSX8tUF",
+   "dep": "Snow on the mountains"
+  },
+  {
+   "d": null,
+   "k": "SM",
+   "t": "Winter tour s/m post",
+   "x": 0,
+   "b": [
+    "dck"
+   ],
+   "u": "TvBgcshT"
+  },
+  {
+   "d": null,
+   "k": "SM",
+   "t": "Gloves s/m post",
+   "x": 0,
+   "b": [
+    "coast"
+   ],
+   "u": "TBvP9sFO"
+  },
+  {
+   "d": null,
+   "k": "SM",
+   "t": "Skiing is Believing s/m post",
+   "x": 0,
+   "b": [
+    "coast"
+   ],
+   "u": "6uuh6BkD"
+  },
+  {
+   "d": null,
+   "k": "SM",
+   "t": "Holiday hours posters + s/m",
+   "x": 0,
+   "b": [
+    "coast"
+   ],
+   "u": "HCWkY6yP"
+  },
+  {
+   "d": "2026-11-26",
+   "k": "SM",
+   "t": "Company-wide gift guide s/m",
+   "x": 0,
+   "b": [
+    "coast",
+    "dck"
+   ],
+   "u": "X7qbWFHh"
+  }
+ ],
+ "posts": [
+  {
+   "d": "2026-11-17",
+   "b": "coast",
+   "c": "",
+   "cap": "Pre Black Friday deals are already here 🎉\n\nAll of last season's end-of-line and demo skis are on sale.\nGreat prices on skis and boots.\n\nCome in while supplies last (link in bio)",
+   "img": "https://files.leadconnectorhq.com/file/6afce0693309cfeb53821b4b/pre-black-friday.mp4",
+   "l": [
+    [
+     "Instagram",
+     "https://www.instagram.com/reel/Df3gUVihGuA/"
+    ],
+    [
+     "Facebook",
+     "https://www.facebook.com/reel/3000068983667037/"
+    ]
+   ],
+   "t": "Pre Black Friday deals are already here 🎉 All of last season"
+  },
+  {
+   "d": "2026-11-17",
+   "b": "coast",
+   "c": "",
+   "cap": "An Arctic expedition, a historic mystery, and an evening of adventure!\n\nJoin us at Coast Outdoors tomorrow, Nov 18, for a special speaker event with Arctic explorer Kevin Vallely as he shares the story of his and his team’s ambitious expedition around King William Island to search for traces of the 1845 Franklin Expedition.\n\n𝗘𝘃𝗲𝗻𝘁 𝗗𝗲𝘁𝗮𝗶𝗹𝘀:\nWednesday, Nov 18, 2026\nDoors open: 6 pm\nPresentation: 7 pm to 9 pm\nLocation: Coast Outdoors,  352 Lynn Ave, North Vancouver (snacks and refreshments provided)\n𝗦𝗶𝗴𝗻 𝘂𝗽 𝘁𝗵𝗿𝗼𝘂𝗴𝗵 𝘁𝗵𝗲 𝗹𝗶𝗻𝗸 𝗶𝗻 𝗼𝘂𝗿 𝗯𝗶𝗼!",
+   "img": "https://files.leadconnectorhq.com/file/6afc9ae06b0928827a297020/7-1.png",
+   "l": [
+    [
+     "Instagram",
+     "https://www.instagram.com/p/Df2k9d7jwUf/"
+    ],
+    [
+     "Facebook",
+     "https://www.facebook.com/1431665815640295/posts/1639116558228552"
+    ]
+   ],
+   "t": "An Arctic expedition, a historic mystery, and an evening of "
+  },
+  {
+   "d": "2026-11-17",
+   "b": "coast",
+   "c": "",
+   "cap": "MORE SNOW, MORE PLACES TO SKI! ❄️\n\nThe Nordic season is picking up speed! Here's where you can get out on the trails:\n\nWhistler Olympic Park Callaghan Gold opens November 21 & 22, thanks to snow saved from last season! Regular operations are tentatively scheduled for November 27.\n\nSilverStar Snow is in the forecast too, with a tentative Nordic opening on November 20!\n\nTime to gear up!",
+   "img": "https://files.leadconnectorhq.com/file/6afc804377a01e4622549f3b/snowy-cross-country-skiing-panorama-copy.jpg",
+   "l": [
+    [
+     "Instagram",
+     "https://www.instagram.com/p/Df2XEh-HQEN/"
+    ],
+    [
+     "Facebook",
+     "https://www.facebook.com/1431665815640295/posts/1639026654904209"
+    ]
+   ],
+   "t": "MORE SNOW, MORE PLACES TO SKI! ❄️ The Nordic season is picki"
+  },
+  {
+   "d": "2026-11-19",
+   "b": "coast",
+   "c": "",
+   "cap": "Can't climb like Klæbo? Neither can we...\nYour skis can still be fast though!\n\nThe New Vauhti Klæbo collection is in store now\n\nLink In Bio",
+   "img": "https://files.leadconnectorhq.com/file/6afce33b77a01e4622622a49/klaebo-ski-wax.mp4",
+   "l": [
+    [
+     "Instagram",
+     "https://www.instagram.com/reel/Df7Xc5SheoE/"
+    ],
+    [
+     "Facebook",
+     "https://www.facebook.com/reel/1152360980634703/"
+    ]
+   ],
+   "t": "Can't climb like Klæbo? Neither can we... Your skis can stil"
+  },
+  {
+   "d": "2026-11-23",
+   "b": "coast",
+   "c": "",
+   "cap": "New Craft Collection at Coast Outdoors - link in bio",
+   "img": "https://files.leadconnectorhq.com/file/6b04981e8b5100b36ab58a6c/craft-new-layers-in.mp4",
+   "l": [
+    [
+     "Instagram",
+     "https://www.instagram.com/reel/DgGLwUiTVVd/"
+    ],
+    [
+     "Facebook",
+     "https://www.facebook.com/reel/1136585902628696/"
+    ]
+   ],
+   "t": "New Craft Collection at Coast Outdoors - link in bio"
+  },
+  {
+   "d": "2026-11-23",
+   "b": "dck",
+   "c": "",
+   "cap": "Join us on December 12th for our annual Santa's Ships Kayak Tour.\n\nPaddle alongside the illuminated Santa Ships in Deep Cove aboard your own glowing LED-lit kayak.\n\nOur guides will also lead you to a special spot near Boulder Island to watch the fireworks up close, with colourful lights filling the sky and shimmering on the water around you.\n\nSaturday, December 12th\n6:30 PM – 9:00 PM\nDeep Cove Kayak\nPrice: $89 per person\n\nReserve your spot today. Link in bio",
+   "img": "https://files.leadconnectorhq.com/file/6b04b1d5d50d9db796ae4539/2.jpg",
+   "l": [
+    [
+     "Instagram",
+     "https://www.instagram.com/p/DgG8LAsDiwC/"
+    ],
+    [
+     "Facebook",
+     "https://www.facebook.com/1427318046078654/posts/1620506480093142"
+    ]
+   ],
+   "t": "Join us on December 12th for our annual Santa's Ships Kayak "
+  },
+  {
+   "d": "2026-11-24",
+   "b": "coast",
+   "c": "",
+   "cap": "Our co-owner, Erian Baxter, was among the first to read “The Big Beautiful Life” and loved it. Come meet bestselling author Jen Thaker this Thursday, Nov 26, at Coast Outdoors!\n\nSign up through the link below!\nhttps://www.webscorer.com/register?raceid=453799",
+   "img": "https://files.leadconnectorhq.com/file/6b0622802c68ebcf46ed5aa6/jen-thaker.mp4",
+   "l": [
+    [
+     "Facebook",
+     "https://www.facebook.com/reel/4611724512442880/"
+    ]
+   ],
+   "t": "Our co-owner, Erian Baxter, was among the first to read “The"
+  },
+  {
+   "d": "2026-11-25",
+   "b": "coast",
+   "c": "",
+   "cap": "A few of our fave Darn Tough designs right now ❤️\n\nThey're super cool socks - made with merino wool, so they stay warm, dry and stink-free.\n\nKnit in Vermont and guaranteed for life.\n\nLink In Bio",
+   "img": "https://files.leadconnectorhq.com/file/6b049d7f306ac23751b79d8f/1-2.jpg",
+   "l": [
+    [
+     "Instagram",
+     "https://www.instagram.com/p/DgLx0LDDg1F/"
+    ],
+    [
+     "Facebook",
+     "https://www.facebook.com/1431665815640295/posts/1648978393909035"
+    ]
+   ],
+   "t": "A few of our fave Darn Tough designs right now ❤️ They're su"
+  },
+  {
+   "d": "2026-11-25",
+   "b": "dck",
+   "c": "sp",
+   "cap": "Make 2027 your year of paddling!\n\nWith five Season Pass options to choose from, enjoy unlimited rentals on eligible days at your favourite waterfront locations without paying for each outing.\n\nTreat yourself or a fellow paddler this holiday season and save up to $100 on a 2027 Season Pass until Jan 1!\n\nLink in our bio!",
+   "img": "https://files.leadconnectorhq.com/file/6b0762043a3fbd26c29e44f8/sp-holders-3.png",
+   "l": [
+    [
+     "Instagram",
+     "https://www.instagram.com/p/DgLxpVxHBVB/"
+    ],
+    [
+     "Facebook",
+     "https://www.facebook.com/1427318046078654/posts/1622757286534728"
+    ]
+   ],
+   "t": "Make 2027 your year of paddling! With five Season Pass optio"
+  },
+  {
+   "d": "2026-11-26",
+   "b": "dck",
+   "c": "",
+   "cap": "Normal high tide vs. today's high tide. Spot the difference 👀",
+   "img": "https://files.leadconnectorhq.com/file/6b08b02821cb268fe0404dfc/untitled-design-15.png",
+   "l": [
+    [
+     "Instagram",
+     "https://www.instagram.com/p/DgOKprugPpQ/"
+    ],
+    [
+     "Facebook",
+     "https://www.facebook.com/1427318046078654/posts/1623867073090416"
+    ]
+   ],
+   "t": "Normal high tide vs. today's high tide. Spot the difference "
+  },
+  {
+   "d": "2026-11-27",
+   "b": "coast",
+   "c": "",
+   "cap": "𝗕𝗹𝗮𝗰𝗸 𝗙𝗿𝗶𝗱𝗮𝘆 𝗗𝗲𝗮𝗹𝘀 𝗮𝗿𝗲 𝗵𝗲𝗿𝗲! 🖤\n\nGet MASSIVE deals on XC ski and paddling gear, clothing, and more at Coast Outdoors!\nShop in-store or online from Friday to Monday! The best deals and most popular sizes are first come, first served, so shop early for the best selection.\n\nLink in our bio browse!\n\n*Deals start on Friday, Nov 27 and end on Monday, Nov 30 at midnight. Products shown are subject to limited sizing, colours, and stock.*",
+   "img": "https://files.leadconnectorhq.com/file/6aff32670c16246786a604d7/2-1.jpg",
+   "l": [
+    [
+     "Instagram",
+     "https://www.instagram.com/p/DgPNUT-DWqb/"
+    ],
+    [
+     "Facebook",
+     "https://www.facebook.com/1431665815640295/posts/1650513620422179"
+    ]
+   ],
+   "t": "𝗕𝗹𝗮𝗰𝗸 𝗙𝗿𝗶𝗱𝗮𝘆 𝗗𝗲𝗮𝗹𝘀 𝗮𝗿𝗲 𝗵𝗲𝗿𝗲! 🖤 Get MASSIVE deals on XC ski a"
+  },
+  {
+   "d": "2026-11-30",
+   "b": "coast",
+   "c": "",
+   "cap": "𝗕𝗟𝗔𝗖𝗞 𝗙𝗥𝗜𝗗𝗔𝗬 𝗪𝗘𝗘𝗞𝗘𝗡𝗗 𝗗𝗘𝗔𝗟𝗦 𝗘𝗡𝗗 𝗦𝗢𝗢𝗡! 🖤\nOur Black Friday Weekend Deals are almost over! Save big on XC ski and paddling gear, clothing, and more at Coast Outdoors.\n\nShop online (through the link in our bio!) or in-store TODAY before these deals disappear at midnight!\n\n*𝗗𝗲𝗮𝗹𝘀 𝗲𝗻𝗱 𝗮𝘁 𝗺𝗶𝗱𝗻𝗶𝗴𝗵𝘁 𝗠𝗼𝗻𝗱𝗮𝘆, 𝗡𝗼𝘃 𝟯𝟬. Products shown are subject to limited sizing, colours, and stock.*",
+   "img": "https://files.leadconnectorhq.com/file/6aff34b3ff777b8c6ebc433a/4.jpg",
+   "l": [
+    [
+     "Instagram",
+     "https://www.instagram.com/p/DgW7uUulRdy/"
+    ],
+    [
+     "Facebook",
+     "https://www.facebook.com/1431665815640295/posts/1653917816748426"
+    ]
+   ],
+   "t": "𝗕𝗟𝗔𝗖𝗞 𝗙𝗥𝗜𝗗𝗔𝗬 𝗪𝗘𝗘𝗞𝗘𝗡𝗗 𝗗𝗘𝗔𝗟𝗦 𝗘𝗡𝗗 𝗦𝗢𝗢𝗡! 🖤 Our Black Friday Week"
+  },
+  {
+   "d": "2026-12-03",
+   "b": "coast",
+   "c": "",
+   "cap": "Did you know: Worn bases slow you down and make skiing tougher\n\nAfter a few seasons, Nordic bases take a beating. Scratches, iron burns and dried-out bases make skis slow, and they stop holding wax no matter how often you wax them.\n\nGet your speed back…\n\nA stone grind fixes that. It refreshes the base, takes off the damaged material and cuts in a fresh structure, so your skis get better glide and performance.\n\nDrop your skis off at Coast Outdoors for a fresh stone grind 🙌\n\nWe’re teaming up with Derek Rhodes at Profile Ski and Board Services @profiletuning in Whistler to bring Nordic stone grinds to the North Shore. Drop your skis off with us and we’ll take care of the rest. Book now, while the season’s early.\n\nThe Details\n\n- $84 for a stone grind and infrared base prep wax\n- Option of Cold (fine linear) or Warm (coarser offset) grinds\n- Drop off at Coast by end of day Sunday, Dec 13\n- Skis are done in Whistler and back at Coast for pickup Thursday, Dec 17\n\nBook through the link in bio, then pay us at drop-off.",
+   "img": "https://files.leadconnectorhq.com/file/6b12037d927691569c651224/stone-grind.jpg",
+   "l": [
+    [
+     "Instagram",
+     "https://www.instagram.com/p/DggZtxWm4IS/"
+    ],
+    [
+     "Facebook",
+     "https://www.facebook.com/1431665815640295/posts/1658353736304834"
+    ]
+   ],
+   "t": "Did you know: Worn bases slow you down and make skiing tough"
+  },
+  {
+   "d": "2026-12-03",
+   "b": "coast",
+   "c": "",
+   "cap": "Local webcams are looking white today! ❄️\n\nNorth Shore snow's arrived, with local mountains Manning, Whistler Olympic Park & Silverstar filling in nicely too.\n\nSilverStar's got 19km+ of upper XC trails open via the Gondola! 🎉\n\nWhistler Olympic Park opens THIS Saturday, Dec 5 🙌 Night skiing from Dec 16.\n\n🥳",
+   "img": "https://files.leadconnectorhq.com/file/6b11bf8ce90dd5e224726792/1-3.jpg",
+   "l": [
+    [
+     "Instagram",
+     "https://www.instagram.com/p/Dgf5bLyDwnQ/"
+    ],
+    [
+     "Facebook",
+     "https://www.facebook.com/1431665815640295/posts/1658112379662303"
+    ]
+   ],
+   "t": "Local webcams are looking white today! ❄️ North Shore snow's"
+  },
+  {
+   "d": "2026-12-03",
+   "b": "coast",
+   "c": "",
+   "cap": "Ready to ski faster?\nLearn the basics of liquid and hot glide waxing and how to perfect your base care at an Intro to Glide Wax Clinic.\n\nUpcoming sessions: Dec 10, Jan 14, Feb 11.\n\n👉 Register now through the link in our bio",
+   "img": "https://files.leadconnectorhq.com/file/6af7552097818be4d4bd9834/dec-10.png",
+   "l": [
+    [
+     "Instagram",
+     "https://www.instagram.com/p/DgfhDmVDCDC/"
+    ],
+    [
+     "Facebook",
+     "https://www.facebook.com/1431665815640295/posts/1657930356347172"
+    ]
+   ],
+   "t": "Ready to ski faster? Learn the basics of liquid and hot glid"
+  },
+  {
+   "d": "2026-12-03",
+   "b": "dck",
+   "c": "gift",
+   "cap": "Not sure what to give the outdoor adventurers in your life? Make your holiday shopping easier this season and browse our gift guide! 🎁\n\nLink in bio!",
+   "img": "https://files.leadconnectorhq.com/file/6b11e4a5ef302ee7b0c9cb68/1-1.png",
+   "l": [
+    [
+     "Instagram",
+     "https://www.instagram.com/p/DggKZjhgB5l/"
+    ],
+    [
+     "Facebook",
+     "https://www.facebook.com/1427318046078654/posts/1632161292260994"
+    ]
+   ],
+   "t": "Not sure what to give the outdoor adventurers in your life? "
+  },
+  {
+   "d": "2026-12-04",
+   "b": "dck",
+   "c": "",
+   "cap": "WE'RE LIVE! 📞❤️\n\nOur wonderful co-owner Erian, alongside Nicole and Michelle, are on the phones RIGHT NOW for CBC's Make the Season Kind food bank fundraiser!\n\nGive them a call to donate and support local food banks. Every dollar makes a difference!\n\n📞 604-662-6470 (Lower Mainland)\n📞 1-866-226-4642 (Toll-free)\nOr Text KIND to 20222\nOr donate online through the link in our bio",
+   "img": "https://files.leadconnectorhq.com/file/6b1351bf9ae4244c8547ce61/untitled-design-2.png",
+   "l": [
+    [
+     "Instagram",
+     "https://www.instagram.com/p/Dgi7yQIm7dN/"
+    ],
+    [
+     "Facebook",
+     "https://www.facebook.com/1427318046078654/posts/1633413328802457"
+    ]
+   ],
+   "t": "WE'RE LIVE! 📞❤️ Our wonderful co-owner Erian, alongside Nico"
+  },
+  {
+   "d": "2026-12-06",
+   "b": "coast",
+   "c": "gggg",
+   "cap": "On Now: Give a gift, get a gift Promo 🎁\n\nBuy a $100+ Coast Outdoors gift card and we'll add a $20 voucher to spend on yourself in January\n\nFrom skiers to paddlers and everything in between, Coast has gear for every adventurer on your list. Skip the guesswork. They choose the gear, and you get the thanks.\n\nBuy Gift Cards In-store or online.\n\nOnline - Link in Bio\n\nEnds midnight, Dec 31\n\n*Voucher valid Jan 2027 only. One voucher per person. Can't be combined with other offers.",
+   "img": "https://files.leadconnectorhq.com/file/6b157d4b9edb63659981eef0/gggg-offer-coast-outdoors.jpg",
+   "l": [
+    [
+     "Instagram",
+     "https://www.instagram.com/p/DgnMH6bG0vZ/"
+    ],
+    [
+     "Facebook",
+     "https://www.facebook.com/1431665815640295/posts/1661578765982331"
+    ]
+   ],
+   "t": "On Now: Give a gift, get a gift Promo 🎁 Buy a $100+ Coast Ou"
+  },
+  {
+   "d": "2027-01-07",
+   "b": "coast",
+   "c": "",
+   "s": 1,
+   "cap": "Save time, money, and energy by learning to wax your own skis. Our beginner-friendly XC glide waxing clinics will introduce you to liquid and hot wax applications and are running on Jan 14 and Feb 11.\n\nSign up through the link in our bio!",
+   "img": "https://files.leadconnectorhq.com/file/6af75675e066b14ab5dd84fa/jan-14.png",
+   "l": [],
+   "t": "Wax clinics Jan 14 + Feb 11 (scheduled)",
+   "at": "9:00am"
+  },
+  {
+   "d": "2027-02-04",
+   "b": "coast",
+   "c": "",
+   "s": 1,
+   "cap": "Learn the secret to turning an average ski day into a great one. Our FINAL introductory glide wax clinic of the season is Feb 11.\n\nSign up through the link in our bio!",
+   "img": "https://files.leadconnectorhq.com/file/6af75675ee7b01bee2ba2a70/feb-11.png",
+   "l": [],
+   "t": "Final wax clinic Feb 11 (scheduled)",
+   "at": "9:00am"
+  }
+ ],
+ "emails": [
+  {
+   "d": "2026-12-16",
+   "b": "coast",
+   "kind": "LS",
+   "code": "D16",
+   "n": "Paddle & Ski Adventurer Gift Guide, GGGG",
+   "st": "draft",
+   "pub": "https://us18.campaign-archive.com/?u=e1e73f56b94c3f48b2d0b0494&id=371def040c",
+   "u": "https://us18.admin.mailchimp.com/campaigns/",
+   "c": [
+    "gggg",
+    "gift"
+   ]
+  },
+  {
+   "d": "2026-12-08",
+   "b": "coast",
+   "kind": "LS",
+   "code": "D8",
+   "n": "Apres Gift Guide, GGGG",
+   "st": "draft",
+   "pub": "https://us18.campaign-archive.com/?u=e1e73f56b94c3f48b2d0b0494&id=c612868efd",
+   "u": "https://us18.admin.mailchimp.com/campaigns/",
+   "c": [
+    "gggg",
+    "gift"
+   ]
+  },
+  {
+   "d": "2026-12-03",
+   "b": "coast",
+   "kind": "LS",
+   "code": "D3",
+   "n": "Stone Grind",
+   "st": "sent",
+   "pub": "https://mailchi.mp/coastoutdoors.ca/nov_blackfriday-12854861",
+   "u": "https://us18.admin.mailchimp.com/campaigns/",
+   "c": []
+  },
+  {
+   "d": "2026-12-02",
+   "b": "coast",
+   "kind": "LS",
+   "code": "D3",
+   "n": "Salomon, Glide Wax Clinic",
+   "st": "sent",
+   "pub": "https://mailchi.mp/coastoutdoors.ca/nov_blackfriday-12854838",
+   "u": "https://us18.admin.mailchimp.com/campaigns/",
+   "c": []
+  },
+  {
+   "d": "2026-11-28",
+   "b": "coast",
+   "kind": "LS",
+   "code": "N28",
+   "n": "(Vaikobi) Black Friday Is HERE!",
+   "st": "sent",
+   "pub": "https://mailchi.mp/coastoutdoors.ca/nov_blackfriday-12854807",
+   "u": "https://us18.admin.mailchimp.com/campaigns/",
+   "c": []
+  },
+  {
+   "d": "2026-11-27",
+   "b": "coast",
+   "kind": "LS",
+   "code": "N27",
+   "n": "Black Friday Is HERE!",
+   "st": "sent",
+   "pub": "https://mailchi.mp/coastoutdoors.ca/nov_blackfriday-12854735",
+   "u": "https://us18.admin.mailchimp.com/campaigns/",
+   "c": []
+  },
+  {
+   "d": "2026-11-30",
+   "b": "coast",
+   "kind": "LS",
+   "code": "N30",
+   "n": "Black Friday Last Call",
+   "st": "sent",
+   "pub": "https://mailchi.mp/coastoutdoors.ca/nov_blackfriday",
+   "u": "https://us18.admin.mailchimp.com/campaigns/",
+   "c": []
+  },
+  {
+   "d": "2026-11-24",
+   "b": "coast",
+   "kind": "LS",
+   "code": "N24",
+   "n": "Ski Deals - Ski Clothing (12 segment emails)",
+   "st": "sent",
+   "pub": null,
+   "u": "https://us18.admin.mailchimp.com/campaigns/",
+   "c": []
+  },
+  {
+   "d": "2026-11-18",
+   "b": "coast",
+   "kind": "LS",
+   "code": "N18",
+   "n": "Deals - Black Friday Teaser",
+   "st": "sent",
+   "pub": "https://mailchi.mp/coastoutdoors.ca/news",
+   "u": "https://us18.admin.mailchimp.com/campaigns/",
+   "c": []
+  },
+  {
+   "d": "2026-11-16",
+   "b": "coast",
+   "kind": "LS",
+   "code": "N16",
+   "n": "WaxClinic - Speaker Series",
+   "st": "sent",
+   "pub": "https://mailchi.mp/coastoutdoors.ca/nov_waxclinic_ubcgearswap_coldweatherpaddlinggear_rememberanceday",
+   "u": "https://us18.admin.mailchimp.com/campaigns/",
+   "c": []
+  },
+  {
+   "d": "2026-11-03",
+   "b": "coast",
+   "kind": "LS",
+   "code": "N3",
+   "n": "Kevin V, UBC Gear Swap, WOW Event",
+   "st": "sent",
+   "pub": "https://mailchi.mp/coastoutdoors.ca/oct_entryvspro-12854507",
+   "u": "https://us18.admin.mailchimp.com/campaigns/",
+   "c": []
+  },
+  {
+   "d": "2026-12-15",
+   "b": "dck",
+   "kind": "GEN",
+   "code": "D15",
+   "n": "TriplePass · WinterTours · CoastGiftGuide",
+   "st": "draft",
+   "pub": "https://us18.campaign-archive.com/?u=e1e73f56b94c3f48b2d0b0494&id=a6de1cd6b0",
+   "u": "https://us18.admin.mailchimp.com/campaigns/",
+   "c": [
+    "gift"
+   ]
+  },
+  {
+   "d": "2026-12-08",
+   "b": "dck",
+   "kind": "GEN",
+   "code": "D8",
+   "n": "SeasonPass · JBKGiftGuide · DCCStockingStuffers · Upcoming Events",
+   "st": "scheduled",
+   "pub": "https://mailchi.mp/deepcovekayak/dec_seasonpass_jbkgiftguide_dccstockingstuffers_upcoming-events",
+   "u": "https://us18.admin.mailchimp.com/campaigns/",
+   "c": [
+    "sp",
+    "gift"
+   ]
+  },
+  {
+   "d": "2026-12-03",
+   "b": "dck",
+   "kind": "GEN",
+   "code": "Dec 3",
+   "n": "Top 10 Gifts Across Our Companies",
+   "st": "sent",
+   "pub": "https://mailchi.mp/deepcovekayak/happy-holidays-from-deep-cove-kayak-12854786",
+   "u": "https://us18.admin.mailchimp.com/campaigns/",
+   "c": [
+    "gift"
+   ]
+  },
+  {
+   "d": "2026-12-01",
+   "b": "dck",
+   "kind": "GEN",
+   "code": "D1",
+   "n": "SeasonPass · HolidayShoppingNight · WinterTours · CoastGiftGuide",
+   "st": "sent",
+   "pub": "https://mailchi.mp/deepcovekayak/dec_seasonpass_holidayshoppingnight_wintertours_coastgiftguide",
+   "u": "https://us18.admin.mailchimp.com/campaigns/",
+   "c": [
+    "sp",
+    "gift"
+   ]
+  },
+  {
+   "d": "2026-12-01",
+   "b": "dck",
+   "kind": "GEN",
+   "code": "N30",
+   "n": "Santa's Ships (1 SLOT)",
+   "st": "sent",
+   "pub": "https://mailchi.mp/deepcovekayak/nov_vhf_coldwatergear_canadacanoeevent_remembranceday-12854766",
+   "u": "https://us18.admin.mailchimp.com/campaigns/",
+   "c": []
+  },
+  {
+   "d": "2026-11-27",
+   "b": "dck",
+   "kind": "GEN",
+   "code": "N27",
+   "n": "Black Friday · WinterTours · HolidayShoppingNight",
+   "st": "sent",
+   "pub": "https://mailchi.mp/deepcovekayak/nov_black-friday_wintertours_holidayshoppingnight",
+   "u": "https://us18.admin.mailchimp.com/campaigns/",
+   "c": []
+  },
+  {
+   "d": "2026-11-17",
+   "b": "dck",
+   "kind": "GEN",
+   "code": "N17",
+   "n": "WinterTours · SpeakerSeries · DCCPromo",
+   "st": "sent",
+   "pub": "https://mailchi.mp/deepcovekayak/nov_wintertours_speakerseries_dccpromo-12854574",
+   "u": "https://us18.admin.mailchimp.com/campaigns/",
+   "c": []
+  },
+  {
+   "d": "2026-11-10",
+   "b": "dck",
+   "kind": "GEN",
+   "code": "N10",
+   "n": "VHF · ColdWaterGear · CanadaCanoeEvent · RemembranceDay",
+   "st": "sent",
+   "pub": null,
+   "u": "https://us18.admin.mailchimp.com/campaigns/",
+   "c": []
+  }
+ ],
+ "hidden": []
 }

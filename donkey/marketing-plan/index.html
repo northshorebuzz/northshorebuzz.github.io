@@ -1,29 +1,213 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Marketing Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-  body { margin: 0; font-family: "Open Sans", Arial, sans-serif; background: #fff; color: #000; }
-  main { max-width: 900px; margin: 48px auto; padding: 0 20px; }
-  h1 { font-size: 28px; margin: 0 0 6px; }
-  p { color: #555; }
-</style>
-</head>
-<body>
-<main>
-  <h1>Marketing Plan</h1>
-  <p id="status">Loading…</p>
-</main>
+/* Marketing Plan V1 (Dec 7, 2026), ported from test page v11. Built by Buzz, Marketing Director & Media Buyer. */
+:root{color-scheme:light;--coast:#32B44A;--coastL:#eaf7ec;--dck:#1B4F8A;--dckL:#e8eef6;--ink:#111;--mut:#6b7280;--line:#e5e7eb;--warn:#F59E0B}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font-family:'Open Sans',system-ui,sans-serif;font-size:14px;overflow-x:clip}
+.wrap{max-width:1280px;margin:0 auto;padding:24px 20px 60px}
+button{font-family:inherit;color:#111;cursor:pointer;-webkit-text-fill-color:currentColor}
+button:focus-visible{outline:2px solid #17B9ED;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1{font-size:26px;font-weight:800;margin:0}
+.sub{color:var(--mut);margin:2px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:18px 0 14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;background:#fff;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:999px;font:600 13px 'Open Sans';color:#374151;min-height:36px}
+.seg button[aria-pressed=true]{background:#111;color:#fff}
+#brands button[data-b=coast][aria-pressed=true]{background:var(--coast)}
+#brands button[data-b=dck][aria-pressed=true]{background:var(--dck)}
+.note{font-size:12px;color:var(--mut)}
+.ev{display:inline-block;background:#111;color:#fff;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;margin-left:6px;vertical-align:middle}
+.deps{border-radius:14px;padding:12px 16px;margin-bottom:14px;background:#FEF3C7;border:1px solid #fcd34d;color:#78350f}
+.deps b{color:#B45309}.deps ul{margin:6px 0 0;padding-left:18px}
+.deps.ok{background:#fafafa;border-color:var(--line);color:var(--mut)}.deps.ok b{color:var(--coast)}
+.dock{position:fixed;left:16px;top:50%;transform:translateY(-50%);z-index:9;display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 6px 20px rgba(0,0,0,.12);max-height:80vh;overflow:auto;width:max-content;max-width:230px}
+.dock[hidden]{display:none}
+.dock .tg{border:0;background:#111;color:#fff;border-radius:10px;padding:9px 12px;font:700 13px 'Open Sans';min-height:40px}
+.dock .ls{display:flex;flex-direction:column;gap:6px}.dock .ls[hidden]{display:none}
+.dock .ls button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font:700 12px 'Open Sans';text-align:left;min-height:38px}
+.dock .ls button:hover{border-color:#111}
+.dock .ls button[aria-pressed=true]{background:#111;color:#fff;border-color:#111}
+.dock .ls .clr{border-style:dashed;color:var(--mut)}
+@media(max-width:760px){.dock{top:auto;bottom:16px;transform:none}}
+.months{display:flex;gap:6px;justify-content:center;margin:0 0 12px;flex-wrap:wrap}
+.months button{border:0;background:#f3f4f6;padding:8px 14px;border-radius:10px;font:700 13px 'Open Sans';min-height:36px}
+.months button[aria-pressed=true]{background:#111;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.grid>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:118px;padding:6px;display:flex;flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:6px}
+.grid .wd{min-height:0;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;padding:8px;background:#fafafa}
+.grid .out{background:#fcfcfc}.grid .out .dn{color:#d1d5db}
+.grid .today{background:#fffbea}.today .dn{color:#111}
+.dn{font-size:12px;font-weight:700;color:#9ca3af;flex-basis:100%}
+.ico{position:relative;width:44px;height:44px;border-radius:12px;border:2px solid var(--bc);background:#fff;display:grid;place-items:center;font-size:22px;line-height:1;cursor:pointer;padding:0;transition:transform .1s}
+.ico:hover{transform:translateY(-2px)}
+.ico.C{--bc:var(--coast);--bl:var(--coastL)}.ico.D{--bc:var(--dck);--bl:var(--dckL)}
+.ico.done{background:var(--bl)}
+.ico.done::after{content:"✓";position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;background:var(--bc);color:#fff;font:800 11px/18px 'Open Sans';text-align:center}
+.ico.sch{border-style:dashed}
+.ico.ly{border-style:dotted;opacity:.6}
+.ico.anchor{background:var(--bc);font-size:24px}
+@media(max-width:760px){.grid>div{min-height:80px;padding:3px}.ico{width:30px;height:30px;font-size:15px;border-radius:8px}}
+.scrim{position:fixed;inset:0;background:rgba(17,17,17,.25);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.scrim.show{display:flex}
+.pcard{background:#fff;border-radius:16px;max-width:460px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.15);position:relative;max-height:90vh;overflow:auto}
+.pcard .x{position:absolute;right:14px;top:10px;border:0;background:none;font-size:22px;color:#9ca3af;min-width:44px;min-height:44px}
+.pcard h2{margin:0 0 2px;font-size:17px;padding-right:40px}.pcard .meta{color:var(--mut);font-size:13px}
+.pcard .media{margin-top:12px;border-radius:12px;width:100%;display:block;background:#f3f4f6}
+.pcard .cap{white-space:pre-wrap;font-size:14px;margin-top:12px;line-height:1.5}
+.pcard .lk{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pcard .lk a{background:#111;color:#fff;text-decoration:none;padding:9px 14px;border-radius:10px;font-weight:700;font-size:13px}
+.pcard .lk a.o{background:#fff;color:#111;border:1.5px solid #111}
+.plan h2{font-size:15px;font-weight:800;margin:22px 0 6px}
+.row{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.dot{width:12px;height:12px;border-radius:50%}
+.row .nm{font-weight:700}.row .sub{color:var(--mut);font-size:12px;margin:0}
+.bar{width:120px;height:10px;border-radius:999px;background:#f3f4f6;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--coast),#17B9ED)}
+.pct{font-size:12px;font-weight:700;text-align:right}
+.flag{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#FEF3C7;color:#B45309;font-weight:800;font-size:12px;margin-left:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:16px;padding:18px;border-top:4px solid var(--c)}
+.card h3{margin:0 0 2px;font-size:17px;font-weight:800}.card .sub{color:var(--mut);font-size:12px}
+.card .bar{width:100%;margin:12px 0 4px}
+.nx{font-size:13px;margin:10px 0}
+.dep{font-size:13px;padding:8px 10px;border-radius:10px;background:#FEF3C7;color:#B45309;font-weight:700;margin:8px 0}
+.dep.ok{background:#f3f4f6;color:#6b7280}
+details{margin-top:8px}summary{cursor:pointer;font-weight:700;font-size:13px;min-height:32px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::after{content:"⌄";color:var(--mut)}details[open] summary::after{content:"⌃"}
+.grp{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mut);margin:10px 0 2px}
+.it{display:flex;gap:8px;font-size:13px;padding:2px 0}.it .tk{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid #d1d5db;margin-top:2px}
+.it.done .tk{background:var(--coast);border-color:var(--coast)}.it.done span{color:#9ca3af;text-decoration:line-through}
+.card a{display:inline-block;margin-top:10px;background:#111;color:#fff;text-decoration:none;padding:8px 14px;border-radius:10px;font-weight:700;font-size:13px}
+.how{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--mut)}
+.how summary{font-weight:700;display:block}.how summary::after{content:""}
+.how ul{padding-left:18px}.how li{margin:4px 0}
+.err{padding:40px 0;color:var(--mut)}
+</style></head><body><div class="wrap">
+<h1>Marketing Plan</h1><div class="sub">Coast Outdoors &amp; Deep Cove Kayak · <span class="note" id="upd"></span><span id="evtag"></span></div>
+<div class="top">
+  <div class="seg" id="tabs"><button data-t="cal">Calendar</button><button data-t="plan">Plan</button><button data-t="camp">Campaigns</button></div>
+  <div class="seg" id="brands"><button data-b="all">Both</button><button data-b="coast">Coast Outdoors</button><button data-b="dck">Deep Cove Kayak</button></div>
+</div>
+<div id="deps"></div>
+<section id="v-cal" hidden><div class="months" id="months"></div><div class="grid" id="grid"></div></section>
+<div class="scrim" id="scrim"><div class="pcard" id="pcard"></div></div>
+<div class="dock" id="dock"><button class="tg" id="tg" aria-expanded="false">☰ Campaigns</button><div class="ls" id="pills" hidden></div></div>
+<section id="v-plan" class="plan" hidden></section>
+<section id="v-camp" hidden><div class="cards" id="cards"></div></section>
+<details class="how"><summary>How the data got in</summary><ul>
+<li>This page reads one data file (data.json) from GitHub: northshorebuzz/northshorebuzz.github.io › donkey/marketing-plan/. The marketing-plan Cloudflare Worker serves both.</li>
+<li id="howsrc"></li>
+<li>Campaigns = Trello cards in the Workblocks list on "Inbox - Marketing Team / Requests" (Coast Outdoors or DCK label). Steps = their checklists. Done = ticked in Trello. "Can't run until" = checklists named Dependancy/Dependencies.</li>
+<li>Posts: published (solid) and scheduled (dashed) Instagram + Facebook posts from the HighLevel Social Planner, Coast + DCK.</li>
+<li>Emails: Coast LS and DCK GEN from the Mailchimp API (names, dates, status, preview links; no content). Drafts and scheduled show dashed.</li>
+<li>To refresh: the daily sync (not built yet) rewrites data.json before 5am PT. If this page goes stale, check the "updated" date at the top, then the sync's Slack DM.</li>
+</ul></details>
+</div>
 <script>
-  // Placeholder while the calendar is ported from test page v11.
-  const mode = window.MP_MODE || 'team';
-  fetch('/data.json').then(r => r.json()).then(d => {
-    document.getElementById('status').textContent =
-      (mode === 'buzz' ? 'Everything view' : 'Team view') + ' · data updated ' + (d.updated || 'never');
-  }).catch(() => { document.getElementById('status').textContent = 'Could not load the data.'; });
-</script>
-</body>
-</html>
+(async()=>{
+const MODE=window.MP_MODE==='buzz'?'buzz':'team';
+let D;
+try{const r=await fetch('/data.json',{cache:'no-store'});D=await r.json()}catch(e){document.querySelector('.wrap').insertAdjacentHTML('beforeend','<div class="err">Couldn’t load the plan data. Try again in a minute.</div>');return}
+const HID=new Set(MODE==='team'?(D.hidden||[]):[]);
+const C=(D.campaigns||[]).filter(c=>!HID.has(c.id)),L=MODE==='buzz'?(D.loose||[]):[],P=(D.posts||[]),EM=(D.emails||[]);
+const T='https://trello.com/c/';
+const BR={coast:{n:'Coast Outdoors',c:'#32B44A',k:'C'},dck:{n:'Deep Cove Kayak',c:'#1B4F8A',k:'D'}};
+const IC={LS:'✉️',GEN:'✉️',SM:'📱',Email:'✉️',Poster:'🖼️',Web:'🌐'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=s=>pd(s).toLocaleDateString('en-CA',{month:'short',day:'numeric'});
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const now=new Date(),TODAY=ymd(now);
+document.getElementById('upd').textContent=D.updated?'updated '+new Date(D.updated).toLocaleDateString('en-CA',{month:'short',day:'numeric'}):'not synced yet';
+document.getElementById('howsrc').textContent='Last update: '+(D.updated||'never')+'. '+(D.source||'');
+if(MODE==='buzz')document.getElementById('evtag').innerHTML='<span class="ev">Everything view</span>';
+const EV=[];let S={tab:'cal',brand:'all',camp:null,m:new Date(now.getFullYear(),now.getMonth(),1)};
+try{const s=JSON.parse(localStorage.getItem('mp-'+MODE)||'{}');if(s.tab)S.tab=s.tab;if(s.brand)S.brand=s.brand}catch(e){}
+const save=()=>{try{localStorage.setItem('mp-'+MODE,JSON.stringify({tab:S.tab,brand:S.brand}))}catch(e){}};
+const inB=b=>S.brand==='all'||b.includes(S.brand);
+const col=b=>BR[(S.brand!=='all'?S.brand:b[0])].c;
+const items=c=>Object.entries(c.g).flatMap(([g,a])=>a.map(i=>({...i,g,b:i.b||c.b,c})));
+const prog=c=>{const a=items(c);const d=a.filter(i=>i.x).length;return a.length?Math.round(d/a.length*100):0};
+const nextOf=c=>{const a=items(c).filter(i=>!i.x).sort((p,q)=>(p.d||'9')<(q.d||'9')?-1:1);return a[0]};
+const openDeps=()=>[...C.flatMap(c=>c.deps.filter(d=>!d.x).map(d=>({n:c.n,w:d.w,t:d.t}))),...L.filter(i=>i.dep).map(i=>({n:i.t,w:null,t:i.dep}))];
+function deps(){
+ const o=openDeps(),el=document.getElementById('deps');
+ el.className='deps'+(o.length?'':' ok');
+ el.innerHTML=o.length?'<b>⚠ Can’t run until:</b><ul>'+o.map(d=>'<li><b>'+esc(d.n)+'</b> – '+(d.w?esc(d.w)+' to '+esc(d.t):esc(d.t))+'</li>').join('')+'</ul>':'<b>✓</b> Nothing waiting on anyone.';
+}
+function plan(){
+ const qs=[...new Set(C.map(c=>c.q))];
+ document.getElementById('v-plan').innerHTML=qs.map(q=>{
+  const cs=C.filter(c=>c.q===q&&inB(c.b));if(!cs.length)return'';
+  return '<h2>'+esc(q)+'</h2>'+cs.map(c=>{const n=nextOf(c),p=prog(c),od=c.deps.filter(d=>!d.x).length;
+   return '<div class="row"><span class="dot" style="background:'+col(c.b)+'"></span><div><div class="nm">'+esc(c.n)+(od?'<span class="flag" title="Waiting on someone">!</span>':'')+'</div><div class="sub">'+(c.a?fmt(c.a):'No date')+(n?' · next: '+esc(n.t)+(n.d?' ('+fmt(n.d)+')':''):'')+'</div></div><div><div class="bar"><i style="width:'+p+'%"></i></div><div class="pct">'+p+'% done</div></div></div>'}).join('')}).join('');
+}
+function pills(){
+ const cs=C.filter(c=>inB(c.b));
+ document.getElementById('pills').innerHTML=(S.camp?'<button class="clr" data-c="">✕ Clear</button>':'')+'<button data-c="posts" aria-pressed="'+(S.camp==='posts')+'">📱 All posts</button><button data-c="emails" aria-pressed="'+(S.camp==='emails')+'">✉️ All emails</button>'+(MODE==='buzz'?'<button data-c="loose" aria-pressed="'+(S.camp==='loose')+'">🧩 Loose cards</button>':'')+cs.map(c=>'<button data-c="'+esc(c.id)+'" aria-pressed="'+(S.camp===c.id)+'">'+esc(c.n)+'</button>').join('');
+}
+function monthList(){const out=[];for(let k=-1;k<=2;k++){const d=new Date(now.getFullYear(),now.getMonth()+k,1);out.push([d.getFullYear(),d.getMonth()])}
+ const sy=S.m.getFullYear(),sm=S.m.getMonth();if(!out.some(([y,m])=>y===sy&&m===sm)){out.push([sy,sm]);out.sort((a,b)=>a[0]-b[0]||a[1]-b[1])}return out}
+function cal(){
+ pills();
+ const m=S.m,y=m.getFullYear(),mo=m.getMonth();
+ document.getElementById('months').innerHTML=monthList().map(([yy,mm])=>'<button data-y="'+yy+'" data-m="'+mm+'" aria-pressed="'+(yy===y&&mm===mo)+'">'+new Date(yy,mm,1).toLocaleDateString('en-CA',{month:'short',year:'numeric'})+'</button>').join('');
+ let ev=[];
+ for(const c of C){if(S.camp!==c.id)continue;if(!inB(c.b))continue;
+  if(c.a)ev.push({d:c.a,t:c.n,anchor:1,k:BR[S.brand!=='all'?S.brand:c.b[0]].k,ic:'⭐',u:c.u,cap:c.an||'Campaign day'});
+  for(const i of items(c))if(i.d&&inB(i.b))ev.push({d:i.d,t:i.t,x:i.x,k:BR[S.brand!=='all'?S.brand:i.b[0]].k,ic:IC[i.k]||'•',ly:/last year/.test(i.t),u:c.u,cap:c.n+' · '+i.g})}
+ P.forEach((p,n)=>{if(!inB([p.b]))return;if(S.camp!=='posts'&&S.camp!==p.c)return;ev.push({d:p.d,t:p.t,x:!p.s,post:n,sch:p.s,k:BR[p.b].k,ic:'📱'})});
+ EM.forEach((e,n)=>{if(!inB([e.b]))return;if(S.camp!=='emails'&&!e.c.includes(S.camp))return;ev.push({d:e.d,t:e.kind+' '+e.code+' – '+e.n,x:e.st==='sent',sch:e.st!=='sent',em:n,k:BR[e.b].k,ic:'✉️'})});
+ if(S.camp==='loose')for(const i of L)if(i.d&&inB(i.b))ev.push({d:i.d,t:i.t,x:i.x,k:BR[S.brand!=='all'?S.brand:i.b[0]].k,ic:IC[i.k]||'•',u:i.u,cap:'Loose card (not linked to a campaign)'});
+ EV.length=0;
+ const first=new Date(y,mo,1),start=new Date(y,mo,1-((first.getDay()+6)%7));
+ let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>'<div class="wd">'+w+'</div>').join('');
+ for(let k=0;k<42;k++){const d=new Date(start);d.setDate(start.getDate()+k);const s=ymd(d);
+  if(k===35&&d.getMonth()!==mo)break;
+  const es=ev.filter(e=>e.d===s).sort((a,b)=>(b.anchor||0)-(a.anchor||0));
+  h+='<div class="'+(d.getMonth()!==mo?'out ':'')+(s===TODAY?'today':'')+'"><span class="dn">'+d.getDate()+'</span>'+es.map(e=>{EV.push(e);return '<button class="ico '+e.k+(e.anchor?' anchor':'')+(e.x?' done':'')+(e.sch?' sch':'')+(e.ly?' ly':'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.t)+'" aria-label="'+esc(e.t)+'">'+esc(e.ic)+'</button>'}).join('')+'</div>'}
+ document.getElementById('grid').innerHTML=h;
+}
+function cards(){
+ let h=C.filter(c=>inB(c.b)).map(c=>{const p=prog(c),n=nextOf(c),od=c.deps.filter(d=>!d.x);
+  return '<div class="card" style="--c:'+col(c.b)+'"><h3>'+esc(c.n)+'</h3><div class="sub">'+(c.a?fmt(c.a):'No date')+(c.an?' · '+esc(c.an):'')+'</div><div class="bar"><i style="width:'+p+'%"></i></div><div class="pct" style="text-align:left">'+p+'% done</div>'+
+  (od.length?od.map(d=>'<div class="dep">Can’t run until '+esc(d.w)+': '+esc(d.t)+'</div>').join(''):c.deps.length?'<div class="dep ok">✓ All input received</div>':'')+
+  (n?'<div class="nx"><b>Next:</b> '+esc(n.t)+(n.d?' – '+fmt(n.d):'')+'</div>':'<div class="nx" style="color:var(--mut)">No steps on the card yet</div>')+
+  (Object.keys(c.g).length?'<details><summary>All steps</summary>'+Object.entries(c.g).map(([g,a])=>'<div class="grp">'+esc(g)+'</div>'+a.map(i=>'<div class="it'+(i.x?' done':'')+'"><span class="tk"></span><span>'+esc(i.t)+(i.d?' – '+fmt(i.d):'')+'</span></div>').join('')).join('')+(c.deps.length?'<div class="grp">Waiting on</div>'+c.deps.map(d=>'<div class="it'+(d.x?' done':'')+'"><span class="tk"></span><span>'+esc(d.w)+' – '+esc(d.t)+'</span></div>').join(''):'')+'</details>':'')+
+  '<div style="margin-top:8px"><a href="'+T+esc(c.u)+'" target="_blank" rel="noopener">Open in Trello</a></div></div>'}).join('');
+ const lo=L.filter(i=>inB(i.b));
+ if(lo.length)h+='<div class="card" style="--c:#111"><h3>🧩 Loose cards</h3><div class="sub">Not linked to a campaign yet · Everything view only</div>'+lo.map(i=>'<div class="it"><span class="tk"></span><span><a style="all:unset;cursor:pointer;text-decoration:underline" href="'+T+esc(i.u)+'" target="_blank" rel="noopener">'+esc(i.t)+'</a>'+(i.d?' – '+fmt(i.d):'')+(i.dep?' · waiting on: '+esc(i.dep):'')+'</span></div>').join('')+'</div>';
+ document.getElementById('cards').innerHTML=h;
+}
+function render(){
+ for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',b.dataset.t===S.tab);
+ for(const b of document.querySelectorAll('#brands button'))b.setAttribute('aria-pressed',b.dataset.b===S.brand);
+ for(const t of['plan','cal','camp'])document.getElementById('v-'+t).hidden=S.tab!==t;
+ document.getElementById('deps').hidden=S.tab==='cal';document.getElementById('dock').hidden=S.tab!=='cal';
+ deps();plan();cal();cards();save();
+}
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;render()}});
+document.getElementById('brands').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.brand=b.dataset.b;S.camp=null;render()}});
+document.getElementById('tg').addEventListener('click',()=>{const l=document.getElementById('pills'),o=l.hidden;l.hidden=!o;document.getElementById('tg').setAttribute('aria-expanded',o)});
+document.getElementById('pills').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.camp=b.dataset.c||null;
+ const c=C.find(x=>x.id===S.camp);if(c&&c.a){const d=pd(c.a);S.m=new Date(d.getFullYear(),d.getMonth(),1)}render()});
+document.getElementById('months').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.m=new Date(+b.dataset.y,+b.dataset.m,1);render()}});
+const scrim=document.getElementById('scrim');
+const day=s=>esc(pd(s).toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'}));
+document.getElementById('grid').addEventListener('click',e=>{const b=e.target.closest('button[data-e]');if(!b)return;const v=EV[+b.dataset.e];const pc=document.getElementById('pcard');
+ if(v.em!=null){const m=EM[v.em];
+  pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>✉️ '+esc(m.kind)+' '+esc(m.code)+' – '+esc(m.n)+'</h2><div class="meta">'+(m.st==='sent'?'Sent ':m.st==='scheduled'?'Scheduled for ':'Draft for ')+day(m.d)+' · '+esc(BR[m.b].n)+' Newsletter</div><div class="lk">'+(m.pub?'<a href="'+esc(m.pub)+'" target="_blank" rel="noopener">View email</a>':'')+'<a class="o" href="'+esc(m.u)+'" target="_blank" rel="noopener">Mailchimp</a></div>';}
+ else if(v.post!=null){const p=P[v.post];
+  const med=p.img?(/\.(mp4|mov|webm)(\?|$)/i.test(p.img)?'<video class="media" src="'+esc(p.img)+'" controls playsinline preload="metadata"></video>':'<img class="media" src="'+esc(p.img)+'" alt="" loading="lazy">'):'';
+  pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>'+(p.s?'Scheduled for ':'Posted ')+day(p.d)+(p.at?' · '+esc(p.at):'')+'</h2><div class="meta">'+esc(BR[p.b].n)+' · '+(p.s?'queued in':'via')+' the Social Planner</div>'+med+'<div class="cap">'+esc(p.cap)+'</div><div class="lk">'+p.l.map(l=>'<a href="'+esc(l[1])+'" target="_blank" rel="noopener">Open on '+esc(l[0])+'</a>').join('')+'</div>';}
+ else pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>'+esc(v.ic)+' '+esc(v.t)+'</h2><div class="meta">'+day(v.d)+' · '+esc(v.cap)+'</div><div class="cap">'+(v.anchor?'':(v.x?'✓ Done (ticked in Trello)':'Not done yet'))+'</div><div class="lk"><a href="'+T+esc(v.u)+'" target="_blank" rel="noopener">Open in Trello</a></div>';
+ scrim.classList.add('show')});
+scrim.addEventListener('click',e=>{if(e.target===scrim||e.target.closest('.x')){scrim.classList.remove('show');const vd=scrim.querySelector('video');if(vd)vd.pause()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')scrim.classList.remove('show')});
+render();
+})();
+</script></body></html>
