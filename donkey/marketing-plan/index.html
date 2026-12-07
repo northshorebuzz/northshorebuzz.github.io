@@ -86,6 +86,9 @@ h1{font-size:26px;font-weight:800;margin:0}
 .grid .wd{min-height:0;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;padding:8px;background:#fafafa}
 .grid .out{background:#fcfcfc}.grid .out .dn{color:#d1d5db}
 .grid .today{background:#fffbea}.today .dn{color:#111}
+.grid>div{position:relative}
+.sty{position:absolute;left:6px;right:6px;bottom:5px;display:flex;flex-direction:column;gap:3px}
+.st{border:1.5px solid var(--bc,#32B44A);background:#fff;color:#111;border-radius:6px;font:700 10px/1 'Open Sans';padding:4px 6px;text-align:center;cursor:pointer}.st:hover{background:#f3f4f6}.st.C{--bc:#32B44A}.st.D{--bc:#1B4F8A}.st.stm{border-style:dashed;color:#6b7280}
 .dn{font-size:12px;font-weight:700;color:#9ca3af;flex-basis:100%}
 .ico{position:relative;width:44px;height:44px;border-radius:12px;border:2px solid var(--bc);background:#fff;display:grid;place-items:center;font-size:22px;line-height:1;cursor:pointer;padding:0;transition:transform .1s}
 .ico:hover{transform:translateY(-2px)}
@@ -194,7 +197,7 @@ const tkBtn=(o,c)=>{if(MODE!=='buzz'||!PANEL||!o.ci||!c.card)return '<span class
 let SET={};try{const r=await fetch('/settings',{cache:'no-store'});SET=await r.json()||{}}catch(e){}
 let HS=new Set(D.hidden||[]);try{const r=await fetch('/hidden',{cache:'no-store'});(await r.json()).forEach(x=>HS.add(x))}catch(e){}
 const off=c=>HS.has(c.id);
-const C=(D.campaigns||[]).filter(c=>MODE==='buzz'||!off(c)),L=MODE==='buzz'?(D.loose||[]):[],P=(D.posts||[]),EM=(D.emails||[]);
+const C=(D.campaigns||[]).filter(c=>MODE==='buzz'||!off(c)),L=MODE==='buzz'?(D.loose||[]):[],P=(D.posts||[]),ST=(D.stories||[]),EM=(D.emails||[]);
 const T='https://trello.com/c/';
 const BR={coast:{n:'Coast Outdoors',c:'#32B44A',k:'C'},dck:{n:'Deep Cove Kayak',c:'#1B4F8A',k:'D'}};
 const IC={LS:'✉️',GEN:'✉️',SM:'📱',Email:'✉️',Poster:'🖼️',Web:'🌐'};
@@ -274,7 +277,9 @@ function cal(){
  for(let k=0;k<42;k++){const d=new Date(start);d.setDate(start.getDate()+k);const s=ymd(d);
   if(k===35&&d.getMonth()!==mo)break;
   const es=ev.filter(e=>e.d===s).sort((a,b)=>(b.anchor||0)-(a.anchor||0));
-  h+='<div class="'+(d.getMonth()!==mo?'out ':'')+(s===TODAY?'today':'')+'"><span class="dn">'+d.getDate()+'</span>'+es.map(e=>{EV.push(e);if(e.kind)return '<button class="tag '+e.k+' '+e.kind+(e.pos||'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.lab)+'">'+esc(e.lab)+(e.bu?'<span class="bu">(build up)</span>':'')+'</button>';return '<button class="ico '+e.k+(e.em!=null?' em':'')+(e.post!=null&&e.img?' post':'')+(e.anchor?' anchor':'')+(e.x?' done':'')+(e.sch?' sch':'')+(e.ly?' ly':'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.t)+'" aria-label="'+esc(e.t)+'">'+(e.post!=null&&e.img?'<span class="th"'+(/\.(mp4|mov|webm)(\?|$)/i.test(e.img)?'><video src="'+esc(e.img)+'#t=0.5" muted playsinline preload="metadata"></video>':' style="background-image:url(\''+esc(e.img)+'\')">')+'</span><span class="lbl">S/M</span>':esc(e.ic))+'</button>'}).join('')+'</div>'}
+  const sts=S.camp==='posts'?ST.map((x,n)=>[x,n]).filter(([x])=>x.d===s&&inB([x.b])):[],sh=sts.slice(0,sts.length>4?3:4);
+  const stH=sts.length?'<div class="sty">'+sh.map(([x,n])=>'<button class="st '+BR[x.b].k+'" data-st="'+n+'" title="'+esc(x.re?'Story · reshared from @'+x.re.user:'Story')+'">'+(x.re?'↻ ':'')+'Story</button>').join('')+(sts.length>sh.length?'<button class="st stm" data-st="'+sts[sh.length][1]+'">+'+(sts.length-sh.length)+' more</button>':'')+'</div>':'';
+  h+='<div class="'+(d.getMonth()!==mo?'out ':'')+(s===TODAY?'today':'')+'"'+(sts.length?' style="padding-bottom:'+(12+Math.min(sts.length,4)*26)+'px"':'')+'><span class="dn">'+d.getDate()+'</span>'+es.map(e=>{EV.push(e);if(e.kind)return '<button class="tag '+e.k+' '+e.kind+(e.pos||'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.lab)+'">'+esc(e.lab)+(e.bu?'<span class="bu">(build up)</span>':'')+'</button>';return '<button class="ico '+e.k+(e.em!=null?' em':'')+(e.post!=null&&e.img?' post':'')+(e.anchor?' anchor':'')+(e.x?' done':'')+(e.sch?' sch':'')+(e.ly?' ly':'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.t)+'" aria-label="'+esc(e.t)+'">'+(e.post!=null&&e.img?'<span class="th"'+(/\.(mp4|mov|webm)(\?|$)/i.test(e.img)?'><video src="'+esc(e.img)+'#t=0.5" muted playsinline preload="metadata"></video>':' style="background-image:url(\''+esc(e.img)+'\')">')+'</span><span class="lbl">S/M</span>':esc(e.ic))+'</button>'}).join('')+stH+'</div>'}
  document.getElementById('grid').innerHTML=h;
 }
 function cardHTML(c){const p=prog(c),n=nextOf(c),od=c.deps.filter(d=>!d.x);
@@ -350,7 +355,13 @@ document.getElementById('pills').addEventListener('click',async e=>{const ed=e.t
 document.getElementById('months').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.m=new Date(+b.dataset.y,+b.dataset.m,1);render()}});
 const scrim=document.getElementById('scrim');
 const day=s=>esc(pd(s).toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'}));
-document.getElementById('grid').addEventListener('click',e=>{const b=e.target.closest('button[data-e]');if(!b)return;const v=EV[+b.dataset.e];if(v.kind){S.camp=S.camp===v.cid?null:v.cid;render();return}const pc=document.getElementById('pcard');pc.classList.remove('wide','pst');
+function storyCard(n){const x=ST[n],pc=document.getElementById('pcard');pc.classList.remove('wide');pc.classList.add('pst');
+ const day1=ST.map((y,i)=>[y,i]).filter(([y])=>y.d===x.d&&inB([y.b])&&S.camp==='posts').map(([,i])=>i),pos=day1.indexOf(n);
+ const med=x.img?(/\.(mp4|mov|webm)(\?|$)/i.test(x.img)?'<video class="media" src="'+esc(x.img)+'" controls playsinline autoplay muted></video>':'<img class="media" src="'+esc(x.img)+'" alt="">'):'<div class="cap">No picture saved for this story.</div>';
+ pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>Story · '+day(x.d)+(x.at?' · '+esc(x.at):'')+'</h2><div class="meta">'+esc(BR[x.b].n)+' Instagram'+(day1.length>1?' · '+(pos+1)+' of '+day1.length:'')+'</div>'+(x.re?'<div class="cap">↻ Reshared from <a href="'+esc(x.re.url||('https://instagram.com/'+x.re.user))+'" target="_blank" rel="noopener">@'+esc(x.re.user)+'</a></div>':'')+med+((x.m||[]).length?'<div class="cap">Mentions: '+x.m.map(u=>'@'+esc(u)).join(', ')+'</div>':'')+(x.link?'<div class="cap">Link: <a href="'+esc(x.link)+'" target="_blank" rel="noopener">'+esc(x.link)+'</a></div>':'')+(day1.length>1?'<div class="lk">'+(pos>0?'<a href="#" class="o" data-stn="'+day1[pos-1]+'">‹ Previous</a>':'')+(pos<day1.length-1?'<a href="#" data-stn="'+day1[pos+1]+'">Next ›</a>':'')+'</div>':'');
+ scrim.classList.add('show')}
+document.getElementById('grid').addEventListener('click',e=>{const sb=e.target.closest('button[data-st]');if(sb){storyCard(+sb.dataset.st);return}
+ const b=e.target.closest('button[data-e]');if(!b)return;const v=EV[+b.dataset.e];if(v.kind){S.camp=S.camp===v.cid?null:v.cid;render();return}const pc=document.getElementById('pcard');pc.classList.remove('wide','pst');
  if(v.em!=null){const m=EM[v.em];
   pc.classList.add('wide');pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>✉️ '+esc(m.kind)+' '+esc(m.code)+' – '+esc(m.n)+'</h2><div class="meta">'+(m.st==='sent'?'Sent ':m.st==='scheduled'?'Scheduled for ':'Draft for ')+day(m.d)+' · '+esc(BR[m.b].n)+' Newsletter</div>'+(m.pub?'<div class="mailw"><iframe class="mail" src="'+esc(m.pub)+'" title="Email preview" loading="lazy" referrerpolicy="no-referrer"></iframe></div>':'<div class="cap">No preview link for this email.</div>')+'<div class="lk">'+(m.pub?'<a href="'+esc(m.pub)+'" target="_blank" rel="noopener">Open in new tab</a>':'')+'<a class="o" href="'+esc(m.u)+'" target="_blank" rel="noopener">Mailchimp</a></div>';}
  else if(v.post!=null){const p=P[v.post];pc.classList.add('pst');
@@ -358,7 +369,8 @@ document.getElementById('grid').addEventListener('click',e=>{const b=e.target.cl
   pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>'+(p.s?'Scheduled for ':'Posted ')+day(p.d)+(p.at?' · '+esc(p.at):'')+'</h2><div class="meta">'+esc(BR[p.b].n)+' · '+(p.s?'queued in':'via')+' the Social Planner</div>'+med+'<div class="cap">'+esc(p.cap)+'</div><div class="lk">'+p.l.map(l=>'<a href="'+esc(l[1])+'" target="_blank" rel="noopener">Open on '+esc(l[0])+'</a>').join('')+'</div>';}
  else pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>'+esc(v.kind?v.lab:v.ic+' '+v.t)+'</h2><div class="meta">'+day(v.d)+' · '+esc(v.cap)+'</div><div class="cap">'+(v.anchor?'':(v.x?'✓ Done (ticked in Trello)':'Not done yet'))+'</div><div class="lk">'+(v.anchor&&S.camp!==v.cid?'<a href="#" data-show="'+esc(v.cid)+'">Show this campaign</a><a class="o"':'<a')+' href="'+T+esc(v.u)+'" target="_blank" rel="noopener">Open in Trello</a></div>';
  scrim.classList.add('show');const w=pc.querySelector('.mailw'),fr=pc.querySelector('.mail');if(w&&fr){const k=Math.min(1,w.clientWidth/680);fr.style.transform='scale('+k+')';fr.style.height=(w.clientHeight/k)+'px'}});
-scrim.addEventListener('click',async e=>{const svb=e.target.closest('[data-save]');
+scrim.addEventListener('click',async e=>{const sn=e.target.closest('[data-stn]');if(sn){e.preventDefault();storyCard(+sn.dataset.stn);return}
+const svb=e.target.closest('[data-save]');
  if(svb){const g=id=>document.getElementById(id).value.trim();svb.disabled=true;svb.textContent='Saving…';
   try{const r=await fetch(location.pathname.replace(/\/+$/,'')+'/override',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:svb.dataset.save,start:g('f-start'),goal_day:g('f-goal'),end:g('f-end'),goal:g('f-gtext')})});if(!r.ok)throw 0;location.reload()}
   catch(err){svb.disabled=false;svb.textContent='Couldn’t save. Try again'}return}
