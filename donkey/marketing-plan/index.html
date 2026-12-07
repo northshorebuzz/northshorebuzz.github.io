@@ -21,6 +21,8 @@ h1{font-size:26px;font-weight:800;margin:0}
 #brands button[data-b=coast][aria-pressed=true]{background:var(--coast)}
 #brands button[data-b=dck][aria-pressed=true]{background:var(--dck)}
 .note{font-size:12px;color:var(--mut)}
+.rt{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#types[hidden]{display:none}
 .ev{display:inline-block;background:#111;color:#fff;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:700;margin-left:6px;vertical-align:middle}
 .deps{border-radius:14px;padding:12px 16px;margin-bottom:14px;background:#FEF3C7;border:1px solid #fcd34d;color:#78350f}
 .deps b{color:#B45309}.deps ul{margin:6px 0 0;padding-left:18px}
@@ -130,7 +132,8 @@ summary::after{content:"⌄";color:var(--mut)}details[open] summary::after{conte
 <h1>Marketing Plan</h1><div class="sub">Coast Outdoors &amp; Deep Cove Kayak · <span class="note" id="upd"></span><span id="evtag"></span></div>
 <div class="top">
   <div class="seg" id="tabs"><button data-t="cal">Calendar</button><button data-t="plan">Plan</button><button data-t="camp">Campaigns</button></div>
-  <div class="seg" id="brands"><button data-b="all">Both</button><button data-b="coast">Coast Outdoors</button><button data-b="dck">Deep Cove Kayak</button></div>
+  <div class="rt"><div class="seg" id="brands"><button data-b="all">Both</button><button data-b="coast">Coast Outdoors</button><button data-b="dck">Deep Cove Kayak</button></div>
+  <div class="seg" id="types"><button data-y="emails">✉️ Emails</button><button data-y="posts">📱 Posts</button></div></div>
 </div>
 <div id="deps"></div>
 <section id="v-cal" hidden><div class="months" id="months"></div><div class="grid" id="grid"></div></section>
@@ -202,7 +205,7 @@ function plan(){
 }
 function pills(){
  const cs=C.filter(c=>inB(c.b));
- document.getElementById('pills').innerHTML=(S.camp?'<button class="clr" data-c="">✕ Clear</button>':'')+'<button data-c="posts" aria-pressed="'+(S.camp==='posts')+'">📱 All posts</button><button data-c="emails" aria-pressed="'+(S.camp==='emails')+'">✉️ All emails</button>'+(MODE==='buzz'?'<button data-c="loose" aria-pressed="'+(S.camp==='loose')+'">🧩 Loose cards</button>':'')+(MODE==='buzz'?prows(cs.filter(c=>!off(c)))+(cs.some(off)?'<div class="hdl">Hidden from team</div>'+prows(cs.filter(off)):''):cs.map(c=>'<button data-c="'+esc(c.id)+'" aria-pressed="'+(S.camp===c.id)+'">'+esc(c.n)+'</button>').join(''));
+ document.getElementById('pills').innerHTML=(S.camp?'<button class="clr" data-c="">✕ Clear</button>':'')+(MODE==='buzz'?'<button data-c="loose" aria-pressed="'+(S.camp==='loose')+'">🧩 Loose cards</button>':'')+(MODE==='buzz'?prows(cs.filter(c=>!off(c)))+(cs.some(off)?'<div class="hdl">Hidden from team</div>'+prows(cs.filter(off)):''):cs.map(c=>'<button data-c="'+esc(c.id)+'" aria-pressed="'+(S.camp===c.id)+'">'+esc(c.n)+'</button>').join(''));
 }
 function prows(a){return a.map(c=>'<div class="prow'+(off(c)?' off':'')+'"><button data-c="'+esc(c.id)+'" aria-pressed="'+(S.camp===c.id)+'">'+esc(c.n)+'</button><button class="hd" data-ed="'+esc(c.id)+'" title="Set dates" aria-label="Set dates for '+esc(c.n)+'">📅</button><button class="hd" data-h="'+esc(c.id)+'" title="'+(off(c)?'Show again':'Hide')+'" aria-label="'+(off(c)?'Show '+esc(c.n)+' again':'Hide '+esc(c.n))+'">'+(off(c)?'🙈':'👁')+'</button></div>').join('')}
 function monthList(){const out=[];for(let k=-1;k<=2;k++){const d=new Date(now.getFullYear(),now.getMonth()+k,1);out.push([d.getFullYear(),d.getMonth()])}
@@ -256,6 +259,8 @@ function cards(){
 function render(){
  for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',b.dataset.t===S.tab);
  for(const b of document.querySelectorAll('#brands button'))b.setAttribute('aria-pressed',b.dataset.b===S.brand);
+ for(const b of document.querySelectorAll('#types button'))b.setAttribute('aria-pressed',b.dataset.y===S.camp);
+ document.getElementById('types').hidden=S.tab!=='cal';
  document.getElementById('side').onclick=async e=>{if(e.target.closest('.sx')){S.camp=null;render();return}
  const mk=e.target.closest('[data-mk]');if(mk){S.mk=S.camp+':'+mk.dataset.mk;render();const ta=document.getElementById('mk-note');if(ta)ta.focus();return}
  const sn=e.target.closest('[data-snd]');if(sn){const c=C.find(x=>x.id===S.camp),d=c.deps[+sn.dataset.snd],note=(document.getElementById('mk-note').value||'').trim();
@@ -280,7 +285,8 @@ function render(){
  PANEL=false;
 }
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;render()}});
-document.getElementById('brands').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.brand=b.dataset.b;S.camp=null;render()}});
+document.getElementById('brands').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.brand=b.dataset.b;if(!['emails','posts'].includes(S.camp))S.camp=null;render()}});
+document.getElementById('types').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.camp=S.camp===b.dataset.y?null:b.dataset.y;render()}});
 document.getElementById('tg').addEventListener('click',()=>{const l=document.getElementById('pills'),o=l.hidden;l.hidden=!o;document.getElementById('tg').setAttribute('aria-expanded',o)});
 document.getElementById('pills').addEventListener('click',async e=>{const ed=e.target.closest('button[data-ed]');
  if(ed){const c=C.find(x=>x.id===ed.dataset.ed),pc=document.getElementById('pcard');pc.classList.remove('wide');
