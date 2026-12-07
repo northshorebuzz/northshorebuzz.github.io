@@ -62,6 +62,8 @@ h1{font-size:26px;font-weight:800;margin:0}
 .pcard .lk{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .pcard .lk a{background:#111;color:#fff;text-decoration:none;padding:9px 14px;border-radius:10px;font-weight:700;font-size:13px}
 .pcard .lk a.o{background:#fff;color:#111;border:1.5px solid #111}
+.pcard.wide{max-width:760px}
+.pcard .mail{margin-top:12px;width:100%;height:68vh;border:1px solid var(--line);border-radius:12px;background:#fafafa;display:block}
 .plan h2{font-size:15px;font-weight:800;margin:22px 0 6px}
 .row{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .dot{width:12px;height:12px;border-radius:50%}
@@ -200,9 +202,9 @@ document.getElementById('pills').addEventListener('click',e=>{const b=e.target.c
 document.getElementById('months').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.m=new Date(+b.dataset.y,+b.dataset.m,1);render()}});
 const scrim=document.getElementById('scrim');
 const day=s=>esc(pd(s).toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'}));
-document.getElementById('grid').addEventListener('click',e=>{const b=e.target.closest('button[data-e]');if(!b)return;const v=EV[+b.dataset.e];const pc=document.getElementById('pcard');
+document.getElementById('grid').addEventListener('click',e=>{const b=e.target.closest('button[data-e]');if(!b)return;const v=EV[+b.dataset.e];const pc=document.getElementById('pcard');pc.classList.remove('wide');
  if(v.em!=null){const m=EM[v.em];
-  pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>✉️ '+esc(m.kind)+' '+esc(m.code)+' – '+esc(m.n)+'</h2><div class="meta">'+(m.st==='sent'?'Sent ':m.st==='scheduled'?'Scheduled for ':'Draft for ')+day(m.d)+' · '+esc(BR[m.b].n)+' Newsletter</div><div class="lk">'+(m.pub?'<a href="'+esc(m.pub)+'" target="_blank" rel="noopener">View email</a>':'')+'<a class="o" href="'+esc(m.u)+'" target="_blank" rel="noopener">Mailchimp</a></div>';}
+  pc.classList.add('wide');pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>✉️ '+esc(m.kind)+' '+esc(m.code)+' – '+esc(m.n)+'</h2><div class="meta">'+(m.st==='sent'?'Sent ':m.st==='scheduled'?'Scheduled for ':'Draft for ')+day(m.d)+' · '+esc(BR[m.b].n)+' Newsletter</div>'+(m.pub?'<iframe class="mail" src="'+esc(m.pub)+'" title="Email preview" loading="lazy" referrerpolicy="no-referrer"></iframe>':'<div class="cap">No preview link for this email.</div>')+'<div class="lk">'+(m.pub?'<a href="'+esc(m.pub)+'" target="_blank" rel="noopener">Open in new tab</a>':'')+'<a class="o" href="'+esc(m.u)+'" target="_blank" rel="noopener">Mailchimp</a></div>';}
  else if(v.post!=null){const p=P[v.post];
   const med=p.img?(/\.(mp4|mov|webm)(\?|$)/i.test(p.img)?'<video class="media" src="'+esc(p.img)+'" controls playsinline preload="metadata"></video>':'<img class="media" src="'+esc(p.img)+'" alt="" loading="lazy">'):'';
   pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>'+(p.s?'Scheduled for ':'Posted ')+day(p.d)+(p.at?' · '+esc(p.at):'')+'</h2><div class="meta">'+esc(BR[p.b].n)+' · '+(p.s?'queued in':'via')+' the Social Planner</div>'+med+'<div class="cap">'+esc(p.cap)+'</div><div class="lk">'+p.l.map(l=>'<a href="'+esc(l[1])+'" target="_blank" rel="noopener">Open on '+esc(l[0])+'</a>').join('')+'</div>';}
