@@ -5,16 +5,27 @@
    "start": "2026-11-26",
    "goal_day": "2026-12-25",
    "goal": "Most gift sales by Christmas Day",
-   "aliases": ["Gift Guide", "Top 10 Gifts", "CoastGiftGuide"],
-   "cards": ["IpqideYL"],
+   "aliases": [
+    "Gift Guide",
+    "Top 10 Gifts",
+    "CoastGiftGuide"
+   ],
+   "cards": [
+    "IpqideYL"
+   ],
    "set_by": "Buzz, Dec 7, 2026"
   },
   "gggg": {
    "goal_day": "2026-12-25",
    "end": "2026-12-31",
    "goal": "Gift card sales by Christmas; promo runs to Dec 31",
-   "aliases": ["GGGG", "Give a Gift"],
-   "cards": ["fkPivLl3"],
+   "aliases": [
+    "GGGG",
+    "Give a Gift"
+   ],
+   "cards": [
+    "fkPivLl3"
+   ],
    "set_by": "Buzz, Dec 7, 2026"
   },
   "box": {
@@ -22,13 +33,72 @@
    "goal_day": "2026-12-26",
    "end": "2027-01-03",
    "goal": "Boxing Week sale, Dec 26 to Jan 3",
-   "aliases": ["Boxing Day", "Boxing Week"],
-   "cards": ["ofCgcY3d"],
+   "aliases": [
+    "Boxing Day",
+    "Boxing Week"
+   ],
+   "cards": [
+    "ofCgcY3d"
+   ],
    "set_by": "Buzz, Dec 7, 2026"
   },
   "sp": {
-   "aliases": ["SeasonPass", "Season Pass", "Early Bird"],
-   "cards": ["p4eafG0N"]
+   "aliases": [
+    "SeasonPass",
+    "Season Pass",
+    "Early Bird"
+   ],
+   "cards": [
+    "p4eafG0N"
+   ]
+  },
+  "peng": {
+   "goal_day": "2027-01-01",
+   "goal": "Penguin Plunge on New Year's Day (best guess: card has no date; last year's posts ran Dec 28 + Dec 30)",
+   "aliases": [
+    "Penguin Plunge",
+    "Plunge"
+   ],
+   "cards": [
+    "Mm8ABkuG"
+   ],
+   "set_by": "Claude from the Trello card, Dec 7 (guess, check)"
+  },
+  "nordic": {
+   "goal_day": "2027-01-23",
+   "goal": "Nordic Demo Day at Cypress, Sat Jan 23",
+   "aliases": [
+    "Nordic Demo",
+    "Demo Day",
+    "Cypress demo"
+   ],
+   "cards": [
+    "vYYqQ34A"
+   ],
+   "set_by": "Claude from the Trello card, Dec 7"
+  },
+  "pre": {
+   "start": "2026-09-24",
+   "goal": "End-of-line ski sale, on since Sept 24 while stock lasts; no end date on the card",
+   "aliases": [
+    "Pre-season",
+    "Preseason ski sale"
+   ],
+   "cards": [
+    "SH641UvF"
+   ],
+   "set_by": "Claude from the Trello card, Dec 7"
+  },
+  "arts": {
+   "goal": "Winter sponsorship donations (3x 3-day Nordic Sky Cards, JBK kayak cards); no event date on the card",
+   "aliases": [
+    "Arts & Crafts",
+    "Sky cards"
+   ],
+   "cards": [
+    "rYpWKeZg"
+   ],
+   "set_by": "Claude from the Trello card, Dec 7"
   }
  }
 }
