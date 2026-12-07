@@ -54,7 +54,7 @@
   },
   "peng": {
    "goal_day": "2027-01-01",
-   "goal": "Penguin Plunge on New Year's Day (best guess: card has no date; last year's posts ran Dec 28 + Dec 30)",
+   "goal": "Penguin Plunge on New Year's Day",
    "aliases": [
     "Penguin Plunge",
     "Plunge"
@@ -62,7 +62,7 @@
    "cards": [
     "Mm8ABkuG"
    ],
-   "set_by": "Claude from the Trello card, Dec 7 (guess, check)"
+   "set_by": "Buzz, Dec 7, 2026"
   },
   "nordic": {
    "goal_day": "2027-01-23",
