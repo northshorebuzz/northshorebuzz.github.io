@@ -38,6 +38,13 @@ h1{font-size:26px;font-weight:800;margin:0}
 .dock .prow.off button[data-c]{opacity:.45}
 .dock .hdl{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mut);margin:6px 2px 0}
 .off-row{opacity:.45}
+.tag{flex-basis:100%;text-align:left;border:0;border-radius:8px;padding:5px 8px;font:700 12px 'Open Sans';color:#fff;background:var(--bc);line-height:1.3;cursor:pointer}
+.tag.C{--bc:var(--coast)}.tag.D{--bc:var(--dck)}
+.tag.start,.tag.end{background:#fff;color:var(--bc);border:1.5px solid var(--bc);padding:4px 7px}
+.fm label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:12px 0 4px}
+.fm input{width:100%;font:14px 'Open Sans';padding:9px 10px;border:1.5px solid var(--line);border-radius:10px}
+.fm .row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.fm button.sv{margin-top:16px;border:0;background:#111;color:#fff;padding:10px 16px;border-radius:10px;font:700 13px 'Open Sans'}
 @media(max-width:760px){.dock{top:auto;bottom:16px;transform:none}}
 .months{display:flex;gap:6px;justify-content:center;margin:0 0 12px;flex-wrap:wrap}
 .months button{border:0;background:#f3f4f6;padding:8px 14px;border-radius:10px;font:700 13px 'Open Sans';min-height:36px}
@@ -121,12 +128,13 @@ summary::after{content:"⌄";color:var(--mut)}details[open] summary::after{conte
 const MODE=window.MP_MODE==='buzz'?'buzz':'team';
 let D;
 try{const r=await fetch('/data.json',{cache:'no-store'});D=await r.json()}catch(e){document.querySelector('.wrap').insertAdjacentHTML('beforeend','<div class="err">Couldn’t load the plan data. Try again in a minute.</div>');return}
-let R={};try{const r=await fetch('/campaigns.json',{cache:'no-store'});R=(await r.json()).campaigns||{}}catch(e){}
-for(const c of (D.campaigns||[])){const o=R[c.id];if(!o)continue;
- if(o.goal_day){c.a=o.goal_day;c.set=1}
- const f2=x=>{const[y,m,d]=x.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-CA',{month:'short',day:'numeric'})};const bits=[];if(o.start)bits.push('starts '+f2(o.start));if(o.end)bits.push('ends '+f2(o.end));
- if(o.goal||bits.length)c.an=[o.goal,bits.length?'('+bits.join(', ')+')':''].filter(Boolean).join(' ');
- c.start=o.start||null;c.end=o.end||null;c.by=o.set_by||'';if(o.goal_day&&c.by)c.an=(c.an||'')+' · set by '+c.by;if(o.cards&&o.cards.length)c.u=o.cards[0]}
+let R={},O={};try{const r=await fetch('/campaigns.json',{cache:'no-store'});R=(await r.json()).campaigns||{}}catch(e){}
+try{const r=await fetch('/overrides',{cache:'no-store'});O=await r.json()||{}}catch(e){}
+const f2=x=>{const[y,m,d]=x.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-CA',{month:'short',day:'numeric'})};
+const apply=(c,o)=>{if(!o)return;if(o.goal_day)c.a=o.goal_day;if(o.start)c.start=o.start;if(o.end)c.end=o.end;if(o.goal)c.goal=o.goal;if(o.set_by)c.by=o.set_by;if(o.cards&&o.cards.length)c.u=o.cards[0]};
+for(const c of (D.campaigns||[])){c.trelloDay=c.a;apply(c,R[c.id]);apply(c,O[c.id]);
+ if(R[c.id]||O[c.id]){const bits=[];if(c.start)bits.push('starts '+f2(c.start));if(c.end)bits.push('ends '+f2(c.end));
+  c.an=[c.goal,bits.length?'('+bits.join(', ')+')':'',c.by?'· set by '+c.by:''].filter(Boolean).join(' ')}}
 let HS=new Set(D.hidden||[]);try{const r=await fetch('/hidden',{cache:'no-store'});(await r.json()).forEach(x=>HS.add(x))}catch(e){}
 const off=c=>HS.has(c.id);
 const C=(D.campaigns||[]).filter(c=>MODE==='buzz'||!off(c)),L=MODE==='buzz'?(D.loose||[]):[],P=(D.posts||[]),EM=(D.emails||[]);
@@ -166,7 +174,7 @@ function pills(){
  const cs=C.filter(c=>inB(c.b));
  document.getElementById('pills').innerHTML=(S.camp?'<button class="clr" data-c="">✕ Clear</button>':'')+'<button data-c="posts" aria-pressed="'+(S.camp==='posts')+'">📱 All posts</button><button data-c="emails" aria-pressed="'+(S.camp==='emails')+'">✉️ All emails</button>'+(MODE==='buzz'?'<button data-c="loose" aria-pressed="'+(S.camp==='loose')+'">🧩 Loose cards</button>':'')+(MODE==='buzz'?prows(cs.filter(c=>!off(c)))+(cs.some(off)?'<div class="hdl">Hidden from team</div>'+prows(cs.filter(off)):''):cs.map(c=>'<button data-c="'+esc(c.id)+'" aria-pressed="'+(S.camp===c.id)+'">'+esc(c.n)+'</button>').join(''));
 }
-function prows(a){return a.map(c=>'<div class="prow'+(off(c)?' off':'')+'"><button data-c="'+esc(c.id)+'" aria-pressed="'+(S.camp===c.id)+'">'+esc(c.n)+'</button><button class="hd" data-h="'+esc(c.id)+'" title="'+(off(c)?'Show again':'Hide')+'" aria-label="'+(off(c)?'Show '+esc(c.n)+' again':'Hide '+esc(c.n))+'">'+(off(c)?'🙈':'👁')+'</button></div>').join('')}
+function prows(a){return a.map(c=>'<div class="prow'+(off(c)?' off':'')+'"><button data-c="'+esc(c.id)+'" aria-pressed="'+(S.camp===c.id)+'">'+esc(c.n)+'</button><button class="hd" data-ed="'+esc(c.id)+'" title="Set dates" aria-label="Set dates for '+esc(c.n)+'">📅</button><button class="hd" data-h="'+esc(c.id)+'" title="'+(off(c)?'Show again':'Hide')+'" aria-label="'+(off(c)?'Show '+esc(c.n)+' again':'Hide '+esc(c.n))+'">'+(off(c)?'🙈':'👁')+'</button></div>').join('')}
 function monthList(){const out=[];for(let k=-1;k<=2;k++){const d=new Date(now.getFullYear(),now.getMonth()+k,1);out.push([d.getFullYear(),d.getMonth()])}
  const sy=S.m.getFullYear(),sm=S.m.getMonth();if(!out.some(([y,m])=>y===sy&&m===sm)){out.push([sy,sm]);out.sort((a,b)=>a[0]-b[0]||a[1]-b[1])}return out}
 function cal(){
@@ -176,7 +184,10 @@ function cal(){
  let ev=[];
  // Campaign days (⭐) always show; one campaign picked = only its star
  for(const c of C){if(!c.a||!inB(c.b))continue;if(C.some(x=>x.id===S.camp)&&S.camp!==c.id)continue;if(off(c)&&S.camp!==c.id)continue;
-  ev.push({d:c.a,t:c.n,anchor:1,cid:c.id,k:BR[S.brand!=='all'?S.brand:c.b[0]].k,ic:'⭐',u:c.u,cap:c.an||'Campaign day'})}
+  const k=BR[S.brand!=='all'?S.brand:c.b[0]].k,base={t:c.n,anchor:1,cid:c.id,k,ic:'🎯',u:c.u,cap:c.an||'Goal day'};
+  ev.push({...base,d:c.a,kind:'goal',lab:'🎯 '+c.n});
+  if(c.start&&c.start!==c.a)ev.push({...base,d:c.start,kind:'start',lab:'▶ '+c.n+' starts'});
+  if(c.end&&c.end!==c.a)ev.push({...base,d:c.end,kind:'end',lab:'⏹ '+c.n+' ends'})}
  for(const c of C){if(S.camp!==c.id)continue;if(!inB(c.b))continue;
   for(const i of items(c))if(i.d&&inB(i.b))ev.push({d:i.d,t:i.t,x:i.x,k:BR[S.brand!=='all'?S.brand:i.b[0]].k,ic:IC[i.k]||'•',ly:/last year/.test(i.t),u:c.u,cap:c.n+' · '+i.g})}
  P.forEach((p,n)=>{if(!inB([p.b]))return;if(S.camp!=='posts'&&S.camp!==p.c)return;ev.push({d:p.d,t:p.t,x:!p.s,post:n,sch:p.s,k:BR[p.b].k,ic:'📱'})});
@@ -188,7 +199,7 @@ function cal(){
  for(let k=0;k<42;k++){const d=new Date(start);d.setDate(start.getDate()+k);const s=ymd(d);
   if(k===35&&d.getMonth()!==mo)break;
   const es=ev.filter(e=>e.d===s).sort((a,b)=>(b.anchor||0)-(a.anchor||0));
-  h+='<div class="'+(d.getMonth()!==mo?'out ':'')+(s===TODAY?'today':'')+'"><span class="dn">'+d.getDate()+'</span>'+es.map(e=>{EV.push(e);return '<button class="ico '+e.k+(e.anchor?' anchor':'')+(e.x?' done':'')+(e.sch?' sch':'')+(e.ly?' ly':'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.t)+'" aria-label="'+esc(e.t)+'">'+esc(e.ic)+'</button>'}).join('')+'</div>'}
+  h+='<div class="'+(d.getMonth()!==mo?'out ':'')+(s===TODAY?'today':'')+'"><span class="dn">'+d.getDate()+'</span>'+es.map(e=>{EV.push(e);if(e.kind)return '<button class="tag '+e.k+' '+e.kind+'" data-e="'+(EV.length-1)+'" title="'+esc(e.lab)+'">'+esc(e.lab)+'</button>';return '<button class="ico '+e.k+(e.anchor?' anchor':'')+(e.x?' done':'')+(e.sch?' sch':'')+(e.ly?' ly':'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.t)+'" aria-label="'+esc(e.t)+'">'+esc(e.ic)+'</button>'}).join('')+'</div>'}
  document.getElementById('grid').innerHTML=h;
 }
 function cards(){
@@ -212,7 +223,11 @@ function render(){
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;render()}});
 document.getElementById('brands').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.brand=b.dataset.b;S.camp=null;render()}});
 document.getElementById('tg').addEventListener('click',()=>{const l=document.getElementById('pills'),o=l.hidden;l.hidden=!o;document.getElementById('tg').setAttribute('aria-expanded',o)});
-document.getElementById('pills').addEventListener('click',async e=>{const h=e.target.closest('button.hd');
+document.getElementById('pills').addEventListener('click',async e=>{const ed=e.target.closest('button[data-ed]');
+ if(ed){const c=C.find(x=>x.id===ed.dataset.ed),pc=document.getElementById('pcard');pc.classList.remove('wide');
+  pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>📅 '+esc(c.n)+'</h2><div class="meta">Your dates beat Trello. Leave a box empty to use Trello'+(c.trelloDay?' ('+f2(c.trelloDay)+')':'')+'.</div><div class="fm"><div class="row2"><div><label>Starts</label><input type="date" id="f-start" value="'+esc(c.start||'')+'"></div><div><label>Goal day 🎯</label><input type="date" id="f-goal" value="'+esc(c.a||'')+'"></div><div><label>Ends</label><input type="date" id="f-end" value="'+esc(c.end||'')+'"></div></div><label>Goal</label><input id="f-gtext" maxlength="140" value="'+esc(c.goal||'')+'" placeholder="e.g. Most gift sales by Christmas"><button class="sv" data-save="'+esc(c.id)+'">Save</button></div>';
+  scrim.classList.add('show');return}
+ const h=e.target.closest('button[data-h]');
  if(h){const id=h.dataset.h,now=!HS.has(id);now?HS.add(id):HS.delete(id);if(now&&S.camp===id)S.camp=null;render();
   try{const r=await fetch(location.pathname.replace(/\/+$/,'')+'/hidden',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,hidden:now})});if(!r.ok)throw 0}
   catch(err){now?HS.delete(id):HS.add(id);render();document.getElementById('upd').textContent='⚠ Couldn’t save that hide. Try again.'}return}
@@ -227,9 +242,13 @@ document.getElementById('grid').addEventListener('click',e=>{const b=e.target.cl
  else if(v.post!=null){const p=P[v.post];
   const med=p.img?(/\.(mp4|mov|webm)(\?|$)/i.test(p.img)?'<video class="media" src="'+esc(p.img)+'" controls playsinline preload="metadata"></video>':'<img class="media" src="'+esc(p.img)+'" alt="" loading="lazy">'):'';
   pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>'+(p.s?'Scheduled for ':'Posted ')+day(p.d)+(p.at?' · '+esc(p.at):'')+'</h2><div class="meta">'+esc(BR[p.b].n)+' · '+(p.s?'queued in':'via')+' the Social Planner</div>'+med+'<div class="cap">'+esc(p.cap)+'</div><div class="lk">'+p.l.map(l=>'<a href="'+esc(l[1])+'" target="_blank" rel="noopener">Open on '+esc(l[0])+'</a>').join('')+'</div>';}
- else pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>'+esc(v.ic)+' '+esc(v.t)+'</h2><div class="meta">'+day(v.d)+' · '+esc(v.cap)+'</div><div class="cap">'+(v.anchor?'':(v.x?'✓ Done (ticked in Trello)':'Not done yet'))+'</div><div class="lk">'+(v.anchor&&S.camp!==v.cid?'<a href="#" data-show="'+esc(v.cid)+'">Show this campaign</a><a class="o"':'<a')+' href="'+T+esc(v.u)+'" target="_blank" rel="noopener">Open in Trello</a></div>';
+ else pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>'+esc(v.kind?v.lab:v.ic+' '+v.t)+'</h2><div class="meta">'+day(v.d)+' · '+esc(v.cap)+'</div><div class="cap">'+(v.anchor?'':(v.x?'✓ Done (ticked in Trello)':'Not done yet'))+'</div><div class="lk">'+(v.anchor&&S.camp!==v.cid?'<a href="#" data-show="'+esc(v.cid)+'">Show this campaign</a><a class="o"':'<a')+' href="'+T+esc(v.u)+'" target="_blank" rel="noopener">Open in Trello</a></div>';
  scrim.classList.add('show')});
-scrim.addEventListener('click',e=>{const sh=e.target.closest('[data-show]');if(sh){e.preventDefault();S.camp=sh.dataset.show;const c=C.find(x=>x.id===S.camp);if(c&&c.a){const d=pd(c.a);S.m=new Date(d.getFullYear(),d.getMonth(),1)}scrim.classList.remove('show');render();return}if(e.target===scrim||e.target.closest('.x')){scrim.classList.remove('show');const vd=scrim.querySelector('video');if(vd)vd.pause()}});
+scrim.addEventListener('click',async e=>{const svb=e.target.closest('[data-save]');
+ if(svb){const g=id=>document.getElementById(id).value.trim();svb.disabled=true;svb.textContent='Saving…';
+  try{const r=await fetch(location.pathname.replace(/\/+$/,'')+'/override',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:svb.dataset.save,start:g('f-start'),goal_day:g('f-goal'),end:g('f-end'),goal:g('f-gtext')})});if(!r.ok)throw 0;location.reload()}
+  catch(err){svb.disabled=false;svb.textContent='Couldn’t save. Try again'}return}
+ const sh=e.target.closest('[data-show]');if(sh){e.preventDefault();S.camp=sh.dataset.show;const c=C.find(x=>x.id===S.camp);if(c&&c.a){const d=pd(c.a);S.m=new Date(d.getFullYear(),d.getMonth(),1)}scrim.classList.remove('show');render();return}if(e.target===scrim||e.target.closest('.x')){scrim.classList.remove('show');const vd=scrim.querySelector('video');if(vd)vd.pause()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')scrim.classList.remove('show')});
 render();
 })();

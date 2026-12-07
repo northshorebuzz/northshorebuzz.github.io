@@ -1,5 +1,5 @@
 /* ============================================================
-   MARKETING PLAN WORKER (Version 4) — Cloudflare Worker
+   MARKETING PLAN WORKER (Version 5) — Cloudflare Worker
    Coast Outdoors + Deep Cove Kayak marketing calendar.
    Built by Buzz, Marketing Director & Media Buyer.
 
@@ -10,6 +10,8 @@
      /campaigns.json      -> campaign register (Buzz's word beats Trello)
      /hidden              -> ids Buzz switched off (team view hides them)
    POST /b/<BUZZ_KEY>/hidden  {id, hidden:true|false} -> saves a switch
+     /overrides           -> dates Buzz set with the 📅 button
+   POST /b/<BUZZ_KEY>/override {id,start,goal_day,end,goal} -> saves them
      /mailchimp/lists     -> Mailchimp audience names
      /mailchimp/campaigns -> ?list=<name>&since=<ISO> campaign names,
                              dates, status, preview links (no content)
@@ -25,11 +27,14 @@
    KV binding:
      STATE          namespace "marketing-plan-state", key "hidden" = JSON
                     list of switched-off ids. The sync never touches it,
-                    so hidden stays hidden across syncs.
+                    so hidden stays hidden across syncs. Key "overrides"
+                    = {id:{start,goal_day,end,goal,set_by}} from the 📅
+                    button; beats campaigns.json and Trello.
    V1 (Dec 7, 2026): Mailchimp routes only.
    V2 (Dec 7, 2026): serves the page + data from GitHub.
    V3 (Dec 7, 2026): hide/show switches saved in KV.
    V4 (Dec 7, 2026): serves campaigns.json (campaign register).
+   V5 (Dec 7, 2026): 📅 date overrides saved in KV.
    ============================================================ */
 
 const RAW = 'https://raw.githubusercontent.com/northshorebuzz/northshorebuzz.github.io/main/donkey/marketing-plan/';
@@ -82,9 +87,23 @@ export default {
       await env.STATE.put('hidden', JSON.stringify([...h]));
       return json({ ok: true, hidden: [...h] }, 200, 'no-store');
     }
+    if (req.method === 'POST' && env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/override`) {
+      let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad body' }, 400, 'no-store'); }
+      const id = String(b.id || '').slice(0, 80);
+      if (!/^[A-Za-z0-9:_-]+$/.test(id)) return json({ error: 'bad id' }, 400, 'no-store');
+      const ok = v => v === '' || v == null || /^\d{4}-\d{2}-\d{2}$/.test(v);
+      if (![b.start, b.goal_day, b.end].every(ok)) return json({ error: 'bad date' }, 400, 'no-store');
+      let all = {}; try { all = JSON.parse(await env.STATE.get('overrides') || '{}'); } catch (e) {}
+      const o = { start: b.start || '', goal_day: b.goal_day || '', end: b.end || '', goal: String(b.goal || '').slice(0, 140) };
+      if (!o.start && !o.goal_day && !o.end && !o.goal) delete all[id];
+      else all[id] = { ...o, set_by: 'Buzz, ' + new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver', month: 'short', day: 'numeric', year: 'numeric' }) };
+      await env.STATE.put('overrides', JSON.stringify(all));
+      return json({ ok: true, override: all[id] || null }, 200, 'no-store');
+    }
     if (req.method !== 'GET') return json({ error: 'read only' }, 405);
     try {
       if (p === '/hidden') return json(await getHidden(), 200, 'no-store');
+      if (p === '/overrides') { let o = {}; try { o = JSON.parse(await env.STATE.get('overrides') || '{}'); } catch (e) {} return json(o, 200, 'no-store'); }
       if (p === '/') return page('team');
       if (env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}`) return page('buzz');
       if (p === '/data.json' || p === '/campaigns.json') {
