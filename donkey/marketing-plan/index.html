@@ -67,6 +67,7 @@ h1{font-size:26px;font-weight:800;margin:0}
 .tag.span{border-radius:0;flex-basis:calc(100% + 12px);margin:0 -6px;min-height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tag.span.first{border-radius:8px 0 0 8px;margin-left:0;flex-basis:calc(100% + 6px)}
 .tag.span.last{border-radius:0 8px 8px 0;margin-right:0;flex-basis:calc(100% + 6px)}
+.tag.span.goal{background:#E3B505;color:#111}
 .tag.span.first.last{border-radius:8px;margin:0;flex-basis:100%}
 .fm label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:12px 0 4px}
 .fm input{width:100%;font:14px 'Open Sans';padding:9px 10px;border:1.5px solid var(--line);border-radius:10px}
@@ -240,7 +241,7 @@ function runOf(c){const ds=[];
  for(const i of items(c)){if(!i.d)continue;let d=pd(i.d);if(i.wk){d.setDate(d.getDate()-((d.getDay()+6)%7))}ds.push(ymd(d));const m=matchEmail(i);if(m!=null)ds.push(EM[m].d)}
  EM.forEach(e=>{if(e.c.includes(c.id))ds.push(e.d)});P.forEach(p=>{if(p.c===c.id)ds.push(p.d)});(c.more||[]).forEach(m=>{if(m.d)ds.push(m.d)});
  if(c.a)ds.push(c.a);ds.sort();const s0=c.start||ds[0]||c.a,e0=c.end||(ds.length?[ds[ds.length-1],c.a].filter(Boolean).sort().pop():c.a);
- return{s:s0,e:e0,guessed:!c.start&&!!ds[0]}}
+ return{s:s0,e:e0,guessed:!c.start&&!!ds[0]&&ds[0]<(c.a||'9')}}
 function cal(){
  pills();
  const m=S.m,y=m.getFullYear(),mo=m.getMonth();
@@ -251,9 +252,9 @@ function cal(){
   const k=BR[S.brand!=='all'?S.brand:c.b[0]].k,base={t:c.n,anchor:1,cid:c.id,k,ic:'🎯',u:c.u,cap:c.an||'Goal day'};
   if(S.camp!==c.id){ev.push({...base,d:c.a,kind:'goal',lab:'🎯 '+c.n});continue}
   // Picked: one long bar from start to end, 🎯 on the goal day
-  const run=runOf(c),r0=[run.s,c.a,run.e].filter(Boolean).sort()[0],r1=[run.s,c.a,run.e].filter(Boolean).sort().pop();
+  const run=runOf(c),r1=c.a||run.e,r0=[run.s,r1].filter(Boolean).sort()[0];
   for(let d=pd(r0),n=0;ymd(d)<=r1&&n<120;d.setDate(d.getDate()+1),n++){const ds=ymd(d),first=ds===r0,last=ds===r1,mon=d.getDay()===1;
-   ev.push({...base,d:ds,kind:'span',pos:(first?' first':'')+(last?' last':''),lab:(ds===c.a?'🎯 ':'')+(first||mon||ds===c.a?c.n:'')})}}
+   ev.push({...base,d:ds,kind:'span',pos:(first?' first':'')+(last?' last':'')+(ds===c.a?' goal':''),lab:(ds===c.a?'🎯 ':'')+(first||mon||ds===c.a?c.n:'')})}}
  const XEM=new Set();
  for(const c of C){if(S.camp!==c.id)continue;if(!inB(c.b))continue;
   for(const i of items(c))if(i.d&&inB(i.b)){const m=matchEmail(i);if(m!=null){XEM.add(m);continue}ev.push({d:i.d,t:i.t,x:i.x,k:BR[S.brand!=='all'?S.brand:i.b[0]].k,ic:IC[i.k]||'•',ly:/last year/.test(i.t),u:c.u,cap:c.n+' · '+i.g})}}
@@ -319,7 +320,7 @@ document.getElementById('side').onclick=async e=>{if(e.target.closest('.sx')){S.
    return '<div class="more" style="--c:'+col(sc.b)+'"><h3>'+esc(m.n)+'</h3><div class="sub">'+esc(m.list||'')+(m.done?' · ✓ done':'')+(m.d?' · due '+fmt(m.d):'')+'</div>'+(st?'<details><summary>Steps</summary>'+st+'</details>':'')+(m.desc&&m.desc.trim()?'<details class="notes"><summary>Card notes</summary><div class="nb">'+md(m.desc.trim())+'</div></details>':'')+'<a class="ot" href="'+T+esc(m.u)+'" target="_blank" rel="noopener">Open in Trello</a></div>'}).join('');
   const cmOn=SET.comments!==false;
   const cm=sc.card&&(cmOn||MODE==='buzz')?'<div class="cmt">'+(MODE==='buzz'?'<label style="display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:8px"><input type="checkbox" id="cm-onoff"'+(cmOn?' checked':'')+'> Team comments '+(cmOn?'on':'off')+'</label>':'')+(cmOn?'<h4>💬 Comment on this campaign</h4><select id="cm-who"><option value="">Pick your name</option>'+TEAM.map(n=>'<option'+(S.who===n?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select><textarea id="cm-text" maxlength="600" placeholder="Your comment – goes on the Trello card and pings the team"></textarea><button class="snd2" data-cm="1">Post comment</button>'+(S.cmOk===sc.id?'<div class="ok">✓ Posted to Trello</div>':''):'')+'</div>':'';
-  const rn=runOf(sc),rl=rn.s&&rn.e?'<div class="sub" style="margin-top:-2px">Runs '+fmt(rn.s)+' – '+fmt(rn.e)+(rn.guessed?' (start worked out from the first step)':'')+'</div>':'';
+  const rn=runOf(sc),rl=rn.s&&(sc.a||rn.e)&&rn.s!==(sc.a||rn.e)?'<div class="sub" style="margin-top:-2px">Runs '+fmt(rn.s)+' – '+fmt(sc.a||rn.e)+(rn.guessed?' (start worked out from the first step)':'')+'</div>':'';
   const nt=sc.desc&&sc.desc.trim()?'<details class="notes"><summary>Card notes</summary><div class="nb">'+md(sc.desc.trim())+'</div></details>':'';
   sd.innerHTML='<button class="sx" aria-label="Close and show everything">×</button>'+cardHTML({...sc,deps:[]}).replace('<div class="bar">',rl+'<div class="bar">').replace('<details>','<details open>').replace(/<\/div>$/,nt+dp+'</div>')+mo+cm}
  PANEL=false;
