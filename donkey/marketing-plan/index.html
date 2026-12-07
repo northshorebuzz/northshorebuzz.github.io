@@ -42,6 +42,8 @@ h1{font-size:26px;font-weight:800;margin:0}
 .off-row{opacity:.45}
 .side{position:fixed;top:0;right:0;bottom:0;width:360px;background:#fff;border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(0,0,0,.14);z-index:8;overflow:auto;padding:16px}
 .side[hidden]{display:none}
+.side .sf{position:absolute;right:52px;top:8px;border:0;background:none;font-size:18px;color:#9ca3af;min-width:44px;min-height:44px;cursor:pointer}.side .sf:hover,.side .sx:hover{color:#111}
+@media(min-width:900px){.side.L{right:auto;left:0;border-left:0;border-right:1px solid var(--line);box-shadow:12px 0 32px rgba(0,0,0,.14)}.side.L:not([hidden]){animation:slideL .22s ease-out}@keyframes slideL{from{transform:translateX(-100%)}to{transform:none}}body.sideL .dock{left:auto;right:16px}}
 .side .card{border:0;border-top:4px solid var(--c);border-radius:0;padding:14px 4px}
 .dps{margin-top:16px;border-radius:12px;padding:12px 14px;background:#FFF1E6;border:1.5px solid #F97316;color:#9A3412}
 .dps.ok{background:#f3f4f6;border-color:var(--line);color:var(--mut)}
@@ -80,7 +82,7 @@ h1{font-size:26px;font-weight:800;margin:0}
 .months button{border:0;background:#f3f4f6;padding:8px 14px;border-radius:10px;font:700 13px 'Open Sans';min-height:36px}
 .months button[aria-pressed=true]{background:#111;color:#fff}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
-.grid>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:118px;padding:6px;display:flex;flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:6px}
+.grid>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:118px;padding:6px;display:flex;flex-direction:row;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:6px}
 .grid .wd{min-height:0;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;padding:8px;background:#fafafa}
 .grid .out{background:#fcfcfc}.grid .out .dn{color:#d1d5db}
 .grid .today{background:#fffbea}.today .dn{color:#111}
@@ -244,6 +246,8 @@ function runOf(c){const ds=[];
  EM.forEach(e=>{if(e.c.includes(c.id))ds.push(e.d)});P.forEach(p=>{if(p.c===c.id)ds.push(p.d)});(c.more||[]).forEach(m=>{if(m.d)ds.push(m.d)});
  if(c.a)ds.push(c.a);ds.sort();const s0=c.start||ds[0]||c.a,e0=c.end||(ds.length?[ds[ds.length-1],c.a].filter(Boolean).sort().pop():c.a);
  return{s:s0,e:e0,f:ds[0],guessed:!c.start&&!!ds[0]&&ds[0]<(c.a||'9')}}
+let SIDEL=false;try{SIDEL=localStorage.getItem('mp-side')==='L'}catch(_){}
+function sideSide(){const sd=document.getElementById('side');sd.classList.toggle('L',SIDEL);document.body.classList.toggle('sideL',SIDEL&&!sd.hidden)}
 function cal(){
  pills();
  const m=S.m,y=m.getFullYear(),mo=m.getMonth();
@@ -293,6 +297,7 @@ function render(){
  document.getElementById('side').onchange=async e=>{if(e.target.id!=='cm-onoff')return;const on=e.target.checked;SET.comments=on;render();
  try{const r=await fetch(location.pathname.replace(/\/+$/,'')+'/settings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({comments:on})});if(!r.ok)throw 0}catch(x){SET.comments=!on;render()}};
 document.getElementById('side').onclick=async e=>{if(e.target.closest('.sx')){S.camp=null;render();return}
+ if(e.target.closest('.sf')){SIDEL=!SIDEL;try{localStorage.setItem('mp-side',SIDEL?'L':'R')}catch(_){};sideSide();return}
  const cb=e.target.closest('[data-cm]');if(cb){const who=document.getElementById('cm-who').value,txt=document.getElementById('cm-text').value.trim(),c=C.find(x=>x.id===S.camp);
   if(!who){document.getElementById('cm-who').focus();return}if(txt.length<2){document.getElementById('cm-text').focus();return}
   S.who=who;try{localStorage.setItem('mp-who',who)}catch(x){}
@@ -314,7 +319,7 @@ document.getElementById('side').onclick=async e=>{if(e.target.closest('.sx')){S.
  document.getElementById('deps').hidden=S.tab==='cal';document.getElementById('dock').hidden=S.tab!=='cal';
  deps();plan();cal();cards();save();
  const sc=S.tab==='cal'&&C.find(x=>x.id===S.camp),sd=document.getElementById('side');
- sd.hidden=!sc;document.body.classList.toggle('panel',!!sc);
+ sd.hidden=!sc;document.body.classList.toggle('panel',!!sc);sideSide();
  TK.length=0;PANEL=true;
  if(sc){const od=sc.deps.filter(d=>!d.x),who=[...new Set(od.map(d=>d.w))];
   const dp=od.length?'<div class="dps"><h4>Dependencies</h4><div class="who">Needed from: '+who.map(esc).join(', ')+'</div>'+sc.deps.map((d,di)=>d.x?'':'<div class="it">'+tkBtn(d,sc)+'<span>'+esc(d.w)+' – '+esc(d.t)+'</span>'+(MODE==='team'&&d.ci?'<button class="mk" data-mk="'+di+'">Mark done</button>':'')+'</div>'+(MODE==='team'&&S.mk===sc.id+':'+di?'<div class="mkf"><textarea id="mk-note" maxlength="400" placeholder="What did you send or do? (needed)"></textarea><button class="snd" data-snd="'+di+'">Done – tell Buzz &amp; Ash</button></div>':'')).join('')+'</div>':'';
@@ -325,7 +330,7 @@ document.getElementById('side').onclick=async e=>{if(e.target.closest('.sx')){S.
   const cm=sc.card&&(cmOn||MODE==='buzz')?'<div class="cmt">'+(MODE==='buzz'?'<label style="display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:8px"><input type="checkbox" id="cm-onoff"'+(cmOn?' checked':'')+'> Team comments '+(cmOn?'on':'off')+'</label>':'')+(cmOn?'<h4>💬 Comment on this campaign</h4><select id="cm-who"><option value="">Pick your name</option>'+TEAM.map(n=>'<option'+(S.who===n?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select><textarea id="cm-text" maxlength="600" placeholder="Your comment – goes on the Trello card and pings the team"></textarea><button class="snd2" data-cm="1">Post comment</button>'+(S.cmOk===sc.id?'<div class="ok">✓ Posted to Trello</div>':''):'')+'</div>':'';
   const rn=runOf(sc),rl=rn.s&&rn.e&&rn.s!==rn.e?'<div class="sub" style="margin-top:-2px">Runs '+fmt(rn.s)+' – '+fmt(rn.e)+(rn.guessed?' (start worked out from the first step)':'')+'</div>':'';
   const nt=sc.desc&&sc.desc.trim()?'<details class="notes"><summary>Card notes</summary><div class="nb">'+md(sc.desc.trim())+'</div></details>':'';
-  sd.innerHTML='<button class="sx" aria-label="Close and show everything">×</button>'+cardHTML({...sc,deps:[]}).replace('<div class="bar">',rl+'<div class="bar">').replace('<details>','<details open>').replace(/<\/div>$/,nt+dp+'</div>')+mo+cm}
+  sd.innerHTML='<button class="sf" aria-label="Move panel to the other side" title="Flip side">⇆</button><button class="sx" aria-label="Close and show everything">×</button>'+cardHTML({...sc,deps:[]}).replace('<div class="bar">',rl+'<div class="bar">').replace('<details>','<details open>').replace(/<\/div>$/,nt+dp+'</div>')+mo+cm}
  PANEL=false;
 }
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;render()}});
