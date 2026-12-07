@@ -161,8 +161,10 @@ function cal(){
  const m=S.m,y=m.getFullYear(),mo=m.getMonth();
  document.getElementById('months').innerHTML=monthList().map(([yy,mm])=>'<button data-y="'+yy+'" data-m="'+mm+'" aria-pressed="'+(yy===y&&mm===mo)+'">'+new Date(yy,mm,1).toLocaleDateString('en-CA',{month:'short',year:'numeric'})+'</button>').join('');
  let ev=[];
+ // Campaign days (⭐) always show; one campaign picked = only its star
+ for(const c of C){if(!c.a||!inB(c.b))continue;if(C.some(x=>x.id===S.camp)&&S.camp!==c.id)continue;
+  ev.push({d:c.a,t:c.n,anchor:1,cid:c.id,k:BR[S.brand!=='all'?S.brand:c.b[0]].k,ic:'⭐',u:c.u,cap:c.an||'Campaign day'})}
  for(const c of C){if(S.camp!==c.id)continue;if(!inB(c.b))continue;
-  if(c.a)ev.push({d:c.a,t:c.n,anchor:1,k:BR[S.brand!=='all'?S.brand:c.b[0]].k,ic:'⭐',u:c.u,cap:c.an||'Campaign day'});
   for(const i of items(c))if(i.d&&inB(i.b))ev.push({d:i.d,t:i.t,x:i.x,k:BR[S.brand!=='all'?S.brand:i.b[0]].k,ic:IC[i.k]||'•',ly:/last year/.test(i.t),u:c.u,cap:c.n+' · '+i.g})}
  P.forEach((p,n)=>{if(!inB([p.b]))return;if(S.camp!=='posts'&&S.camp!==p.c)return;ev.push({d:p.d,t:p.t,x:!p.s,post:n,sch:p.s,k:BR[p.b].k,ic:'📱'})});
  EM.forEach((e,n)=>{if(!inB([e.b]))return;if(S.camp!=='emails'&&!e.c.includes(S.camp))return;ev.push({d:e.d,t:e.kind+' '+e.code+' – '+e.n,x:e.st==='sent',sch:e.st!=='sent',em:n,k:BR[e.b].k,ic:'✉️'})});
@@ -208,9 +210,9 @@ document.getElementById('grid').addEventListener('click',e=>{const b=e.target.cl
  else if(v.post!=null){const p=P[v.post];
   const med=p.img?(/\.(mp4|mov|webm)(\?|$)/i.test(p.img)?'<video class="media" src="'+esc(p.img)+'" controls playsinline preload="metadata"></video>':'<img class="media" src="'+esc(p.img)+'" alt="" loading="lazy">'):'';
   pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>'+(p.s?'Scheduled for ':'Posted ')+day(p.d)+(p.at?' · '+esc(p.at):'')+'</h2><div class="meta">'+esc(BR[p.b].n)+' · '+(p.s?'queued in':'via')+' the Social Planner</div>'+med+'<div class="cap">'+esc(p.cap)+'</div><div class="lk">'+p.l.map(l=>'<a href="'+esc(l[1])+'" target="_blank" rel="noopener">Open on '+esc(l[0])+'</a>').join('')+'</div>';}
- else pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>'+esc(v.ic)+' '+esc(v.t)+'</h2><div class="meta">'+day(v.d)+' · '+esc(v.cap)+'</div><div class="cap">'+(v.anchor?'':(v.x?'✓ Done (ticked in Trello)':'Not done yet'))+'</div><div class="lk"><a href="'+T+esc(v.u)+'" target="_blank" rel="noopener">Open in Trello</a></div>';
+ else pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>'+esc(v.ic)+' '+esc(v.t)+'</h2><div class="meta">'+day(v.d)+' · '+esc(v.cap)+'</div><div class="cap">'+(v.anchor?'':(v.x?'✓ Done (ticked in Trello)':'Not done yet'))+'</div><div class="lk">'+(v.anchor&&S.camp!==v.cid?'<a href="#" data-show="'+esc(v.cid)+'">Show this campaign</a><a class="o"':'<a')+' href="'+T+esc(v.u)+'" target="_blank" rel="noopener">Open in Trello</a></div>';
  scrim.classList.add('show')});
-scrim.addEventListener('click',e=>{if(e.target===scrim||e.target.closest('.x')){scrim.classList.remove('show');const vd=scrim.querySelector('video');if(vd)vd.pause()}});
+scrim.addEventListener('click',e=>{const sh=e.target.closest('[data-show]');if(sh){e.preventDefault();S.camp=sh.dataset.show;const c=C.find(x=>x.id===S.camp);if(c&&c.a){const d=pd(c.a);S.m=new Date(d.getFullYear(),d.getMonth(),1)}scrim.classList.remove('show');render();return}if(e.target===scrim||e.target.closest('.x')){scrim.classList.remove('show');const vd=scrim.querySelector('video');if(vd)vd.pause()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')scrim.classList.remove('show')});
 render();
 })();
