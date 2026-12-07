@@ -92,8 +92,9 @@ h1{font-size:26px;font-weight:800;margin:0}
 .pcard .lk{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .pcard .lk a{background:#111;color:#fff;text-decoration:none;padding:9px 14px;border-radius:10px;font-weight:700;font-size:13px}
 .pcard .lk a.o{background:#fff;color:#111;border:1.5px solid #111}
-.pcard.wide{max-width:760px}
-.pcard .mail{margin-top:12px;width:100%;height:68vh;border:1px solid var(--line);border-radius:12px;background:#fafafa;display:block}
+.pcard.wide{max-width:520px}
+.pcard .mailw{margin-top:12px;height:58vh;border:1px solid var(--line);border-radius:12px;background:#fafafa;overflow:hidden;position:relative}
+.pcard .mail{position:absolute;top:0;left:0;width:680px;border:0;transform-origin:top left}
 .plan h2{font-size:15px;font-weight:800;margin:22px 0 6px}
 .row{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .dot{width:12px;height:12px;border-radius:50%}
@@ -206,6 +207,12 @@ function pills(){
 function prows(a){return a.map(c=>'<div class="prow'+(off(c)?' off':'')+'"><button data-c="'+esc(c.id)+'" aria-pressed="'+(S.camp===c.id)+'">'+esc(c.n)+'</button><button class="hd" data-ed="'+esc(c.id)+'" title="Set dates" aria-label="Set dates for '+esc(c.n)+'">📅</button><button class="hd" data-h="'+esc(c.id)+'" title="'+(off(c)?'Show again':'Hide')+'" aria-label="'+(off(c)?'Show '+esc(c.n)+' again':'Hide '+esc(c.n))+'">'+(off(c)?'🙈':'👁')+'</button></div>').join('')}
 function monthList(){const out=[];for(let k=-1;k<=2;k++){const d=new Date(now.getFullYear(),now.getMonth()+k,1);out.push([d.getFullYear(),d.getMonth()])}
  const sy=S.m.getFullYear(),sm=S.m.getMonth();if(!out.some(([y,m])=>y===sy&&m===sm)){out.push([sy,sm]);out.sort((a,b)=>a[0]-b[0]||a[1]-b[1])}return out}
+// Match a Trello LS/GEN step to the real Mailchimp email: code (D1, N30) first, else nearest date in range
+function matchEmail(i){if(!(i.k==='LS'||i.k==='GEN')||!i.d)return null;
+ const code=(i.t.match(/\b([DN]\d{1,2})\b/)||[])[1],t0=pd(i.d).getTime(),day=864e5;
+ let best=null,bd=1e15;EM.forEach((e,n)=>{if(e.kind!==i.k)return;const dd=pd(e.d).getTime()-t0;
+  if(code){const cm={D:11,N:10,O:9,S:8,J:0,F:1}[code[0]],cd=+code.slice(1),ed=pd(e.d);if(e.code!==code&&!(ed.getMonth()===cm&&ed.getDate()===cd))return}else if(i.wk?(dd<0||dd>6*day):Math.abs(dd)>day)return;
+  if(Math.abs(dd)<bd){bd=Math.abs(dd);best=n}});return best}
 function cal(){
  pills();
  const m=S.m,y=m.getFullYear(),mo=m.getMonth();
@@ -219,10 +226,11 @@ function cal(){
   const r0=[c.start,c.a,c.end].filter(Boolean).sort()[0],r1=[c.start,c.a,c.end].filter(Boolean).sort().pop();
   for(let d=pd(r0),n=0;ymd(d)<=r1&&n<120;d.setDate(d.getDate()+1),n++){const ds=ymd(d),first=ds===r0,last=ds===r1,mon=d.getDay()===1;
    ev.push({...base,d:ds,kind:'span',pos:(first?' first':'')+(last?' last':''),lab:(ds===c.a?'🎯 ':'')+(first||mon||ds===c.a?c.n:'')})}}
+ const XEM=new Set();
  for(const c of C){if(S.camp!==c.id)continue;if(!inB(c.b))continue;
-  for(const i of items(c))if(i.d&&inB(i.b))ev.push({d:i.d,t:i.t,x:i.x,k:BR[S.brand!=='all'?S.brand:i.b[0]].k,ic:IC[i.k]||'•',ly:/last year/.test(i.t),u:c.u,cap:c.n+' · '+i.g})}
+  for(const i of items(c))if(i.d&&inB(i.b)){const m=matchEmail(i);if(m!=null){XEM.add(m);continue}ev.push({d:i.d,t:i.t,x:i.x,k:BR[S.brand!=='all'?S.brand:i.b[0]].k,ic:IC[i.k]||'•',ly:/last year/.test(i.t),u:c.u,cap:c.n+' · '+i.g})}}
  P.forEach((p,n)=>{if(!inB([p.b]))return;if(S.camp!=='posts'&&S.camp!==p.c)return;ev.push({d:p.d,t:p.t,x:!p.s,post:n,sch:p.s,k:BR[p.b].k,ic:'📱'})});
- EM.forEach((e,n)=>{if(!inB([e.b]))return;if(S.camp!=='emails'&&!e.c.includes(S.camp))return;ev.push({d:e.d,t:e.kind+' '+e.code+' – '+e.n,x:e.st==='sent',sch:e.st!=='sent',em:n,k:e.kind==='LS'?'C':e.kind==='GEN'?'D':BR[e.b].k,ic:'✉️'})});
+ EM.forEach((e,n)=>{if(!inB([e.b]))return;if(S.camp!=='emails'&&!e.c.includes(S.camp)&&!XEM.has(n))return;ev.push({d:e.d,t:e.kind+' '+e.code+' – '+e.n,x:e.st==='sent',sch:e.st!=='sent',em:n,k:e.kind==='LS'?'C':e.kind==='GEN'?'D':BR[e.b].k,ic:'✉️'})});
  if(S.camp==='loose')for(const i of L)if(i.d&&inB(i.b))ev.push({d:i.d,t:i.t,x:i.x,k:BR[S.brand!=='all'?S.brand:i.b[0]].k,ic:IC[i.k]||'•',u:i.u,cap:'Loose card (not linked to a campaign)'});
  EV.length=0;
  const first=new Date(y,mo,1),start=new Date(y,mo,1-((first.getDay()+6)%7));
@@ -289,12 +297,12 @@ const scrim=document.getElementById('scrim');
 const day=s=>esc(pd(s).toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'}));
 document.getElementById('grid').addEventListener('click',e=>{const b=e.target.closest('button[data-e]');if(!b)return;const v=EV[+b.dataset.e];if(v.kind){S.camp=S.camp===v.cid?null:v.cid;render();return}const pc=document.getElementById('pcard');pc.classList.remove('wide');
  if(v.em!=null){const m=EM[v.em];
-  pc.classList.add('wide');pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>✉️ '+esc(m.kind)+' '+esc(m.code)+' – '+esc(m.n)+'</h2><div class="meta">'+(m.st==='sent'?'Sent ':m.st==='scheduled'?'Scheduled for ':'Draft for ')+day(m.d)+' · '+esc(BR[m.b].n)+' Newsletter</div>'+(m.pub?'<iframe class="mail" src="'+esc(m.pub)+'" title="Email preview" loading="lazy" referrerpolicy="no-referrer"></iframe>':'<div class="cap">No preview link for this email.</div>')+'<div class="lk">'+(m.pub?'<a href="'+esc(m.pub)+'" target="_blank" rel="noopener">Open in new tab</a>':'')+'<a class="o" href="'+esc(m.u)+'" target="_blank" rel="noopener">Mailchimp</a></div>';}
+  pc.classList.add('wide');pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>✉️ '+esc(m.kind)+' '+esc(m.code)+' – '+esc(m.n)+'</h2><div class="meta">'+(m.st==='sent'?'Sent ':m.st==='scheduled'?'Scheduled for ':'Draft for ')+day(m.d)+' · '+esc(BR[m.b].n)+' Newsletter</div>'+(m.pub?'<div class="mailw"><iframe class="mail" src="'+esc(m.pub)+'" title="Email preview" loading="lazy" referrerpolicy="no-referrer"></iframe></div>':'<div class="cap">No preview link for this email.</div>')+'<div class="lk">'+(m.pub?'<a href="'+esc(m.pub)+'" target="_blank" rel="noopener">Open in new tab</a>':'')+'<a class="o" href="'+esc(m.u)+'" target="_blank" rel="noopener">Mailchimp</a></div>';}
  else if(v.post!=null){const p=P[v.post];
   const med=p.img?(/\.(mp4|mov|webm)(\?|$)/i.test(p.img)?'<video class="media" src="'+esc(p.img)+'" controls playsinline preload="metadata"></video>':'<img class="media" src="'+esc(p.img)+'" alt="" loading="lazy">'):'';
   pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>'+(p.s?'Scheduled for ':'Posted ')+day(p.d)+(p.at?' · '+esc(p.at):'')+'</h2><div class="meta">'+esc(BR[p.b].n)+' · '+(p.s?'queued in':'via')+' the Social Planner</div>'+med+'<div class="cap">'+esc(p.cap)+'</div><div class="lk">'+p.l.map(l=>'<a href="'+esc(l[1])+'" target="_blank" rel="noopener">Open on '+esc(l[0])+'</a>').join('')+'</div>';}
  else pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>'+esc(v.kind?v.lab:v.ic+' '+v.t)+'</h2><div class="meta">'+day(v.d)+' · '+esc(v.cap)+'</div><div class="cap">'+(v.anchor?'':(v.x?'✓ Done (ticked in Trello)':'Not done yet'))+'</div><div class="lk">'+(v.anchor&&S.camp!==v.cid?'<a href="#" data-show="'+esc(v.cid)+'">Show this campaign</a><a class="o"':'<a')+' href="'+T+esc(v.u)+'" target="_blank" rel="noopener">Open in Trello</a></div>';
- scrim.classList.add('show')});
+ scrim.classList.add('show');const w=pc.querySelector('.mailw'),fr=pc.querySelector('.mail');if(w&&fr){const k=Math.min(1,w.clientWidth/680);fr.style.transform='scale('+k+')';fr.style.height=(w.clientHeight/k)+'px'}});
 scrim.addEventListener('click',async e=>{const svb=e.target.closest('[data-save]');
  if(svb){const g=id=>document.getElementById(id).value.trim();svb.disabled=true;svb.textContent='Saving…';
   try{const r=await fetch(location.pathname.replace(/\/+$/,'')+'/override',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:svb.dataset.save,start:g('f-start'),goal_day:g('f-goal'),end:g('f-end'),goal:g('f-gtext')})});if(!r.ok)throw 0;location.reload()}
