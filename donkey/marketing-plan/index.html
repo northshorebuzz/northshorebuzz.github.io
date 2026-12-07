@@ -43,11 +43,12 @@ h1{font-size:26px;font-weight:800;margin:0}
 .side{position:fixed;top:0;right:0;bottom:0;width:360px;background:#fff;border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(0,0,0,.14);z-index:8;overflow:auto;padding:16px}
 .side[hidden]{display:none}
 .side .card{border:0;border-top:4px solid var(--c);border-radius:0;padding:14px 4px}
-.dps{margin-top:16px;border-radius:12px;padding:12px 14px;background:#FEF3C7;border:1px solid #fcd34d;color:#78350f}
+.dps{margin-top:16px;border-radius:12px;padding:12px 14px;background:#FFF1E6;border:1.5px solid #F97316;color:#9A3412}
 .dps.ok{background:#f3f4f6;border-color:var(--line);color:var(--mut)}
 .dps h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
-.dps .who{font-size:14px;font-weight:800;color:#B45309;margin-bottom:6px}
-.dps .it span{color:#78350f}.dps .it.done span{color:#9ca3af}
+.dps .who{font-size:14px;font-weight:800;color:#C2410C;margin-bottom:6px}
+.dps .it span{color:#9A3412}.dps .it.done span{color:#9ca3af}
+.notes{margin-top:14px}.notes summary{font-size:13px}.notes .nb{font-size:13px;line-height:1.5;white-space:pre-wrap;color:#374151;margin-top:6px}.side .card .notes .nb a{display:inline;background:none;color:#111;padding:0;margin:0;border-radius:0;font-weight:600;text-decoration:underline;font-size:inherit}.notes hr{border:0;border-top:1px solid var(--line);margin:10px 0}
 .side .sx{position:absolute;right:8px;top:8px;border:0;background:none;font-size:22px;color:#9ca3af;min-width:44px;min-height:44px}
 @keyframes slideIn{from{transform:translateX(100%)}to{transform:none}}
 .side:not([hidden]){animation:slideIn .22s ease-out}
@@ -116,9 +117,9 @@ summary::after{content:"⌄";color:var(--mut)}details[open] summary::after{conte
 .grp{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mut);margin:10px 0 2px}
 .it{display:flex;gap:8px;font-size:13px;padding:2px 0}.it .tk{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid #d1d5db;margin-top:2px}
 .it.done .tk{background:var(--coast);border-color:var(--coast)}
-.dps .mk{margin-left:auto;border:1.5px solid #B45309;background:#fff;color:#B45309;border-radius:8px;padding:2px 10px;font:700 12px 'Open Sans';cursor:pointer}
+.dps .mk{margin-left:auto;border:1.5px solid #C2410C;background:#fff;color:#C2410C;border-radius:8px;padding:2px 10px;font:700 12px 'Open Sans';cursor:pointer}
 .dps .it{align-items:center}
-.dps textarea{width:100%;margin-top:8px;font:13px 'Open Sans';padding:8px 10px;border:1.5px solid #fcd34d;border-radius:10px;min-height:64px}
+.dps textarea{width:100%;margin-top:8px;font:13px 'Open Sans';padding:8px 10px;border:1.5px solid #FDBA74;border-radius:10px;min-height:64px}
 .dps .snd{margin-top:6px;border:0;background:#111;color:#fff;padding:8px 14px;border-radius:10px;font:700 13px 'Open Sans'}
 .it button.tk{padding:0;cursor:pointer;background:#fff}.it button.tk:hover{border-color:#111}.it.done button.tk{background:var(--coast)}.it.done span{color:#9ca3af;text-decoration:line-through}
 .card a{display:inline-block;margin-top:10px;background:#111;color:#fff;text-decoration:none;padding:8px 14px;border-radius:10px;font-weight:700;font-size:13px}
@@ -280,8 +281,10 @@ function render(){
  sd.hidden=!sc;document.body.classList.toggle('panel',!!sc);
  TK.length=0;PANEL=true;
  if(sc){const od=sc.deps.filter(d=>!d.x),who=[...new Set(od.map(d=>d.w))];
-  const dp=sc.deps.length?'<div class="dps'+(od.length?'':' ok')+'"><h4>Dependencies</h4>'+(od.length?'<div class="who">Needed from: '+who.map(esc).join(', ')+'</div>':'<div class="who" style="color:inherit">✓ Nothing needed from anyone</div>')+sc.deps.map((d,di)=>'<div class="it'+(d.x?' done':'')+'">'+tkBtn(d,sc)+'<span>'+esc(d.w)+' – '+esc(d.t)+'</span>'+(MODE==='team'&&!d.x&&d.ci?'<button class="mk" data-mk="'+di+'">Mark done</button>':'')+'</div>'+(MODE==='team'&&S.mk===sc.id+':'+di?'<div class="mkf"><textarea id="mk-note" maxlength="400" placeholder="What did you send or do? (needed)"></textarea><button class="snd" data-snd="'+di+'">Done – tell Buzz &amp; Ash</button></div>':'')).join('')+'</div>':'<div class="dps ok"><h4>Dependencies</h4>None on the Trello card</div>';
-  sd.innerHTML='<button class="sx" aria-label="Close and show everything">×</button>'+cardHTML({...sc,deps:[]}).replace('<details>','<details open>').replace(/<\/div>$/,dp+'</div>')}
+  const dp=od.length?'<div class="dps"><h4>Dependencies</h4><div class="who">Needed from: '+who.map(esc).join(', ')+'</div>'+sc.deps.map((d,di)=>d.x?'':'<div class="it">'+tkBtn(d,sc)+'<span>'+esc(d.w)+' – '+esc(d.t)+'</span>'+(MODE==='team'&&d.ci?'<button class="mk" data-mk="'+di+'">Mark done</button>':'')+'</div>'+(MODE==='team'&&S.mk===sc.id+':'+di?'<div class="mkf"><textarea id="mk-note" maxlength="400" placeholder="What did you send or do? (needed)"></textarea><button class="snd" data-snd="'+di+'">Done – tell Buzz &amp; Ash</button></div>':'')).join('')+'</div>':'';
+  const md=t=>esc(t).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/^---$/gm,'<hr>').replace(/\n{2,}/g,'\n\n');
+  const nt=sc.desc&&sc.desc.trim()?'<details class="notes"><summary>Card notes</summary><div class="nb">'+md(sc.desc.trim())+'</div></details>':'';
+  sd.innerHTML='<button class="sx" aria-label="Close and show everything">×</button>'+cardHTML({...sc,deps:[]}).replace('<details>','<details open>').replace(/<\/div>$/,nt+dp+'</div>')}
  PANEL=false;
 }
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;render()}});
