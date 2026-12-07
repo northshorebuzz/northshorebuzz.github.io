@@ -12,5 +12,6 @@ The running copy lives in Cloudflare.
 
 Secrets live in Cloudflare only (Worker → Settings → Variables and Secrets), never here:
 `MAILCHIMP_KEY` (also in Bitwarden) and `BUZZ_KEY`.
+KV namespace `marketing-plan-state` (binding `STATE`) holds the hide/show switches (key `hidden`).
 
 To change it: Claude edits `worker.js` here, pushes, and redeploys it to Cloudflare with the same code. Secrets are kept on redeploy.

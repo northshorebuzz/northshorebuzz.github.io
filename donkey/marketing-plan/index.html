@@ -33,6 +33,11 @@ h1{font-size:26px;font-weight:800;margin:0}
 .dock .ls button:hover{border-color:#111}
 .dock .ls button[aria-pressed=true]{background:#111;color:#fff;border-color:#111}
 .dock .ls .clr{border-style:dashed;color:var(--mut)}
+.dock .prow{display:flex;gap:4px}.dock .prow button[data-c]{flex:1}
+.dock .ls button.hd{flex:none;width:38px;padding:0;text-align:center;font-size:15px}
+.dock .prow.off button[data-c]{opacity:.45}
+.dock .hdl{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mut);margin:6px 2px 0}
+.off-row{opacity:.45}
 @media(max-width:760px){.dock{top:auto;bottom:16px;transform:none}}
 .months{display:flex;gap:6px;justify-content:center;margin:0 0 12px;flex-wrap:wrap}
 .months button{border:0;background:#f3f4f6;padding:8px 14px;border-radius:10px;font:700 13px 'Open Sans';min-height:36px}
@@ -116,8 +121,9 @@ summary::after{content:"⌄";color:var(--mut)}details[open] summary::after{conte
 const MODE=window.MP_MODE==='buzz'?'buzz':'team';
 let D;
 try{const r=await fetch('/data.json',{cache:'no-store'});D=await r.json()}catch(e){document.querySelector('.wrap').insertAdjacentHTML('beforeend','<div class="err">Couldn’t load the plan data. Try again in a minute.</div>');return}
-const HID=new Set(MODE==='team'?(D.hidden||[]):[]);
-const C=(D.campaigns||[]).filter(c=>!HID.has(c.id)),L=MODE==='buzz'?(D.loose||[]):[],P=(D.posts||[]),EM=(D.emails||[]);
+let HS=new Set(D.hidden||[]);try{const r=await fetch('/hidden',{cache:'no-store'});(await r.json()).forEach(x=>HS.add(x))}catch(e){}
+const off=c=>HS.has(c.id);
+const C=(D.campaigns||[]).filter(c=>MODE==='buzz'||!off(c)),L=MODE==='buzz'?(D.loose||[]):[],P=(D.posts||[]),EM=(D.emails||[]);
 const T='https://trello.com/c/';
 const BR={coast:{n:'Coast Outdoors',c:'#32B44A',k:'C'},dck:{n:'Deep Cove Kayak',c:'#1B4F8A',k:'D'}};
 const IC={LS:'✉️',GEN:'✉️',SM:'📱',Email:'✉️',Poster:'🖼️',Web:'🌐'};
@@ -146,14 +152,15 @@ function deps(){
 function plan(){
  const qs=[...new Set(C.map(c=>c.q))];
  document.getElementById('v-plan').innerHTML=qs.map(q=>{
-  const cs=C.filter(c=>c.q===q&&inB(c.b));if(!cs.length)return'';
+  const cs=C.filter(c=>c.q===q&&inB(c.b)).sort((a,b)=>off(a)-off(b));if(!cs.length)return'';
   return '<h2>'+esc(q)+'</h2>'+cs.map(c=>{const n=nextOf(c),p=prog(c),od=c.deps.filter(d=>!d.x).length;
-   return '<div class="row"><span class="dot" style="background:'+col(c.b)+'"></span><div><div class="nm">'+esc(c.n)+(od?'<span class="flag" title="Waiting on someone">!</span>':'')+'</div><div class="sub">'+(c.a?fmt(c.a):'No date')+(n?' · next: '+esc(n.t)+(n.d?' ('+fmt(n.d)+')':''):'')+'</div></div><div><div class="bar"><i style="width:'+p+'%"></i></div><div class="pct">'+p+'% done</div></div></div>'}).join('')}).join('');
+   return '<div class="row'+(off(c)?' off-row':'')+'"><span class="dot" style="background:'+col(c.b)+'"></span><div><div class="nm">'+esc(c.n)+(od?'<span class="flag" title="Waiting on someone">!</span>':'')+'</div><div class="sub">'+(c.a?fmt(c.a):'No date')+(n?' · next: '+esc(n.t)+(n.d?' ('+fmt(n.d)+')':''):'')+'</div></div><div><div class="bar"><i style="width:'+p+'%"></i></div><div class="pct">'+p+'% done</div></div></div>'}).join('')}).join('');
 }
 function pills(){
  const cs=C.filter(c=>inB(c.b));
- document.getElementById('pills').innerHTML=(S.camp?'<button class="clr" data-c="">✕ Clear</button>':'')+'<button data-c="posts" aria-pressed="'+(S.camp==='posts')+'">📱 All posts</button><button data-c="emails" aria-pressed="'+(S.camp==='emails')+'">✉️ All emails</button>'+(MODE==='buzz'?'<button data-c="loose" aria-pressed="'+(S.camp==='loose')+'">🧩 Loose cards</button>':'')+cs.map(c=>'<button data-c="'+esc(c.id)+'" aria-pressed="'+(S.camp===c.id)+'">'+esc(c.n)+'</button>').join('');
+ document.getElementById('pills').innerHTML=(S.camp?'<button class="clr" data-c="">✕ Clear</button>':'')+'<button data-c="posts" aria-pressed="'+(S.camp==='posts')+'">📱 All posts</button><button data-c="emails" aria-pressed="'+(S.camp==='emails')+'">✉️ All emails</button>'+(MODE==='buzz'?'<button data-c="loose" aria-pressed="'+(S.camp==='loose')+'">🧩 Loose cards</button>':'')+(MODE==='buzz'?prows(cs.filter(c=>!off(c)))+(cs.some(off)?'<div class="hdl">Hidden from team</div>'+prows(cs.filter(off)):''):cs.map(c=>'<button data-c="'+esc(c.id)+'" aria-pressed="'+(S.camp===c.id)+'">'+esc(c.n)+'</button>').join(''));
 }
+function prows(a){return a.map(c=>'<div class="prow'+(off(c)?' off':'')+'"><button data-c="'+esc(c.id)+'" aria-pressed="'+(S.camp===c.id)+'">'+esc(c.n)+'</button><button class="hd" data-h="'+esc(c.id)+'" title="'+(off(c)?'Show again':'Hide')+'" aria-label="'+(off(c)?'Show '+esc(c.n)+' again':'Hide '+esc(c.n))+'">'+(off(c)?'🙈':'👁')+'</button></div>').join('')}
 function monthList(){const out=[];for(let k=-1;k<=2;k++){const d=new Date(now.getFullYear(),now.getMonth()+k,1);out.push([d.getFullYear(),d.getMonth()])}
  const sy=S.m.getFullYear(),sm=S.m.getMonth();if(!out.some(([y,m])=>y===sy&&m===sm)){out.push([sy,sm]);out.sort((a,b)=>a[0]-b[0]||a[1]-b[1])}return out}
 function cal(){
@@ -162,7 +169,7 @@ function cal(){
  document.getElementById('months').innerHTML=monthList().map(([yy,mm])=>'<button data-y="'+yy+'" data-m="'+mm+'" aria-pressed="'+(yy===y&&mm===mo)+'">'+new Date(yy,mm,1).toLocaleDateString('en-CA',{month:'short',year:'numeric'})+'</button>').join('');
  let ev=[];
  // Campaign days (⭐) always show; one campaign picked = only its star
- for(const c of C){if(!c.a||!inB(c.b))continue;if(C.some(x=>x.id===S.camp)&&S.camp!==c.id)continue;
+ for(const c of C){if(!c.a||!inB(c.b))continue;if(C.some(x=>x.id===S.camp)&&S.camp!==c.id)continue;if(off(c)&&S.camp!==c.id)continue;
   ev.push({d:c.a,t:c.n,anchor:1,cid:c.id,k:BR[S.brand!=='all'?S.brand:c.b[0]].k,ic:'⭐',u:c.u,cap:c.an||'Campaign day'})}
  for(const c of C){if(S.camp!==c.id)continue;if(!inB(c.b))continue;
   for(const i of items(c))if(i.d&&inB(i.b))ev.push({d:i.d,t:i.t,x:i.x,k:BR[S.brand!=='all'?S.brand:i.b[0]].k,ic:IC[i.k]||'•',ly:/last year/.test(i.t),u:c.u,cap:c.n+' · '+i.g})}
@@ -179,8 +186,8 @@ function cal(){
  document.getElementById('grid').innerHTML=h;
 }
 function cards(){
- let h=C.filter(c=>inB(c.b)).map(c=>{const p=prog(c),n=nextOf(c),od=c.deps.filter(d=>!d.x);
-  return '<div class="card" style="--c:'+col(c.b)+'"><h3>'+esc(c.n)+'</h3><div class="sub">'+(c.a?fmt(c.a):'No date')+(c.an?' · '+esc(c.an):'')+'</div><div class="bar"><i style="width:'+p+'%"></i></div><div class="pct" style="text-align:left">'+p+'% done</div>'+
+ let h=C.filter(c=>inB(c.b)).sort((a,b)=>off(a)-off(b)).map(c=>{const p=prog(c),n=nextOf(c),od=c.deps.filter(d=>!d.x);
+  return '<div class="card'+(off(c)?' off-row':'')+'" style="--c:'+col(c.b)+'"><h3>'+esc(c.n)+'</h3><div class="sub">'+(c.a?fmt(c.a):'No date')+(c.an?' · '+esc(c.an):'')+'</div><div class="bar"><i style="width:'+p+'%"></i></div><div class="pct" style="text-align:left">'+p+'% done</div>'+
   (od.length?od.map(d=>'<div class="dep">Can’t run until '+esc(d.w)+': '+esc(d.t)+'</div>').join(''):c.deps.length?'<div class="dep ok">✓ All input received</div>':'')+
   (n?'<div class="nx"><b>Next:</b> '+esc(n.t)+(n.d?' – '+fmt(n.d):'')+'</div>':'<div class="nx" style="color:var(--mut)">No steps on the card yet</div>')+
   (Object.keys(c.g).length?'<details><summary>All steps</summary>'+Object.entries(c.g).map(([g,a])=>'<div class="grp">'+esc(g)+'</div>'+a.map(i=>'<div class="it'+(i.x?' done':'')+'"><span class="tk"></span><span>'+esc(i.t)+(i.d?' – '+fmt(i.d):'')+'</span></div>').join('')).join('')+(c.deps.length?'<div class="grp">Waiting on</div>'+c.deps.map(d=>'<div class="it'+(d.x?' done':'')+'"><span class="tk"></span><span>'+esc(d.w)+' – '+esc(d.t)+'</span></div>').join(''):'')+'</details>':'')+
@@ -199,7 +206,11 @@ function render(){
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;render()}});
 document.getElementById('brands').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.brand=b.dataset.b;S.camp=null;render()}});
 document.getElementById('tg').addEventListener('click',()=>{const l=document.getElementById('pills'),o=l.hidden;l.hidden=!o;document.getElementById('tg').setAttribute('aria-expanded',o)});
-document.getElementById('pills').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.camp=b.dataset.c||null;
+document.getElementById('pills').addEventListener('click',async e=>{const h=e.target.closest('button.hd');
+ if(h){const id=h.dataset.h,now=!HS.has(id);now?HS.add(id):HS.delete(id);if(now&&S.camp===id)S.camp=null;render();
+  try{const r=await fetch(location.pathname.replace(/\/+$/,'')+'/hidden',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,hidden:now})});if(!r.ok)throw 0}
+  catch(err){now?HS.delete(id):HS.add(id);render();document.getElementById('upd').textContent='⚠ Couldn’t save that hide. Try again.'}return}
+ const b=e.target.closest('button');if(!b)return;S.camp=b.dataset.c||null;
  const c=C.find(x=>x.id===S.camp);if(c&&c.a){const d=pd(c.a);S.m=new Date(d.getFullYear(),d.getMonth(),1)}render()});
 document.getElementById('months').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.m=new Date(+b.dataset.y,+b.dataset.m,1);render()}});
 const scrim=document.getElementById('scrim');

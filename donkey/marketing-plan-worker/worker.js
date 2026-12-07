@@ -1,5 +1,5 @@
 /* ============================================================
-   MARKETING PLAN WORKER (Version 2) — Cloudflare Worker
+   MARKETING PLAN WORKER (Version 3) — Cloudflare Worker
    Coast Outdoors + Deep Cove Kayak marketing calendar.
    Built by Buzz, Marketing Director & Media Buyer.
 
@@ -7,6 +7,8 @@
      /                    -> team view (clean, no toggles)
      /b/<BUZZ_KEY>        -> Buzz's view (Everything view + switches)
      /data.json           -> the calendar data the sync writes
+     /hidden              -> ids Buzz switched off (team view hides them)
+   POST /b/<BUZZ_KEY>/hidden  {id, hidden:true|false} -> saves a switch
      /mailchimp/lists     -> Mailchimp audience names
      /mailchimp/campaigns -> ?list=<name>&since=<ISO> campaign names,
                              dates, status, preview links (no content)
@@ -19,8 +21,13 @@
    Secrets (set in Cloudflare, never in code or GitHub):
      MAILCHIMP_KEY  Mailchimp API key (also in Bitwarden)
      BUZZ_KEY       the secret part of Buzz's link
+   KV binding:
+     STATE          namespace "marketing-plan-state", key "hidden" = JSON
+                    list of switched-off ids. The sync never touches it,
+                    so hidden stays hidden across syncs.
    V1 (Dec 7, 2026): Mailchimp routes only.
    V2 (Dec 7, 2026): serves the page + data from GitHub.
+   V3 (Dec 7, 2026): hide/show switches saved in KV.
    ============================================================ */
 
 const RAW = 'https://raw.githubusercontent.com/northshorebuzz/northshorebuzz.github.io/main/donkey/marketing-plan/';
@@ -63,8 +70,19 @@ export default {
   async fetch(req, env) {
     const u = new URL(req.url);
     const p = u.pathname.replace(/\/+$/, '') || '/';
+    const getHidden = async () => { try { return JSON.parse(await env.STATE.get('hidden') || '[]'); } catch (e) { return []; } };
+    if (req.method === 'POST' && env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/hidden`) {
+      let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad body' }, 400, 'no-store'); }
+      const id = String(b.id || '').slice(0, 80);
+      if (!/^[A-Za-z0-9:_-]+$/.test(id)) return json({ error: 'bad id' }, 400, 'no-store');
+      const h = new Set(await getHidden());
+      if (b.hidden) h.add(id); else h.delete(id);
+      await env.STATE.put('hidden', JSON.stringify([...h]));
+      return json({ ok: true, hidden: [...h] }, 200, 'no-store');
+    }
     if (req.method !== 'GET') return json({ error: 'read only' }, 405);
     try {
+      if (p === '/hidden') return json(await getHidden(), 200, 'no-store');
       if (p === '/') return page('team');
       if (env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}`) return page('buzz');
       if (p === '/data.json') {
