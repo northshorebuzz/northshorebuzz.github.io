@@ -55,6 +55,9 @@ h1{font-size:26px;font-weight:800;margin:0}
 .cmt textarea{min-height:64px}
 .cmt .snd2{border:0;background:#111;color:#fff;padding:8px 14px;border-radius:10px;font:700 13px 'Open Sans'}
 .cmt .ok{font-size:13px;color:#15803d;font-weight:700;margin-top:6px}
+.more{margin-top:18px;border-top:4px solid var(--c);padding-top:12px}
+.more h3{margin:0;font-size:15px;font-weight:800}.more .sub{color:var(--mut);font-size:12px}
+.more a.ot{display:inline-block;margin-top:10px;background:#111;color:#fff;text-decoration:none;padding:7px 12px;border-radius:10px;font-weight:700;font-size:12px}
 .side .sx{position:absolute;right:8px;top:8px;border:0;background:none;font-size:22px;color:#9ca3af;min-width:44px;min-height:44px}
 @keyframes slideIn{from{transform:translateX(100%)}to{transform:none}}
 .side:not([hidden]){animation:slideIn .22s ease-out}
@@ -89,6 +92,10 @@ h1{font-size:26px;font-weight:800;margin:0}
 .ico.em{background:var(--bc)}
 .ico.em.sch{background:var(--bl);border-style:dashed}
 .ico.em.done::after{background:#fff;color:var(--bc);border:1.5px solid var(--bc)}
+.ico.post{padding:0}
+.ico.post .th{position:absolute;inset:0;border-radius:9px;overflow:hidden;background:#f3f4f6 center/cover no-repeat}
+.ico.post video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.ico.post .lbl{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);background:var(--bc);color:#fff;font:800 9px/1 'Open Sans';padding:2px 5px;border-radius:6px;letter-spacing:.02em}
 .ico.anchor{background:var(--bc);font-size:24px}
 @media(max-width:760px){.grid>div{min-height:80px;padding:3px}.ico{width:30px;height:30px;font-size:15px;border-radius:8px}}
 .scrim{position:fixed;inset:0;background:rgba(17,17,17,.25);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
@@ -240,7 +247,7 @@ function cal(){
  const XEM=new Set();
  for(const c of C){if(S.camp!==c.id)continue;if(!inB(c.b))continue;
   for(const i of items(c))if(i.d&&inB(i.b)){const m=matchEmail(i);if(m!=null){XEM.add(m);continue}ev.push({d:i.d,t:i.t,x:i.x,k:BR[S.brand!=='all'?S.brand:i.b[0]].k,ic:IC[i.k]||'•',ly:/last year/.test(i.t),u:c.u,cap:c.n+' · '+i.g})}}
- P.forEach((p,n)=>{if(!inB([p.b]))return;if(S.camp!=='posts'&&S.camp!==p.c)return;ev.push({d:p.d,t:p.t,x:!p.s,post:n,sch:p.s,k:BR[p.b].k,ic:'📱'})});
+ P.forEach((p,n)=>{if(!inB([p.b]))return;if(S.camp!=='posts'&&S.camp!==p.c)return;ev.push({d:p.d,t:p.t,x:!p.s,post:n,sch:p.s,k:BR[p.b].k,ic:'📱',img:p.img})});
  EM.forEach((e,n)=>{if(!inB([e.b]))return;if(S.camp!=='emails'&&!e.c.includes(S.camp)&&!XEM.has(n))return;ev.push({d:e.d,t:e.kind+' '+e.code+' – '+e.n,x:e.st==='sent',sch:e.st!=='sent',em:n,k:e.kind==='LS'?'C':e.kind==='GEN'?'D':BR[e.b].k,ic:'✉️'})});
  if(S.camp==='loose')for(const i of L)if(i.d&&inB(i.b))ev.push({d:i.d,t:i.t,x:i.x,k:BR[S.brand!=='all'?S.brand:i.b[0]].k,ic:IC[i.k]||'•',u:i.u,cap:'Loose card (not linked to a campaign)'});
  EV.length=0;
@@ -249,7 +256,7 @@ function cal(){
  for(let k=0;k<42;k++){const d=new Date(start);d.setDate(start.getDate()+k);const s=ymd(d);
   if(k===35&&d.getMonth()!==mo)break;
   const es=ev.filter(e=>e.d===s).sort((a,b)=>(b.anchor||0)-(a.anchor||0));
-  h+='<div class="'+(d.getMonth()!==mo?'out ':'')+(s===TODAY?'today':'')+'"><span class="dn">'+d.getDate()+'</span>'+es.map(e=>{EV.push(e);if(e.kind)return '<button class="tag '+e.k+' '+e.kind+(e.pos||'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.lab)+'">'+esc(e.lab)+'</button>';return '<button class="ico '+e.k+(e.em!=null?' em':'')+(e.anchor?' anchor':'')+(e.x?' done':'')+(e.sch?' sch':'')+(e.ly?' ly':'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.t)+'" aria-label="'+esc(e.t)+'">'+esc(e.ic)+'</button>'}).join('')+'</div>'}
+  h+='<div class="'+(d.getMonth()!==mo?'out ':'')+(s===TODAY?'today':'')+'"><span class="dn">'+d.getDate()+'</span>'+es.map(e=>{EV.push(e);if(e.kind)return '<button class="tag '+e.k+' '+e.kind+(e.pos||'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.lab)+'">'+esc(e.lab)+'</button>';return '<button class="ico '+e.k+(e.em!=null?' em':'')+(e.post!=null&&e.img?' post':'')+(e.anchor?' anchor':'')+(e.x?' done':'')+(e.sch?' sch':'')+(e.ly?' ly':'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.t)+'" aria-label="'+esc(e.t)+'">'+(e.post!=null&&e.img?'<span class="th"'+(/\.(mp4|mov|webm)(\?|$)/i.test(e.img)?'><video src="'+esc(e.img)+'#t=0.5" muted playsinline preload="metadata"></video>':' style="background-image:url(\''+esc(e.img)+'\')">')+'</span><span class="lbl">S/M</span>':esc(e.ic))+'</button>'}).join('')+'</div>'}
  document.getElementById('grid').innerHTML=h;
 }
 function cardHTML(c){const p=prog(c),n=nextOf(c),od=c.deps.filter(d=>!d.x);
@@ -298,10 +305,12 @@ document.getElementById('side').onclick=async e=>{if(e.target.closest('.sx')){S.
  if(sc){const od=sc.deps.filter(d=>!d.x),who=[...new Set(od.map(d=>d.w))];
   const dp=od.length?'<div class="dps"><h4>Dependencies</h4><div class="who">Needed from: '+who.map(esc).join(', ')+'</div>'+sc.deps.map((d,di)=>d.x?'':'<div class="it">'+tkBtn(d,sc)+'<span>'+esc(d.w)+' – '+esc(d.t)+'</span>'+(MODE==='team'&&d.ci?'<button class="mk" data-mk="'+di+'">Mark done</button>':'')+'</div>'+(MODE==='team'&&S.mk===sc.id+':'+di?'<div class="mkf"><textarea id="mk-note" maxlength="400" placeholder="What did you send or do? (needed)"></textarea><button class="snd" data-snd="'+di+'">Done – tell Buzz &amp; Ash</button></div>':'')).join('')+'</div>':'';
   const md=t=>esc(t).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/^---$/gm,'<hr>').replace(/\n{2,}/g,'\n\n');
+  const mo=(sc.more||[]).map(m=>{const st=Object.entries(m.g||{}).map(([gn,a])=>'<div class="grp">'+esc(gn)+'</div>'+a.map(i=>'<div class="it'+(i.x?' done':'')+'">'+tkBtn(i,m)+'<span>'+esc(i.t)+'</span></div>').join('')).join('');
+   return '<div class="more" style="--c:'+col(sc.b)+'"><h3>'+esc(m.n)+'</h3><div class="sub">'+esc(m.list||'')+(m.done?' · ✓ done':'')+(m.d?' · due '+fmt(m.d):'')+'</div>'+(st?'<details><summary>Steps</summary>'+st+'</details>':'')+(m.desc&&m.desc.trim()?'<details class="notes"><summary>Card notes</summary><div class="nb">'+md(m.desc.trim())+'</div></details>':'')+'<a class="ot" href="'+T+esc(m.u)+'" target="_blank" rel="noopener">Open in Trello</a></div>'}).join('');
   const cmOn=SET.comments!==false;
   const cm=sc.card&&(cmOn||MODE==='buzz')?'<div class="cmt">'+(MODE==='buzz'?'<label style="display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:8px"><input type="checkbox" id="cm-onoff"'+(cmOn?' checked':'')+'> Team comments '+(cmOn?'on':'off')+'</label>':'')+(cmOn?'<h4>💬 Comment on this campaign</h4><select id="cm-who"><option value="">Pick your name</option>'+TEAM.map(n=>'<option'+(S.who===n?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select><textarea id="cm-text" maxlength="600" placeholder="Your comment – goes on the Trello card and pings the team"></textarea><button class="snd2" data-cm="1">Post comment</button>'+(S.cmOk===sc.id?'<div class="ok">✓ Posted to Trello</div>':''):'')+'</div>':'';
   const nt=sc.desc&&sc.desc.trim()?'<details class="notes"><summary>Card notes</summary><div class="nb">'+md(sc.desc.trim())+'</div></details>':'';
-  sd.innerHTML='<button class="sx" aria-label="Close and show everything">×</button>'+cardHTML({...sc,deps:[]}).replace('<details>','<details open>').replace(/<\/div>$/,nt+dp+cm+'</div>')}
+  sd.innerHTML='<button class="sx" aria-label="Close and show everything">×</button>'+cardHTML({...sc,deps:[]}).replace('<details>','<details open>').replace(/<\/div>$/,nt+dp+'</div>')+mo+cm}
  PANEL=false;
 }
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;render()}});

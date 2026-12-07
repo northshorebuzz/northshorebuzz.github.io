@@ -66,17 +66,91 @@
        "6b05d6d2911b1906af6706f6",
        "6b05d6d9c70f482b6c0f09a7"
       ]
-     },
-     {
-      "d": null,
-      "k": "LS",
-      "t": "LS gift guide 1-topic emails (linked card)",
-      "x": 0
      }
     ]
    },
    "card": "6af34cdb3aa4fea45d70d3f4",
-   "desc": "- Need to combat the weather and how warm it is\n- Focus on clothing \n  - Craft, Maloja, Patagonia\n- One gift guide should be ski-focused\n- One gift guide should be paddle-focused (whatever is new and exciting)\n\n---\n\nGift Guide Links\n\n- Paddling for her - [link here](https://www.coastoutdoors.ca/tags/paddle-gifts-for-her-under-200/)\n- Paddling for him - link here\n- Paddling stocking stuffers - link here\n- XC Ski for her -\n- XC Ski for him -\n- XC stocking stuffers - link here"
+   "desc": "- Need to combat the weather and how warm it is\n- Focus on clothing \n  - Craft, Maloja, Patagonia\n- One gift guide should be ski-focused\n- One gift guide should be paddle-focused (whatever is new and exciting)\n\n---\n\nGift Guide Links\n\n- Paddling for her - [link here](https://www.coastoutdoors.ca/tags/paddle-gifts-for-her-under-200/)\n- Paddling for him - link here\n- Paddling stocking stuffers - link here\n- XC Ski for her -\n- XC Ski for him -\n- XC stocking stuffers - link here",
+   "more": [
+    {
+     "n": "LS Gift Guide 1 topic emails",
+     "u": "vSZ1nuEJ",
+     "card": "6b11c4c19aaf78c82ffdcf70",
+     "list": "Inbox",
+     "done": false,
+     "d": null,
+     "desc": "- Do gift guides but don’t focus on gender. Focus on gifts for experiences \n  - “Gifts for a great apres” - stay warm even when you aren’t actively moving\n  - “Cove to cabin” - paddle in the morning, ski in the afternoon\n  - “Lifestyle wear” Things aren’t just for paddling or skiing but for everyone",
+     "g": {}
+    },
+    {
+     "n": "10 topic Gift Guide email",
+     "u": "SL0wJLmY",
+     "card": "6b05eb0adec818970913ce0b",
+     "list": "Done",
+     "done": true,
+     "d": null,
+     "desc": "[canva link](https://www.canva.com/design/DAHb24070Sw/3kbjJ-N7tKQJSv4LqbC3tQ/edit)\n\n[2026 Mailchimp Link](https://us18.admin.mailchimp.com/campaigns/edit?id=12854786&replicate=true)\n[2025 Mailchimp link](https://us18.admin.mailchimp.com/campaigns/show-email?id=12851298)\n\ntime tracked in mothercard, assets tracked here",
+     "g": {
+      "Feedback Confirmed": [
+       {
+        "d": null,
+        "k": "Email",
+        "t": "Erian",
+        "x": 1,
+        "ci": [
+         "6b10b03001f5b770e145c186"
+        ]
+       },
+       {
+        "d": null,
+        "k": "Email",
+        "t": "Buzz",
+        "x": 1,
+        "ci": [
+         "6b10b031aee2663afaf1e0f5"
+        ]
+       },
+       {
+        "d": null,
+        "k": "Email",
+        "t": "Bram / Ragan",
+        "x": 1,
+        "ci": [
+         "6b10b036d31c5954e41a91dd"
+        ]
+       },
+       {
+        "d": null,
+        "k": "Email",
+        "t": "Mike D",
+        "x": 1,
+        "ci": [
+         "6b10b0391f2a478e6c5a40c0"
+        ]
+       },
+       {
+        "d": null,
+        "k": "Email",
+        "t": "EJ",
+        "x": 1,
+        "ci": [
+         "6b10b03d9baa749cf3e17576"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "n": "company wide gift guide s/m post",
+     "u": "X7qbWFHh",
+     "card": "6ad7afc63f1f84a181e7202d",
+     "list": "Inbox",
+     "done": false,
+     "d": "2026-11-26",
+     "desc": "This was last year’s post. Recycle for this year\n\n[last year's post](https://www.instagram.com/deepcovekayak/p/DSIqCxqARaX/?img_index=10)",
+     "g": {}
+    }
+   ]
   },
   {
    "id": "gggg",
@@ -808,17 +882,6 @@
     "coast"
    ],
    "u": "HCWkY6yP"
-  },
-  {
-   "d": "2026-11-26",
-   "k": "SM",
-   "t": "Company-wide gift guide s/m",
-   "x": 0,
-   "b": [
-    "coast",
-    "dck"
-   ],
-   "u": "X7qbWFHh"
   }
  ],
  "posts": [

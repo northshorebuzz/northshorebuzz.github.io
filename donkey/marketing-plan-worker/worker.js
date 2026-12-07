@@ -1,5 +1,5 @@
 /* ============================================================
-   MARKETING PLAN WORKER (Version 9) — Cloudflare Worker
+   MARKETING PLAN WORKER (Version 10) — Cloudflare Worker
    Coast Outdoors + Deep Cove Kayak marketing calendar.
    Built by Buzz, Marketing Director & Media Buyer.
 
@@ -55,6 +55,7 @@
                      Trello card + Slack ping. Names must be in campaigns.json team.
                      KV "settings" {comments:false} switches comments off
                      (Buzz's link: POST /b/<BUZZ_KEY>/settings; GET /settings).
+   V10 (Dec 7, 2026): ticks also allowed on a campaign's extra cards (data.json "more").
    ============================================================ */
 
 const RAW = 'https://raw.githubusercontent.com/northshorebuzz/northshorebuzz.github.io/main/donkey/marketing-plan/';
@@ -127,7 +128,7 @@ export default {
       const items = Array.isArray(b.items) ? b.items.slice(0, 10) : [];
       if (!hex(b.card) || !items.length || !items.every(hex)) return json({ error: 'bad ids' }, 400, 'no-store');
       let data; try { data = JSON.parse(await fromGitHub('data.json')); } catch (e) { return json({ error: 'no data' }, 500, 'no-store'); }
-      if (!(data.campaigns || []).some(c => c.card === b.card)) return json({ error: 'not a campaign card' }, 403, 'no-store');
+      if (!(data.campaigns || []).some(c => c.card === b.card || (c.more || []).some(m => m.card === b.card))) return json({ error: 'not a campaign card' }, 403, 'no-store');
       const state = b.done ? 'complete' : 'incomplete';
       for (const it of items) {
         const r = await fetch(`https://api.trello.com/1/cards/${b.card}/checkItem/${it}?state=${state}&key=${env.TRELLO_KEY}&token=${env.TRELLO_TOKEN}`, { method: 'PUT' });
