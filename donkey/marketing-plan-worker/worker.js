@@ -1,0 +1,101 @@
+/* ============================================================
+   MARKETING PLAN WORKER (Version 2) — Cloudflare Worker
+   Coast Outdoors + Deep Cove Kayak marketing calendar.
+   Built by Buzz, Marketing Director & Media Buyer.
+
+   Routes (all GET, read only):
+     /                    -> team view (clean, no toggles)
+     /b/<BUZZ_KEY>        -> Buzz's view (Everything view + switches)
+     /data.json           -> the calendar data the sync writes
+     /mailchimp/lists     -> Mailchimp audience names
+     /mailchimp/campaigns -> ?list=<name>&since=<ISO> campaign names,
+                             dates, status, preview links (no content)
+
+   The page (donkey/marketing-plan/index.html) and the data
+   (donkey/marketing-plan/data.json) are read fresh from GitHub, so
+   a push goes live with no redeploy (GitHub's raw cache: ~5 min).
+   The Worker tells the page which view to show (window.MP_MODE).
+
+   Secrets (set in Cloudflare, never in code or GitHub):
+     MAILCHIMP_KEY  Mailchimp API key (also in Bitwarden)
+     BUZZ_KEY       the secret part of Buzz's link
+   V1 (Dec 7, 2026): Mailchimp routes only.
+   V2 (Dec 7, 2026): serves the page + data from GitHub.
+   ============================================================ */
+
+const RAW = 'https://raw.githubusercontent.com/northshorebuzz/northshorebuzz.github.io/main/donkey/marketing-plan/';
+
+const json = (d, s = 200, cache = 'max-age=300') => new Response(JSON.stringify(d, null, 2), {
+  status: s,
+  headers: { 'content-type': 'application/json', 'cache-control': cache }
+});
+
+async function mc(env, path) {
+  const key = env.MAILCHIMP_KEY;
+  if (!key) throw new Error('MAILCHIMP_KEY secret not set yet');
+  const dc = key.split('-').pop();
+  const r = await fetch(`https://${dc}.api.mailchimp.com/3.0${path}`, {
+    headers: { Authorization: 'Basic ' + btoa('sync:' + key) }
+  });
+  if (!r.ok) throw new Error(`Mailchimp ${r.status}`);
+  return r.json();
+}
+
+async function fromGitHub(file) {
+  const r = await fetch(RAW + file, { cf: { cacheTtl: 60 } });
+  if (!r.ok) throw new Error(`GitHub ${r.status} for ${file}`);
+  return r.text();
+}
+
+async function page(mode) {
+  const html = await fromGitHub('index.html');
+  const tag = `<script>window.MP_MODE=${JSON.stringify(mode)};</script>`;
+  return new Response(html.replace('</head>', tag + '</head>'), {
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      'x-robots-tag': 'noindex'
+    }
+  });
+}
+
+export default {
+  async fetch(req, env) {
+    const u = new URL(req.url);
+    const p = u.pathname.replace(/\/+$/, '') || '/';
+    if (req.method !== 'GET') return json({ error: 'read only' }, 405);
+    try {
+      if (p === '/') return page('team');
+      if (env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}`) return page('buzz');
+      if (p === '/data.json') {
+        return new Response(await fromGitHub('data.json'), {
+          headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }
+        });
+      }
+      if (p === '/health') return json({ ok: true, mailchimp_key_set: !!env.MAILCHIMP_KEY, buzz_key_set: !!env.BUZZ_KEY }, 200, 'no-store');
+      if (p === '/mailchimp/lists') {
+        const d = await mc(env, '/lists?count=50&fields=lists.id,lists.name');
+        return json(d.lists.map(l => l.name));
+      }
+      if (p === '/mailchimp/campaigns') {
+        const name = u.searchParams.get('list') || 'Coast Outdoors Newsletter';
+        const since = u.searchParams.get('since') || '';
+        const lists = await mc(env, '/lists?count=50&fields=lists.id,lists.name');
+        const list = lists.lists.find(l => l.name.toLowerCase() === name.toLowerCase());
+        if (!list) return json({ error: 'list not found', list: name }, 404);
+        const f = 'campaigns.web_id,campaigns.status,campaigns.send_time,campaigns.create_time,campaigns.settings.title,campaigns.settings.subject_line,campaigns.archive_url,campaigns.long_archive_url,campaigns.type';
+        let q = `/campaigns?list_id=${list.id}&count=200&sort_field=create_time&sort_dir=DESC&fields=${f}`;
+        if (since) q += `&since_create_time=${encodeURIComponent(since)}`;
+        const d = await mc(env, q);
+        return json(d.campaigns.map(c => ({
+          name: c.settings?.title, subject: c.settings?.subject_line, status: c.status,
+          sent: c.send_time || null, created: c.create_time, type: c.type,
+          preview: c.long_archive_url || c.archive_url || null, web_id: c.web_id
+        })));
+      }
+      return json({ error: 'not found' }, 404);
+    } catch (e) {
+      return json({ error: String(e.message || e) }, 500, 'no-store');
+    }
+  }
+};

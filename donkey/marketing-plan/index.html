@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Marketing Plan</title>
+<style>
+  body { margin: 0; font-family: "Open Sans", Arial, sans-serif; background: #fff; color: #000; }
+  main { max-width: 900px; margin: 48px auto; padding: 0 20px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  p { color: #555; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Marketing Plan</h1>
+  <p id="status">Loading…</p>
+</main>
+<script>
+  // Placeholder while the calendar is ported from test page v11.
+  const mode = window.MP_MODE || 'team';
+  fetch('/data.json').then(r => r.json()).then(d => {
+    document.getElementById('status').textContent =
+      (mode === 'buzz' ? 'Everything view' : 'Team view') + ' · data updated ' + (d.updated || 'never');
+  }).catch(() => { document.getElementById('status').textContent = 'Could not load the data.'; });
+</script>
+</body>
+</html>

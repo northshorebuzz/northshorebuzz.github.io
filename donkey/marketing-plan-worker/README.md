@@ -1,0 +1,16 @@
+# Marketing Plan Worker
+
+Reference copy of the Cloudflare Worker that serves the Marketing Plan page.
+The running copy lives in Cloudflare.
+
+- Cloudflare account: Buzz's (buzz@nsbmarketing.ca)
+- Worker name: `marketing-plan`
+- Address: https://marketing-plan.buzz-026.workers.dev
+- Team link: the address above (`/`)
+- Buzz's link: `/b/<BUZZ_KEY>` (not shared)
+- Page: `donkey/marketing-plan/index.html` · Data: `donkey/marketing-plan/data.json` (read fresh from GitHub, push = live)
+
+Secrets live in Cloudflare only (Worker → Settings → Variables and Secrets), never here:
+`MAILCHIMP_KEY` (also in Bitwarden) and `BUZZ_KEY`.
+
+To change it: Claude edits `worker.js` here, pushes, and redeploys it to Cloudflare with the same code. Secrets are kept on redeploy.
