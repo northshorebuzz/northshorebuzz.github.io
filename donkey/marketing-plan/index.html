@@ -49,6 +49,12 @@ h1{font-size:26px;font-weight:800;margin:0}
 .dps .who{font-size:14px;font-weight:800;color:#C2410C;margin-bottom:6px}
 .dps .it span{color:#9A3412}.dps .it.done span{color:#9ca3af}
 .notes{margin-top:14px}.notes summary{font-size:13px}.notes .nb{font-size:13px;line-height:1.5;white-space:pre-wrap;color:#374151;margin-top:6px}.side .card .notes .nb a{display:inline;background:none;color:#111;padding:0;margin:0;border-radius:0;font-weight:600;text-decoration:underline;font-size:inherit}.notes hr{border:0;border-top:1px solid var(--line);margin:10px 0}
+.cmt{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.cmt h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;color:var(--mut)}
+.cmt select,.cmt textarea{width:100%;font:13px 'Open Sans';padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:6px;background:#fff}
+.cmt textarea{min-height:64px}
+.cmt .snd2{border:0;background:#111;color:#fff;padding:8px 14px;border-radius:10px;font:700 13px 'Open Sans'}
+.cmt .ok{font-size:13px;color:#15803d;font-weight:700;margin-top:6px}
 .side .sx{position:absolute;right:8px;top:8px;border:0;background:none;font-size:22px;color:#9ca3af;min-width:44px;min-height:44px}
 @keyframes slideIn{from{transform:translateX(100%)}to{transform:none}}
 .side:not([hidden]){animation:slideIn .22s ease-out}
@@ -157,7 +163,7 @@ summary::after{content:"⌄";color:var(--mut)}details[open] summary::after{conte
 const MODE=window.MP_MODE==='buzz'?'buzz':'team';
 let D;
 try{const r=await fetch('/data.json',{cache:'no-store'});D=await r.json()}catch(e){document.querySelector('.wrap').insertAdjacentHTML('beforeend','<div class="err">Couldn’t load the plan data. Try again in a minute.</div>');return}
-let R={},O={};try{const r=await fetch('/campaigns.json',{cache:'no-store'});R=(await r.json()).campaigns||{}}catch(e){}
+let R={},O={},TEAM=[];try{const r=await fetch('/campaigns.json',{cache:'no-store'});const j=await r.json();R=j.campaigns||{};TEAM=j.team||[]}catch(e){}
 try{const r=await fetch('/overrides',{cache:'no-store'});O=await r.json()||{}}catch(e){}
 const f2=x=>{const[y,m,d]=x.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-CA',{month:'short',day:'numeric'})};
 const apply=(c,o)=>{if(!o)return;if(o.goal_day)c.a=o.goal_day;if(o.start)c.start=o.start;if(o.end)c.end=o.end;if(o.goal)c.goal=o.goal;if(o.set_by)c.by=o.set_by;if(o.cards&&o.cards.length)c.u=o.cards[0]};
@@ -169,6 +175,7 @@ const fresh=t=>t&&(!D.updated||new Date(t.at)>new Date(D.updated));
 for(const c of (D.campaigns||[]))for(const o of [...Object.values(c.g).flat(),...c.deps])if(o.ci){const t=o.ci.map(x=>TKS[x]).find(fresh);if(t)o.x=t.done?1:0}
 const TK=[];let PANEL=false;
 const tkBtn=(o,c)=>{if(MODE!=='buzz'||!PANEL||!o.ci||!c.card)return '<span class="tk"></span>';TK.push({o,c});return '<button class="tk" data-tk="'+(TK.length-1)+'" aria-label="'+(o.x?'Untick':'Tick')+'"></button>'};
+let SET={};try{const r=await fetch('/settings',{cache:'no-store'});SET=await r.json()||{}}catch(e){}
 let HS=new Set(D.hidden||[]);try{const r=await fetch('/hidden',{cache:'no-store'});(await r.json()).forEach(x=>HS.add(x))}catch(e){}
 const off=c=>HS.has(c.id);
 const C=(D.campaigns||[]).filter(c=>MODE==='buzz'||!off(c)),L=MODE==='buzz'?(D.loose||[]):[],P=(D.posts||[]),EM=(D.emails||[]);
@@ -183,7 +190,7 @@ const now=new Date(),TODAY=ymd(now);
 document.getElementById('upd').textContent=D.updated?'updated '+new Date(D.updated).toLocaleDateString('en-CA',{month:'short',day:'numeric'}):'not synced yet';
 document.getElementById('howsrc').textContent='Last update: '+(D.updated||'never')+'. '+(D.source||'');
 if(MODE==='buzz')document.getElementById('evtag').innerHTML='<span class="ev">Everything view</span>';
-const EV=[];let S={tab:'cal',brand:'all',camp:null,m:new Date(now.getFullYear(),now.getMonth(),1)};
+const EV=[];let S={tab:'cal',brand:'all',camp:null,m:new Date(now.getFullYear(),now.getMonth(),1)};try{S.who=localStorage.getItem('mp-who')||''}catch(e){}
 try{const s=JSON.parse(localStorage.getItem('mp-'+MODE)||'{}');if(s.tab)S.tab=s.tab;if(s.brand)S.brand=s.brand}catch(e){}
 const save=()=>{try{localStorage.setItem('mp-'+MODE,JSON.stringify({tab:S.tab,brand:S.brand}))}catch(e){}};
 const inB=b=>S.brand==='all'||b.includes(S.brand);
@@ -262,7 +269,15 @@ function render(){
  for(const b of document.querySelectorAll('#brands button'))b.setAttribute('aria-pressed',b.dataset.b===S.brand);
  for(const b of document.querySelectorAll('#types button'))b.setAttribute('aria-pressed',b.dataset.y===S.camp);
  document.getElementById('types').hidden=S.tab!=='cal';
- document.getElementById('side').onclick=async e=>{if(e.target.closest('.sx')){S.camp=null;render();return}
+ document.getElementById('side').onchange=async e=>{if(e.target.id!=='cm-onoff')return;const on=e.target.checked;SET.comments=on;render();
+ try{const r=await fetch(location.pathname.replace(/\/+$/,'')+'/settings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({comments:on})});if(!r.ok)throw 0}catch(x){SET.comments=!on;render()}};
+document.getElementById('side').onclick=async e=>{if(e.target.closest('.sx')){S.camp=null;render();return}
+ const cb=e.target.closest('[data-cm]');if(cb){const who=document.getElementById('cm-who').value,txt=document.getElementById('cm-text').value.trim(),c=C.find(x=>x.id===S.camp);
+  if(!who){document.getElementById('cm-who').focus();return}if(txt.length<2){document.getElementById('cm-text').focus();return}
+  S.who=who;try{localStorage.setItem('mp-who',who)}catch(x){}
+  cb.disabled=true;cb.textContent='Posting…';
+  try{const r=await fetch('/comment',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({card:c.card,who,text:txt})});if(!r.ok)throw 0;S.cmOk=c.id;render()}
+  catch(x){cb.disabled=false;cb.textContent='Couldn’t post. Try again'}return}
  const mk=e.target.closest('[data-mk]');if(mk){S.mk=S.camp+':'+mk.dataset.mk;render();const ta=document.getElementById('mk-note');if(ta)ta.focus();return}
  const sn=e.target.closest('[data-snd]');if(sn){const c=C.find(x=>x.id===S.camp),d=c.deps[+sn.dataset.snd],note=(document.getElementById('mk-note').value||'').trim();
   if(note.length<3){document.getElementById('mk-note').placeholder='Please say what you sent or did first';document.getElementById('mk-note').focus();return}
@@ -283,8 +298,10 @@ function render(){
  if(sc){const od=sc.deps.filter(d=>!d.x),who=[...new Set(od.map(d=>d.w))];
   const dp=od.length?'<div class="dps"><h4>Dependencies</h4><div class="who">Needed from: '+who.map(esc).join(', ')+'</div>'+sc.deps.map((d,di)=>d.x?'':'<div class="it">'+tkBtn(d,sc)+'<span>'+esc(d.w)+' – '+esc(d.t)+'</span>'+(MODE==='team'&&d.ci?'<button class="mk" data-mk="'+di+'">Mark done</button>':'')+'</div>'+(MODE==='team'&&S.mk===sc.id+':'+di?'<div class="mkf"><textarea id="mk-note" maxlength="400" placeholder="What did you send or do? (needed)"></textarea><button class="snd" data-snd="'+di+'">Done – tell Buzz &amp; Ash</button></div>':'')).join('')+'</div>':'';
   const md=t=>esc(t).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/^---$/gm,'<hr>').replace(/\n{2,}/g,'\n\n');
+  const cmOn=SET.comments!==false;
+  const cm=sc.card&&(cmOn||MODE==='buzz')?'<div class="cmt">'+(MODE==='buzz'?'<label style="display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:8px"><input type="checkbox" id="cm-onoff"'+(cmOn?' checked':'')+'> Team comments '+(cmOn?'on':'off')+'</label>':'')+(cmOn?'<h4>💬 Comment on this campaign</h4><select id="cm-who"><option value="">Pick your name</option>'+TEAM.map(n=>'<option'+(S.who===n?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select><textarea id="cm-text" maxlength="600" placeholder="Your comment – goes on the Trello card and pings the team"></textarea><button class="snd2" data-cm="1">Post comment</button>'+(S.cmOk===sc.id?'<div class="ok">✓ Posted to Trello</div>':''):'')+'</div>':'';
   const nt=sc.desc&&sc.desc.trim()?'<details class="notes"><summary>Card notes</summary><div class="nb">'+md(sc.desc.trim())+'</div></details>':'';
-  sd.innerHTML='<button class="sx" aria-label="Close and show everything">×</button>'+cardHTML({...sc,deps:[]}).replace('<details>','<details open>').replace(/<\/div>$/,nt+dp+'</div>')}
+  sd.innerHTML='<button class="sx" aria-label="Close and show everything">×</button>'+cardHTML({...sc,deps:[]}).replace('<details>','<details open>').replace(/<\/div>$/,nt+dp+cm+'</div>')}
  PANEL=false;
 }
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;render()}});

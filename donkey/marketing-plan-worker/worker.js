@@ -1,5 +1,5 @@
 /* ============================================================
-   MARKETING PLAN WORKER (Version 8) — Cloudflare Worker
+   MARKETING PLAN WORKER (Version 9) — Cloudflare Worker
    Coast Outdoors + Deep Cove Kayak marketing calendar.
    Built by Buzz, Marketing Director & Media Buyer.
 
@@ -51,6 +51,10 @@
    V7 (Dec 7, 2026): team marks own dependency done + note -> Trello
                      comment + Slack ping.
    V8 (Dec 7, 2026): GET /b/<BUZZ_KEY>/test-ping sends one test Slack message.
+   V9 (Dec 7, 2026): POST /comment {card, who, text}: posts "<who> says" on the
+                     Trello card + Slack ping. Names must be in campaigns.json team.
+                     KV "settings" {comments:false} switches comments off
+                     (Buzz's link: POST /b/<BUZZ_KEY>/settings; GET /settings).
    ============================================================ */
 
 const RAW = 'https://raw.githubusercontent.com/northshorebuzz/northshorebuzz.github.io/main/donkey/marketing-plan/';
@@ -156,6 +160,29 @@ export default {
       await env.STATE.put('ticks', JSON.stringify(t));
       return json({ ok: true }, 200, 'no-store');
     }
+    if (req.method === 'POST' && env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/settings`) {
+      let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad body' }, 400, 'no-store'); }
+      let st = {}; try { st = JSON.parse(await env.STATE.get('settings') || '{}'); } catch (e) {}
+      if (typeof b.comments === 'boolean') st.comments = b.comments;
+      await env.STATE.put('settings', JSON.stringify(st));
+      return json({ ok: true, settings: st }, 200, 'no-store');
+    }
+    if (req.method === 'POST' && p === '/comment') {
+      { let st = {}; try { st = JSON.parse(await env.STATE.get('settings') || '{}'); } catch (e) {} if (st.comments === false) return json({ error: 'comments are switched off' }, 403, 'no-store'); }
+      if (!env.TRELLO_KEY || !env.TRELLO_TOKEN) return json({ error: 'Trello key not set yet' }, 503, 'no-store');
+      let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad body' }, 400, 'no-store'); }
+      const text = String(b.text || '').trim().slice(0, 600), who = String(b.who || '').trim();
+      if (!/^[a-f0-9]{24}$/.test(String(b.card)) || text.length < 2) return json({ error: 'bad input' }, 400, 'no-store');
+      let data, reg; try { data = JSON.parse(await fromGitHub('data.json')); reg = JSON.parse(await fromGitHub('campaigns.json')); } catch (e) { return json({ error: 'no data' }, 500, 'no-store'); }
+      const camp = (data.campaigns || []).find(c => c.card === b.card);
+      if (!camp) return json({ error: 'not a campaign card' }, 403, 'no-store');
+      if (!(reg.team || []).includes(who)) return json({ error: 'pick a name' }, 400, 'no-store');
+      const T = `key=${env.TRELLO_KEY}&token=${env.TRELLO_TOKEN}`;
+      const r = await fetch(`https://api.trello.com/1/cards/${b.card}/actions/comments?${T}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: `\ud83d\udcac ${who} says (via Marketing Plan):\n${text}` }) });
+      if (!r.ok) return json({ error: `Trello ${r.status}` }, 502, 'no-store');
+      if (env.SLACK_WEBHOOK) await fetch(env.SLACK_WEBHOOK, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: `\ud83d\udcac *${who}* on ${camp.n}:\n>${text.replace(/\n/g, '\n>')}\n<https://trello.com/c/${camp.u}|Open card>` }) });
+      return json({ ok: true }, 200, 'no-store');
+    }
     if (req.method !== 'GET') return json({ error: 'read only' }, 405);
     if (req.method === 'GET' && env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/test-ping`) {
       if (!env.SLACK_WEBHOOK) return json({ error: 'SLACK_WEBHOOK not set' }, 503, 'no-store');
@@ -165,6 +192,7 @@ export default {
 
     try {
       if (p === '/hidden') return json(await getHidden(), 200, 'no-store');
+      if (p === '/settings') { let st = {}; try { st = JSON.parse(await env.STATE.get('settings') || '{}'); } catch (e) {} return json(st, 200, 'no-store'); }
       if (p === '/ticks') { let t = {}; try { t = JSON.parse(await env.STATE.get('ticks') || '{}'); } catch (e) {} return json(t, 200, 'no-store'); }
       if (p === '/overrides') { let o = {}; try { o = JSON.parse(await env.STATE.get('overrides') || '{}'); } catch (e) {} return json(o, 200, 'no-store'); }
       if (p === '/') return page('team');
