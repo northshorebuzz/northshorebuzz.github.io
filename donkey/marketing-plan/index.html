@@ -68,6 +68,8 @@ h1{font-size:26px;font-weight:800;margin:0}
 .tag.span.first{border-radius:8px 0 0 8px;margin-left:0;flex-basis:calc(100% + 6px)}
 .tag.span.last{border-radius:0 8px 8px 0;margin-right:0;flex-basis:calc(100% + 6px)}
 .tag.span.goal{background:#E3B505;color:#111}
+.tag.span.pre{background:#F6E27A;color:#111;position:relative}
+.tag.span .bu{position:absolute;right:6px;top:1px;font-size:10px;font-weight:600;opacity:.75}
 .tag.span.first.last{border-radius:8px;margin:0;flex-basis:100%}
 .fm label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:12px 0 4px}
 .fm input{width:100%;font:14px 'Open Sans';padding:9px 10px;border:1.5px solid var(--line);border-radius:10px}
@@ -178,7 +180,7 @@ try{const r=await fetch('/data.json',{cache:'no-store'});D=await r.json()}catch(
 let R={},O={},TEAM=[];try{const r=await fetch('/campaigns.json',{cache:'no-store'});const j=await r.json();R=j.campaigns||{};TEAM=j.team||[]}catch(e){}
 try{const r=await fetch('/overrides',{cache:'no-store'});O=await r.json()||{}}catch(e){}
 const f2=x=>{const[y,m,d]=x.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-CA',{month:'short',day:'numeric'})};
-const apply=(c,o)=>{if(!o)return;if(o.goal_day)c.a=o.goal_day;if(o.start)c.start=o.start;if(o.end)c.end=o.end;if(o.goal)c.goal=o.goal;if(o.set_by)c.by=o.set_by;if(o.cards&&o.cards.length)c.u=o.cards[0]};
+const apply=(c,o)=>{if(!o)return;if(o.goal_day)c.a=o.goal_day;if(o.start)c.start=o.start;if(o.end)c.end=o.end;if(o.goal)c.goal=o.goal;if(o.set_by)c.by=o.set_by;if(o.buildup!=null)c.bu=o.buildup;if(o.cards&&o.cards.length)c.u=o.cards[0]};
 for(const c of (D.campaigns||[])){c.trelloDay=c.a;apply(c,R[c.id]);apply(c,O[c.id]);
  if(R[c.id]||O[c.id]){const bits=[];if(c.start)bits.push('starts '+f2(c.start));if(c.end)bits.push('ends '+f2(c.end));
   c.an=[c.goal,bits.length?'('+bits.join(', ')+')':'',c.by?'· set by '+c.by:''].filter(Boolean).join(' ')}}
@@ -241,7 +243,7 @@ function runOf(c){const ds=[];
  for(const i of items(c)){if(!i.d)continue;let d=pd(i.d);if(i.wk){d.setDate(d.getDate()-((d.getDay()+6)%7))}ds.push(ymd(d));const m=matchEmail(i);if(m!=null)ds.push(EM[m].d)}
  EM.forEach(e=>{if(e.c.includes(c.id))ds.push(e.d)});P.forEach(p=>{if(p.c===c.id)ds.push(p.d)});(c.more||[]).forEach(m=>{if(m.d)ds.push(m.d)});
  if(c.a)ds.push(c.a);ds.sort();const s0=c.start||ds[0]||c.a,e0=c.end||(ds.length?[ds[ds.length-1],c.a].filter(Boolean).sort().pop():c.a);
- return{s:s0,e:e0,guessed:!c.start&&!!ds[0]&&ds[0]<(c.a||'9')}}
+ return{s:s0,e:e0,f:ds[0],guessed:!c.start&&!!ds[0]&&ds[0]<(c.a||'9')}}
 function cal(){
  pills();
  const m=S.m,y=m.getFullYear(),mo=m.getMonth();
@@ -252,9 +254,10 @@ function cal(){
   const k=BR[S.brand!=='all'?S.brand:c.b[0]].k,base={t:c.n,anchor:1,cid:c.id,k,ic:'🎯',u:c.u,cap:c.an||'Goal day'};
   if(S.camp!==c.id){ev.push({...base,d:c.a,kind:'goal',lab:'🎯 '+c.n});continue}
   // Picked: one long bar from start to end, 🎯 on the goal day
-  const run=runOf(c),r0=[run.s,c.a].filter(Boolean).sort()[0],r1=[run.e,c.a].filter(Boolean).sort().pop();
+  const run=runOf(c),launch=c.bu!=null?!!c.bu:!!(c.a&&run.e&&run.e>c.a),r0=[run.s,c.a,launch?run.f:null].filter(Boolean).sort()[0],r1=[run.e,c.a].filter(Boolean).sort().pop();
+  const lastPre=launch&&c.a&&r0<c.a?ymd(new Date(pd(c.a).getTime()-864e5)):null;
   for(let d=pd(r0),n=0;ymd(d)<=r1&&n<120;d.setDate(d.getDate()+1),n++){const ds=ymd(d),first=ds===r0,last=ds===r1,mon=d.getDay()===1;
-   ev.push({...base,d:ds,kind:'span',pos:(first?' first':'')+(last?' last':'')+(ds===c.a?' goal':''),lab:(ds===c.a?'🎯 ':'')+(first||mon||ds===c.a?c.n:'')})}}
+   ev.push({...base,d:ds,kind:'span',pos:(first?' first':'')+(last?' last':'')+(ds===c.a?' goal':'')+(launch&&c.a&&ds<c.a?' pre':''),lab:(ds===c.a?'🎯 ':'')+(first||mon||ds===c.a?c.n:''),bu:ds===lastPre})}}
  const XEM=new Set();
  for(const c of C){if(S.camp!==c.id)continue;if(!inB(c.b))continue;
   for(const i of items(c))if(i.d&&inB(i.b)){const m=matchEmail(i);if(m!=null){XEM.add(m);continue}ev.push({d:i.d,t:i.t,x:i.x,k:BR[S.brand!=='all'?S.brand:i.b[0]].k,ic:IC[i.k]||'•',ly:/last year/.test(i.t),u:c.u,cap:c.n+' · '+i.g})}}
@@ -267,7 +270,7 @@ function cal(){
  for(let k=0;k<42;k++){const d=new Date(start);d.setDate(start.getDate()+k);const s=ymd(d);
   if(k===35&&d.getMonth()!==mo)break;
   const es=ev.filter(e=>e.d===s).sort((a,b)=>(b.anchor||0)-(a.anchor||0));
-  h+='<div class="'+(d.getMonth()!==mo?'out ':'')+(s===TODAY?'today':'')+'"><span class="dn">'+d.getDate()+'</span>'+es.map(e=>{EV.push(e);if(e.kind)return '<button class="tag '+e.k+' '+e.kind+(e.pos||'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.lab)+'">'+esc(e.lab)+'</button>';return '<button class="ico '+e.k+(e.em!=null?' em':'')+(e.post!=null&&e.img?' post':'')+(e.anchor?' anchor':'')+(e.x?' done':'')+(e.sch?' sch':'')+(e.ly?' ly':'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.t)+'" aria-label="'+esc(e.t)+'">'+(e.post!=null&&e.img?'<span class="th"'+(/\.(mp4|mov|webm)(\?|$)/i.test(e.img)?'><video src="'+esc(e.img)+'#t=0.5" muted playsinline preload="metadata"></video>':' style="background-image:url(\''+esc(e.img)+'\')">')+'</span><span class="lbl">S/M</span>':esc(e.ic))+'</button>'}).join('')+'</div>'}
+  h+='<div class="'+(d.getMonth()!==mo?'out ':'')+(s===TODAY?'today':'')+'"><span class="dn">'+d.getDate()+'</span>'+es.map(e=>{EV.push(e);if(e.kind)return '<button class="tag '+e.k+' '+e.kind+(e.pos||'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.lab)+'">'+esc(e.lab)+(e.bu?'<span class="bu">(build up)</span>':'')+'</button>';return '<button class="ico '+e.k+(e.em!=null?' em':'')+(e.post!=null&&e.img?' post':'')+(e.anchor?' anchor':'')+(e.x?' done':'')+(e.sch?' sch':'')+(e.ly?' ly':'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.t)+'" aria-label="'+esc(e.t)+'">'+(e.post!=null&&e.img?'<span class="th"'+(/\.(mp4|mov|webm)(\?|$)/i.test(e.img)?'><video src="'+esc(e.img)+'#t=0.5" muted playsinline preload="metadata"></video>':' style="background-image:url(\''+esc(e.img)+'\')">')+'</span><span class="lbl">S/M</span>':esc(e.ic))+'</button>'}).join('')+'</div>'}
  document.getElementById('grid').innerHTML=h;
 }
 function cardHTML(c){const p=prog(c),n=nextOf(c),od=c.deps.filter(d=>!d.x);
