@@ -1,5 +1,5 @@
 /* ============================================================
-   MARKETING PLAN WORKER (Version 10) — Cloudflare Worker
+   MARKETING PLAN WORKER (Version 11) — Cloudflare Worker
    Coast Outdoors + Deep Cove Kayak marketing calendar.
    Built by Buzz, Marketing Director & Media Buyer.
 
@@ -56,6 +56,7 @@
                      KV "settings" {comments:false} switches comments off
                      (Buzz's link: POST /b/<BUZZ_KEY>/settings; GET /settings).
    V10 (Dec 7, 2026): ticks also allowed on a campaign's extra cards (data.json "more").
+   V11 (Dec 7, 2026): POST /b/<key>/settings also takes {ppcName:{id,name}} -> KV settings.ppcNames (Buzz's names for ad campaigns; empty name clears).
    ============================================================ */
 
 const RAW = 'https://raw.githubusercontent.com/northshorebuzz/northshorebuzz.github.io/main/donkey/marketing-plan/';
@@ -165,6 +166,7 @@ export default {
       let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad body' }, 400, 'no-store'); }
       let st = {}; try { st = JSON.parse(await env.STATE.get('settings') || '{}'); } catch (e) {}
       if (typeof b.comments === 'boolean') st.comments = b.comments;
+      if (b.ppcName && typeof b.ppcName.id === 'string' && b.ppcName.id.length < 40) { st.ppcNames = st.ppcNames || {}; const nm = String(b.ppcName.name || '').trim().slice(0, 60); if (nm) st.ppcNames[b.ppcName.id] = nm; else delete st.ppcNames[b.ppcName.id]; }
       await env.STATE.put('settings', JSON.stringify(st));
       return json({ ok: true, settings: st }, 200, 'no-store');
     }
