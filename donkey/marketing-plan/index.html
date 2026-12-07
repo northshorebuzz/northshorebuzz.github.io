@@ -41,6 +41,11 @@ h1{font-size:26px;font-weight:800;margin:0}
 .side{position:fixed;top:0;right:0;bottom:0;width:360px;background:#fff;border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(0,0,0,.14);z-index:8;overflow:auto;padding:16px}
 .side[hidden]{display:none}
 .side .card{border:0;border-top:4px solid var(--c);border-radius:0;padding:14px 4px}
+.dps{margin-top:16px;border-radius:12px;padding:12px 14px;background:#FEF3C7;border:1px solid #fcd34d;color:#78350f}
+.dps.ok{background:#f3f4f6;border-color:var(--line);color:var(--mut)}
+.dps h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.dps .who{font-size:14px;font-weight:800;color:#B45309;margin-bottom:6px}
+.dps .it span{color:#78350f}.dps .it.done span{color:#9ca3af}
 .side .sx{position:absolute;right:8px;top:8px;border:0;background:none;font-size:22px;color:#9ca3af;min-width:44px;min-height:44px}
 @keyframes slideIn{from{transform:translateX(100%)}to{transform:none}}
 .side:not([hidden]){animation:slideIn .22s ease-out}
@@ -236,7 +241,9 @@ function render(){
  deps();plan();cal();cards();save();
  const sc=S.tab==='cal'&&C.find(x=>x.id===S.camp),sd=document.getElementById('side');
  sd.hidden=!sc;document.body.classList.toggle('panel',!!sc);
- if(sc)sd.innerHTML='<button class="sx" aria-label="Close and show everything">×</button>'+cardHTML(sc).replace('<details>','<details open>');
+ if(sc){const od=sc.deps.filter(d=>!d.x),who=[...new Set(od.map(d=>d.w))];
+  const dp=sc.deps.length?'<div class="dps'+(od.length?'':' ok')+'"><h4>Dependencies</h4>'+(od.length?'<div class="who">Needed from: '+who.map(esc).join(', ')+'</div>':'<div class="who" style="color:inherit">✓ Nothing needed from anyone</div>')+sc.deps.map(d=>'<div class="it'+(d.x?' done':'')+'"><span class="tk"></span><span>'+esc(d.w)+' – '+esc(d.t)+'</span></div>').join('')+'</div>':'<div class="dps ok"><h4>Dependencies</h4>None on the Trello card</div>';
+  sd.innerHTML='<button class="sx" aria-label="Close and show everything">×</button>'+cardHTML({...sc,deps:[]}).replace('<details>','<details open>').replace(/<\/div>$/,dp+'</div>')}
 }
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;render()}});
 document.getElementById('brands').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.brand=b.dataset.b;S.camp=null;render()}});
