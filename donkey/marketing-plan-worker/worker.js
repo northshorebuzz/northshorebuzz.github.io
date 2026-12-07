@@ -1,5 +1,5 @@
 /* ============================================================
-   MARKETING PLAN WORKER (Version 7) — Cloudflare Worker
+   MARKETING PLAN WORKER (Version 8) — Cloudflare Worker
    Coast Outdoors + Deep Cove Kayak marketing calendar.
    Built by Buzz, Marketing Director & Media Buyer.
 
@@ -50,6 +50,7 @@
    V6 (Dec 7, 2026): tick checklist boxes in Trello from the page.
    V7 (Dec 7, 2026): team marks own dependency done + note -> Trello
                      comment + Slack ping.
+   V8 (Dec 7, 2026): GET /b/<BUZZ_KEY>/test-ping sends one test Slack message.
    ============================================================ */
 
 const RAW = 'https://raw.githubusercontent.com/northshorebuzz/northshorebuzz.github.io/main/donkey/marketing-plan/';
@@ -156,6 +157,12 @@ export default {
       return json({ ok: true }, 200, 'no-store');
     }
     if (req.method !== 'GET') return json({ error: 'read only' }, 405);
+    if (req.method === 'GET' && env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/test-ping`) {
+      if (!env.SLACK_WEBHOOK) return json({ error: 'SLACK_WEBHOOK not set' }, 503, 'no-store');
+      const r = await fetch(env.SLACK_WEBHOOK, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: '\ud83e\uddea *Test from Marketing Plan* (no action needed)\nWhen someone marks their dependency done on the Marketing Plan, it will show here like this:\n\u2705 *Bram* marked done: T&C \u2014 Give a Gift, Get a Gift\n>sent the T&C over by email\n<https://trello.com/c/fkPivLl3|Open card>' }) });
+      return json({ ok: r.ok, slack: r.status }, r.ok ? 200 : 502, 'no-store');
+    }
+
     try {
       if (p === '/hidden') return json(await getHidden(), 200, 'no-store');
       if (p === '/ticks') { let t = {}; try { t = JSON.parse(await env.STATE.get('ticks') || '{}'); } catch (e) {} return json(t, 200, 'no-store'); }
