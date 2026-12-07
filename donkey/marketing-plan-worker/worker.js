@@ -1,5 +1,5 @@
 /* ============================================================
-   MARKETING PLAN WORKER (Version 5) — Cloudflare Worker
+   MARKETING PLAN WORKER (Version 6) — Cloudflare Worker
    Coast Outdoors + Deep Cove Kayak marketing calendar.
    Built by Buzz, Marketing Director & Media Buyer.
 
@@ -12,6 +12,10 @@
    POST /b/<BUZZ_KEY>/hidden  {id, hidden:true|false} -> saves a switch
      /overrides           -> dates Buzz set with the 📅 button
    POST /b/<BUZZ_KEY>/override {id,start,goal_day,end,goal} -> saves them
+     /ticks               -> recent ticks made on the page
+   POST /b/<BUZZ_KEY>/tick {card, items:[ids], done} -> ticks the
+                             boxes in Trello (only on campaign cards
+                             listed in data.json). Buzz + Ash only.
      /mailchimp/lists     -> Mailchimp audience names
      /mailchimp/campaigns -> ?list=<name>&since=<ISO> campaign names,
                              dates, status, preview links (no content)
@@ -23,18 +27,23 @@
 
    Secrets (set in Cloudflare, never in code or GitHub):
      MAILCHIMP_KEY  Mailchimp API key (also in Bitwarden)
-     BUZZ_KEY       the secret part of Buzz's link
+     BUZZ_KEY       the secret part of Buzz's link (shared with Ash)
+     TRELLO_KEY     Trello API key (Buzz's)
+     TRELLO_TOKEN   Trello token (Buzz's), needed to tick boxes
    KV binding:
      STATE          namespace "marketing-plan-state", key "hidden" = JSON
                     list of switched-off ids. The sync never touches it,
                     so hidden stays hidden across syncs. Key "overrides"
                     = {id:{start,goal_day,end,goal,set_by}} from the 📅
-                    button; beats campaigns.json and Trello.
+                    button; beats campaigns.json and Trello. Key "ticks"
+                    = {itemId:{done,at}}: page ticks, shown until the
+                    next sync brings Trello's own state.
    V1 (Dec 7, 2026): Mailchimp routes only.
    V2 (Dec 7, 2026): serves the page + data from GitHub.
    V3 (Dec 7, 2026): hide/show switches saved in KV.
    V4 (Dec 7, 2026): serves campaigns.json (campaign register).
    V5 (Dec 7, 2026): 📅 date overrides saved in KV.
+   V6 (Dec 7, 2026): tick checklist boxes in Trello from the page.
    ============================================================ */
 
 const RAW = 'https://raw.githubusercontent.com/northshorebuzz/northshorebuzz.github.io/main/donkey/marketing-plan/';
@@ -100,9 +109,29 @@ export default {
       await env.STATE.put('overrides', JSON.stringify(all));
       return json({ ok: true, override: all[id] || null }, 200, 'no-store');
     }
+    if (req.method === 'POST' && env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/tick`) {
+      if (!env.TRELLO_KEY || !env.TRELLO_TOKEN) return json({ error: 'Trello key not set yet' }, 503, 'no-store');
+      let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad body' }, 400, 'no-store'); }
+      const hex = v => /^[a-f0-9]{24}$/.test(String(v));
+      const items = Array.isArray(b.items) ? b.items.slice(0, 10) : [];
+      if (!hex(b.card) || !items.length || !items.every(hex)) return json({ error: 'bad ids' }, 400, 'no-store');
+      let data; try { data = JSON.parse(await fromGitHub('data.json')); } catch (e) { return json({ error: 'no data' }, 500, 'no-store'); }
+      if (!(data.campaigns || []).some(c => c.card === b.card)) return json({ error: 'not a campaign card' }, 403, 'no-store');
+      const state = b.done ? 'complete' : 'incomplete';
+      for (const it of items) {
+        const r = await fetch(`https://api.trello.com/1/cards/${b.card}/checkItem/${it}?state=${state}&key=${env.TRELLO_KEY}&token=${env.TRELLO_TOKEN}`, { method: 'PUT' });
+        if (!r.ok) return json({ error: `Trello ${r.status}` }, 502, 'no-store');
+      }
+      let t = {}; try { t = JSON.parse(await env.STATE.get('ticks') || '{}'); } catch (e) {}
+      const at = new Date().toISOString();
+      for (const it of items) t[it] = { done: !!b.done, at };
+      await env.STATE.put('ticks', JSON.stringify(t));
+      return json({ ok: true }, 200, 'no-store');
+    }
     if (req.method !== 'GET') return json({ error: 'read only' }, 405);
     try {
       if (p === '/hidden') return json(await getHidden(), 200, 'no-store');
+      if (p === '/ticks') { let t = {}; try { t = JSON.parse(await env.STATE.get('ticks') || '{}'); } catch (e) {} return json(t, 200, 'no-store'); }
       if (p === '/overrides') { let o = {}; try { o = JSON.parse(await env.STATE.get('overrides') || '{}'); } catch (e) {} return json(o, 200, 'no-store'); }
       if (p === '/') return page('team');
       if (env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}`) return page('buzz');

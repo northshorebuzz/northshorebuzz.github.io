@@ -19,7 +19,10 @@
       "wk": 1,
       "k": "LS",
       "t": "LS – week of Nov 30",
-      "x": 1
+      "x": 1,
+      "ci": [
+       "6b05da07b56e9558243cbfd2"
+      ]
      }
     ],
     "GEN slots": [
@@ -27,13 +30,19 @@
       "d": "2026-12-01",
       "k": "GEN",
       "t": "Coast slot in GEN D1 – paddling",
-      "x": 1
+      "x": 1,
+      "ci": [
+       "6b05d7018ec1eaad7b73d8c4"
+      ]
      },
      {
       "d": "2026-12-03",
       "k": "GEN",
       "t": "Coast slot in GEN D3 – gift guide (all companies)",
-      "x": 1
+      "x": 1,
+      "ci": [
+       "6b05d70f0b2fa2632b85a3ae"
+      ]
      }
     ],
     "Social": [
@@ -41,7 +50,10 @@
       "d": null,
       "k": "SM",
       "t": "Gift guide s/m post",
-      "x": 0
+      "x": 0,
+      "ci": [
+       "6b08a5e50881710b85d3c1ab"
+      ]
      }
     ],
     "Other": [
@@ -49,7 +61,11 @@
       "d": null,
       "k": "Web",
       "t": "Build tagging system + 6 tags",
-      "x": 1
+      "x": 1,
+      "ci": [
+       "6b05d6d2911b1906af6706f6",
+       "6b05d6d9c70f482b6c0f09a7"
+      ]
      },
      {
       "d": null,
@@ -58,7 +74,8 @@
       "x": 0
      }
     ]
-   }
+   },
+   "card": "6af34cdb3aa4fea45d70d3f4"
   },
   {
    "id": "gggg",
@@ -75,22 +92,34 @@
     {
      "w": "EJ",
      "t": "T&C",
-     "x": 1
+     "x": 1,
+     "ci": [
+      "6b08bb6b68e1d5d1b739d2e7"
+     ]
     },
     {
      "w": "Lucas",
      "t": "T&C",
-     "x": 1
+     "x": 1,
+     "ci": [
+      "6b08bb78aa241783fbc82e02"
+     ]
     },
     {
      "w": "Bram",
      "t": "T&C",
-     "x": 1
+     "x": 1,
+     "ci": [
+      "6b08bb80d71da42392e92e6e"
+     ]
     },
     {
      "w": "Heather",
      "t": "T&C",
-     "x": 1
+     "x": 1,
+     "ci": [
+      "6b08bb8af6d905579569d71f"
+     ]
     }
    ],
    "g": {
@@ -103,6 +132,9 @@
       "x": 1,
       "b": [
        "dck"
+      ],
+      "ci": [
+       "6b0868be5558c22c63fa39ce"
       ]
      },
      {
@@ -113,6 +145,9 @@
       "x": 1,
       "b": [
        "dck"
+      ],
+      "ci": [
+       "6b0868be2a0e5268670cef62"
       ]
      },
      {
@@ -123,6 +158,9 @@
       "x": 0,
       "b": [
        "dck"
+      ],
+      "ci": [
+       "6b0868bf671c5d1fe534374e"
       ]
      },
      {
@@ -133,6 +171,9 @@
       "x": 0,
       "b": [
        "dck"
+      ],
+      "ci": [
+       "6b0868bfc824d8d9e59ef3d8"
       ]
      }
     ],
@@ -141,25 +182,37 @@
       "d": null,
       "k": "Poster",
       "t": "Make poster",
-      "x": 1
+      "x": 1,
+      "ci": [
+       "6b08661e9219b47b8121bd5c"
+      ]
      },
      {
       "d": null,
       "k": "Poster",
       "t": "Get poster approved",
-      "x": 0
+      "x": 0,
+      "ci": [
+       "6b0866241fc18f30ec8f171b"
+      ]
      },
      {
       "d": null,
       "k": "Poster",
       "t": "Print poster",
-      "x": 0
+      "x": 0,
+      "ci": [
+       "6b08662a0881710b8564696b"
+      ]
      },
      {
       "d": null,
       "k": "Poster",
       "t": "Distribute poster",
-      "x": 0
+      "x": 0,
+      "ci": [
+       "6b086637e8b6cc7880804c85"
+      ]
      }
     ],
     "Website": [
@@ -167,10 +220,14 @@
       "d": null,
       "k": "Web",
       "t": "Landing page",
-      "x": 0
+      "x": 0,
+      "ci": [
+       "6b086aeddbcb7279809863da"
+      ]
      }
     ]
-   }
+   },
+   "card": "6b08658ee285a8cc95d39b67"
   },
   {
    "id": "sp",
@@ -185,7 +242,10 @@
     {
      "w": "Lucas",
      "t": "send Ash the season pass .csv",
-     "x": 1
+     "x": 1,
+     "ci": [
+      "6afcb29ed13982b7c428b9e5"
+     ]
     }
    ],
    "g": {
@@ -194,43 +254,64 @@
       "d": null,
       "k": "Email",
       "t": "Early Bird announcement",
-      "x": 1
+      "x": 1,
+      "ci": [
+       "6afde25237e9b83fd9345ef0"
+      ]
      },
      {
       "d": "2026-12-01",
       "k": "Email",
       "t": "1 month left",
-      "x": 1
+      "x": 1,
+      "ci": [
+       "6afde44a2a73e3e8ef2f74ce"
+      ]
      },
      {
       "d": "2026-12-17",
       "k": "Email",
       "t": "2 weeks left",
-      "x": 0
+      "x": 0,
+      "ci": [
+       "6afde460a0a6ba0b221c55d9"
+      ]
      },
      {
       "d": "2026-12-24",
       "k": "Email",
       "t": "1 week left",
-      "x": 0
+      "x": 0,
+      "ci": [
+       "6afde4608c318b8e9ac47b2b"
+      ]
      },
      {
       "d": "2026-12-29",
       "k": "Email",
       "t": "48 hour reminder",
-      "x": 0
+      "x": 0,
+      "ci": [
+       "6afde4616582731de2e5ac17"
+      ]
      },
      {
       "d": "2026-12-30",
       "k": "Email",
       "t": "24 hour reminder",
-      "x": 0
+      "x": 0,
+      "ci": [
+       "6afde461b6850773d9f517c9"
+      ]
      },
      {
       "d": "2026-12-31",
       "k": "Email",
       "t": "4 hour reminder",
-      "x": 0
+      "x": 0,
+      "ci": [
+       "6afde4613f36dff1b66b6ab3"
+      ]
      }
     ],
     "WOW emails": [
@@ -238,13 +319,19 @@
       "d": null,
       "k": "Email",
       "t": "WOW – benefits of a pass",
-      "x": 1
+      "x": 1,
+      "ci": [
+       "6afcaff3b4d2b5ea6357e828"
+      ]
      },
      {
       "d": "2026-12-28",
       "k": "Email",
       "t": "WOW – 3 days left",
-      "x": 0
+      "x": 0,
+      "ci": [
+       "6afde5c9be2b34506e260dba"
+      ]
      }
     ],
     "GEN slots": [
@@ -253,28 +340,40 @@
       "wk": 1,
       "k": "GEN",
       "t": "GEN – week of Nov 30",
-      "x": 1
+      "x": 1,
+      "ci": [
+       "6afde286fcfa5fcddbd6c4ae"
+      ]
      },
      {
       "d": "2026-12-08",
       "wk": 1,
       "k": "GEN",
       "t": "GEN – week of Dec 7",
-      "x": 1
+      "x": 1,
+      "ci": [
+       "6afdf35b49527bb5f24f29ba"
+      ]
      },
      {
       "d": "2026-12-15",
       "wk": 1,
       "k": "GEN",
       "t": "GEN – week of Dec 14",
-      "x": 0
+      "x": 0,
+      "ci": [
+       "6afdf362fb104bb0ae3c9745"
+      ]
      },
      {
       "d": "2026-12-22",
       "wk": 1,
       "k": "GEN",
       "t": "GEN – week of Dec 21",
-      "x": 0
+      "x": 0,
+      "ci": [
+       "6afdf3668487fc19160d6172"
+      ]
      }
     ],
     "Social": [
@@ -282,27 +381,39 @@
       "d": null,
       "k": "SM",
       "t": "Launch post",
-      "x": 1
+      "x": 1,
+      "ci": [
+       "6aff43261727df6c9e159df6"
+      ]
      },
      {
       "d": null,
       "k": "SM",
       "t": "~1 month left post",
-      "x": 1
+      "x": 1,
+      "ci": [
+       "6aff436c45e59828bc6b51ea"
+      ]
      },
      {
       "d": "2026-12-18",
       "k": "SM",
       "t": "s/m – 2 weeks left (reel)",
       "x": 0,
-      "src": 1
+      "src": 1,
+      "ci": [
+       "6aff4452fc8298774ad5bd70"
+      ]
      },
      {
       "d": "2026-12-25",
       "k": "SM",
       "t": "s/m – 1 week left",
       "x": 0,
-      "src": 1
+      "src": 1,
+      "ci": [
+       "6aff448c67f410db00a69158"
+      ]
      },
      {
       "d": "2026-12-29",
@@ -315,7 +426,10 @@
       "d": "2026-12-30",
       "k": "SM",
       "t": "s/m – 24 hours left",
-      "x": 0
+      "x": 0,
+      "ci": [
+       "6aff43770fa23f5f1a8ab99e"
+      ]
      }
     ],
     "Website": [
@@ -323,10 +437,16 @@
       "d": null,
       "k": "Web",
       "t": "New prices + banner countdown",
-      "x": 1
+      "x": 1,
+      "ci": [
+       "6af790ac0860c44005c740bc",
+       "6af790be3cad06f025700aa1",
+       "6b047ec5c4b2792fcb8060b8"
+      ]
      }
     ]
-   }
+   },
+   "card": "6af78f836276471a55d4c017"
   },
   {
    "id": "box",
@@ -349,6 +469,9 @@
       "x": 0,
       "b": [
        "coast"
+      ],
+      "ci": [
+       "6afdedbf476244bf5176909f"
       ]
      },
      {
@@ -358,6 +481,9 @@
       "x": 0,
       "b": [
        "coast"
+      ],
+      "ci": [
+       "6afdeec8c17188e661a56349"
       ]
      },
      {
@@ -367,6 +493,9 @@
       "x": 0,
       "b": [
        "coast"
+      ],
+      "ci": [
+       "6afdeee6588a21f63daacaea"
       ]
      }
     ],
@@ -379,6 +508,9 @@
       "x": 0,
       "b": [
        "dck"
+      ],
+      "ci": [
+       "6afe0503a82526ce35342330"
       ]
      }
     ],
@@ -390,6 +522,9 @@
       "x": 0,
       "b": [
        "coast"
+      ],
+      "ci": [
+       "6aff4724ef90ff58363f8bd1"
       ]
      }
     ],
@@ -398,10 +533,15 @@
       "d": null,
       "k": "Web",
       "t": "Graphics (4:5 + 9:16)",
-      "x": 1
+      "x": 1,
+      "ci": [
+       "6b00b4e8f31ded34b294ebcc",
+       "6aff54d843aa72a62ba6df5e"
+      ]
      }
     ]
-   }
+   },
+   "card": "6afded32dd117946dfa6f00d"
   },
   {
    "id": "peng",
@@ -420,13 +560,19 @@
       "d": "2026-12-28",
       "k": "SM",
       "t": "s/m post",
-      "x": 0
+      "x": 0,
+      "ci": [
+       "6b11e9dc332a59aba8c7cf95"
+      ]
      },
      {
       "d": "2026-12-30",
       "k": "SM",
       "t": "s/m post",
-      "x": 0
+      "x": 0,
+      "ci": [
+       "6b136629cfe1b70485912e46"
+      ]
      }
     ],
     "GEN (last year’s dates)": [
@@ -434,25 +580,37 @@
       "d": "2026-12-22",
       "k": "GEN",
       "t": "GEN – last year’s Dec 22 slot",
-      "x": 0
+      "x": 0,
+      "ci": [
+       "6b11e9e6a6f72c98059ff1e4"
+      ]
      },
      {
       "d": "2026-12-27",
       "k": "GEN",
       "t": "GEN – last year’s Dec 27 slot",
-      "x": 0
+      "x": 0,
+      "ci": [
+       "6b13721c8612fcb395102947"
+      ]
      },
      {
       "d": "2026-12-30",
       "k": "GEN",
       "t": "GEN – last year’s Dec 30 slot",
-      "x": 0
+      "x": 0,
+      "ci": [
+       "6b1371e042f883700cd97514"
+      ]
      },
      {
       "d": "2026-12-31",
       "k": "GEN",
       "t": "GEN – 1 topic",
-      "x": 0
+      "x": 0,
+      "ci": [
+       "6b1368dbd61789476289741e"
+      ]
      }
     ],
     "Other": [
@@ -460,16 +618,24 @@
       "d": null,
       "k": "Email",
       "t": "Season pass email (D24)",
-      "x": 1
+      "x": 1,
+      "ci": [
+       "6b13667523a588023f3609fe"
+      ]
      },
      {
       "d": null,
       "k": "Web",
       "t": "Research what we did in 2025",
-      "x": 1
+      "x": 1,
+      "ci": [
+       "6b11e9fb5d8354c439dec30e",
+       "6b11ea01c1c5f3a7f39c0e0d"
+      ]
      }
     ]
-   }
+   },
+   "card": "6afdf3ceeee5f34db2b6f2ef"
   },
   {
    "id": "nordic",
@@ -484,7 +650,10 @@
     {
      "w": "Bram",
      "t": "all event details",
-     "x": 1
+     "x": 1,
+     "ci": [
+      "6b11f776e11e1705a6c264b3"
+     ]
     }
    ],
    "g": {
@@ -493,19 +662,28 @@
       "d": null,
       "k": "Web",
       "t": "Update for 2027 events",
-      "x": 1
+      "x": 1,
+      "ci": [
+       "6b11ef90d392dfa45854ebcb"
+      ]
      },
      {
       "d": null,
       "k": "Web",
       "t": "Webscorer reg link",
-      "x": 1
+      "x": 1,
+      "ci": [
+       "6b11f70d9bb144e7a4425a9f"
+      ]
      },
      {
       "d": null,
       "k": "Web",
       "t": "Google search crawling",
-      "x": 1
+      "x": 1,
+      "ci": [
+       "6b11f77f897dde50e94b245e"
+      ]
      }
     ],
     "To do": [
@@ -513,10 +691,14 @@
       "d": null,
       "k": "Email",
       "t": "Reply to Tanya (assets + landing page)",
-      "x": 0
+      "x": 0,
+      "ci": [
+       "6b11ef767f0ead5c8af8a7a7"
+      ]
      }
     ]
-   }
+   },
+   "card": "6b0f3cf07e8d1e29cd6de774"
   },
   {
    "id": "arts",
@@ -529,7 +711,8 @@
    "u": "rYpWKeZg",
    "q": "Q4 2026",
    "deps": [],
-   "g": {}
+   "g": {},
+   "card": "6ae3adb4163fd5c4cc63303f"
   },
   {
    "id": "pre",
@@ -542,7 +725,8 @@
    "u": "SH641UvF",
    "q": "Q4 2026",
    "deps": [],
-   "g": {}
+   "g": {},
+   "card": "6ab3ff24b51497c7454f7c54"
   }
  ],
  "loose": [

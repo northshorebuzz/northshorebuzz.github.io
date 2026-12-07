@@ -109,7 +109,8 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:700;font-size:13px;min
 summary::after{content:"⌄";color:var(--mut)}details[open] summary::after{content:"⌃"}
 .grp{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mut);margin:10px 0 2px}
 .it{display:flex;gap:8px;font-size:13px;padding:2px 0}.it .tk{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid #d1d5db;margin-top:2px}
-.it.done .tk{background:var(--coast);border-color:var(--coast)}.it.done span{color:#9ca3af;text-decoration:line-through}
+.it.done .tk{background:var(--coast);border-color:var(--coast)}
+.it button.tk{padding:0;cursor:pointer;background:#fff}.it button.tk:hover{border-color:#111}.it.done button.tk{background:var(--coast)}.it.done span{color:#9ca3af;text-decoration:line-through}
 .card a{display:inline-block;margin-top:10px;background:#111;color:#fff;text-decoration:none;padding:8px 14px;border-radius:10px;font-weight:700;font-size:13px}
 .how{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--mut)}
 .how summary{font-weight:700;display:block}.how summary::after{content:""}
@@ -151,6 +152,11 @@ const apply=(c,o)=>{if(!o)return;if(o.goal_day)c.a=o.goal_day;if(o.start)c.start
 for(const c of (D.campaigns||[])){c.trelloDay=c.a;apply(c,R[c.id]);apply(c,O[c.id]);
  if(R[c.id]||O[c.id]){const bits=[];if(c.start)bits.push('starts '+f2(c.start));if(c.end)bits.push('ends '+f2(c.end));
   c.an=[c.goal,bits.length?'('+bits.join(', ')+')':'',c.by?'· set by '+c.by:''].filter(Boolean).join(' ')}}
+let TKS={};try{const r=await fetch('/ticks',{cache:'no-store'});TKS=await r.json()||{}}catch(e){}
+const fresh=t=>t&&(!D.updated||new Date(t.at)>new Date(D.updated));
+for(const c of (D.campaigns||[]))for(const o of [...Object.values(c.g).flat(),...c.deps])if(o.ci){const t=o.ci.map(x=>TKS[x]).find(fresh);if(t)o.x=t.done?1:0}
+const TK=[];let PANEL=false;
+const tkBtn=(o,c)=>{if(MODE!=='buzz'||!PANEL||!o.ci||!c.card)return '<span class="tk"></span>';TK.push({o,c});return '<button class="tk" data-tk="'+(TK.length-1)+'" aria-label="'+(o.x?'Untick':'Tick')+'"></button>'};
 let HS=new Set(D.hidden||[]);try{const r=await fetch('/hidden',{cache:'no-store'});(await r.json()).forEach(x=>HS.add(x))}catch(e){}
 const off=c=>HS.has(c.id);
 const C=(D.campaigns||[]).filter(c=>MODE==='buzz'||!off(c)),L=MODE==='buzz'?(D.loose||[]):[],P=(D.posts||[]),EM=(D.emails||[]);
@@ -224,7 +230,7 @@ function cardHTML(c){const p=prog(c),n=nextOf(c),od=c.deps.filter(d=>!d.x);
   return '<div class="card'+(off(c)?' off-row':'')+'" style="--c:'+col(c.b)+'"><h3>'+esc(c.n)+'</h3><div class="sub">'+(c.a?fmt(c.a):'No date')+(c.an?' · '+esc(c.an):'')+'</div><div class="bar"><i style="width:'+p+'%"></i></div><div class="pct" style="text-align:left">'+p+'% done</div>'+
   (od.length?od.map(d=>'<div class="dep">Can’t run until '+esc(d.w)+': '+esc(d.t)+'</div>').join(''):c.deps.length?'<div class="dep ok">✓ All input received</div>':'')+
   (n?'<div class="nx"><b>Next:</b> '+esc(n.t)+(n.d?' – '+fmt(n.d):'')+'</div>':'<div class="nx" style="color:var(--mut)">No steps on the card yet</div>')+
-  (Object.keys(c.g).length?'<details><summary>All steps</summary>'+Object.entries(c.g).map(([g,a])=>'<div class="grp">'+esc(g)+'</div>'+a.map(i=>'<div class="it'+(i.x?' done':'')+'"><span class="tk"></span><span>'+esc(i.t)+(i.d?' – '+fmt(i.d):'')+'</span></div>').join('')).join('')+(c.deps.length?'<div class="grp">Waiting on</div>'+c.deps.map(d=>'<div class="it'+(d.x?' done':'')+'"><span class="tk"></span><span>'+esc(d.w)+' – '+esc(d.t)+'</span></div>').join(''):'')+'</details>':'')+
+  (Object.keys(c.g).length?'<details><summary>All steps</summary>'+Object.entries(c.g).map(([g,a])=>'<div class="grp">'+esc(g)+'</div>'+a.map(i=>'<div class="it'+(i.x?' done':'')+'">'+tkBtn(i,c)+'<span>'+esc(i.t)+(i.d?' – '+fmt(i.d):'')+'</span></div>').join('')).join('')+(c.deps.length?'<div class="grp">Waiting on</div>'+c.deps.map(d=>'<div class="it'+(d.x?' done':'')+'"><span class="tk"></span><span>'+esc(d.w)+' – '+esc(d.t)+'</span></div>').join(''):'')+'</details>':'')+
   '<div style="margin-top:8px"><a href="'+T+esc(c.u)+'" target="_blank" rel="noopener">Open in Trello</a></div></div>'}
 function cards(){
  let h=C.filter(c=>inB(c.b)).sort((a,b)=>off(a)-off(b)).map(cardHTML).join('');
@@ -235,15 +241,21 @@ function cards(){
 function render(){
  for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',b.dataset.t===S.tab);
  for(const b of document.querySelectorAll('#brands button'))b.setAttribute('aria-pressed',b.dataset.b===S.brand);
- document.getElementById('side').onclick=e=>{if(e.target.closest('.sx')){S.camp=null;render()}};
+ document.getElementById('side').onclick=async e=>{if(e.target.closest('.sx')){S.camp=null;render();return}
+ const b=e.target.closest('[data-tk]');if(!b)return;const t=TK[+b.dataset.tk],nd=!t.o.x;t.o.x=nd?1:0;render();
+ try{const r=await fetch(location.pathname.replace(/\/+$/,'')+'/tick',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({card:t.c.card,items:t.o.ci,done:nd})});
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw j.error||r.status}}
+ catch(err){t.o.x=nd?0:1;render();document.getElementById('upd').textContent='⚠ Couldn’t tick that in Trello'+(String(err).includes('not set')?' (Trello key not set up yet)':'')+'. Try again.'}};
  for(const t of['plan','cal','camp'])document.getElementById('v-'+t).hidden=S.tab!==t;
  document.getElementById('deps').hidden=S.tab==='cal';document.getElementById('dock').hidden=S.tab!=='cal';
  deps();plan();cal();cards();save();
  const sc=S.tab==='cal'&&C.find(x=>x.id===S.camp),sd=document.getElementById('side');
  sd.hidden=!sc;document.body.classList.toggle('panel',!!sc);
+ TK.length=0;PANEL=true;
  if(sc){const od=sc.deps.filter(d=>!d.x),who=[...new Set(od.map(d=>d.w))];
-  const dp=sc.deps.length?'<div class="dps'+(od.length?'':' ok')+'"><h4>Dependencies</h4>'+(od.length?'<div class="who">Needed from: '+who.map(esc).join(', ')+'</div>':'<div class="who" style="color:inherit">✓ Nothing needed from anyone</div>')+sc.deps.map(d=>'<div class="it'+(d.x?' done':'')+'"><span class="tk"></span><span>'+esc(d.w)+' – '+esc(d.t)+'</span></div>').join('')+'</div>':'<div class="dps ok"><h4>Dependencies</h4>None on the Trello card</div>';
+  const dp=sc.deps.length?'<div class="dps'+(od.length?'':' ok')+'"><h4>Dependencies</h4>'+(od.length?'<div class="who">Needed from: '+who.map(esc).join(', ')+'</div>':'<div class="who" style="color:inherit">✓ Nothing needed from anyone</div>')+sc.deps.map(d=>'<div class="it'+(d.x?' done':'')+'">'+tkBtn(d,sc)+'<span>'+esc(d.w)+' – '+esc(d.t)+'</span></div>').join('')+'</div>':'<div class="dps ok"><h4>Dependencies</h4>None on the Trello card</div>';
   sd.innerHTML='<button class="sx" aria-label="Close and show everything">×</button>'+cardHTML({...sc,deps:[]}).replace('<details>','<details open>').replace(/<\/div>$/,dp+'</div>')}
+ PANEL=false;
 }
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;render()}});
 document.getElementById('brands').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.brand=b.dataset.b;S.camp=null;render()}});
