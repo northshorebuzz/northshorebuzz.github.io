@@ -77,6 +77,9 @@ h1{font-size:26px;font-weight:800;margin:0}
 .ico.done::after{content:"✓";position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;background:var(--bc);color:#fff;font:800 11px/18px 'Open Sans';text-align:center}
 .ico.sch{border-style:dashed}
 .ico.ly{border-style:dotted;opacity:.6}
+.ico.em{background:var(--bc)}
+.ico.em.sch{background:var(--bl);border-style:dashed}
+.ico.em.done::after{background:#fff;color:var(--bc);border:1.5px solid var(--bc)}
 .ico.anchor{background:var(--bc);font-size:24px}
 @media(max-width:760px){.grid>div{min-height:80px;padding:3px}.ico{width:30px;height:30px;font-size:15px;border-radius:8px}}
 .scrim{position:fixed;inset:0;background:rgba(17,17,17,.25);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
@@ -219,7 +222,7 @@ function cal(){
  for(const c of C){if(S.camp!==c.id)continue;if(!inB(c.b))continue;
   for(const i of items(c))if(i.d&&inB(i.b))ev.push({d:i.d,t:i.t,x:i.x,k:BR[S.brand!=='all'?S.brand:i.b[0]].k,ic:IC[i.k]||'•',ly:/last year/.test(i.t),u:c.u,cap:c.n+' · '+i.g})}
  P.forEach((p,n)=>{if(!inB([p.b]))return;if(S.camp!=='posts'&&S.camp!==p.c)return;ev.push({d:p.d,t:p.t,x:!p.s,post:n,sch:p.s,k:BR[p.b].k,ic:'📱'})});
- EM.forEach((e,n)=>{if(!inB([e.b]))return;if(S.camp!=='emails'&&!e.c.includes(S.camp))return;ev.push({d:e.d,t:e.kind+' '+e.code+' – '+e.n,x:e.st==='sent',sch:e.st!=='sent',em:n,k:BR[e.b].k,ic:'✉️'})});
+ EM.forEach((e,n)=>{if(!inB([e.b]))return;if(S.camp!=='emails'&&!e.c.includes(S.camp))return;ev.push({d:e.d,t:e.kind+' '+e.code+' – '+e.n,x:e.st==='sent',sch:e.st!=='sent',em:n,k:e.kind==='LS'?'C':e.kind==='GEN'?'D':BR[e.b].k,ic:'✉️'})});
  if(S.camp==='loose')for(const i of L)if(i.d&&inB(i.b))ev.push({d:i.d,t:i.t,x:i.x,k:BR[S.brand!=='all'?S.brand:i.b[0]].k,ic:IC[i.k]||'•',u:i.u,cap:'Loose card (not linked to a campaign)'});
  EV.length=0;
  const first=new Date(y,mo,1),start=new Date(y,mo,1-((first.getDay()+6)%7));
@@ -227,7 +230,7 @@ function cal(){
  for(let k=0;k<42;k++){const d=new Date(start);d.setDate(start.getDate()+k);const s=ymd(d);
   if(k===35&&d.getMonth()!==mo)break;
   const es=ev.filter(e=>e.d===s).sort((a,b)=>(b.anchor||0)-(a.anchor||0));
-  h+='<div class="'+(d.getMonth()!==mo?'out ':'')+(s===TODAY?'today':'')+'"><span class="dn">'+d.getDate()+'</span>'+es.map(e=>{EV.push(e);if(e.kind)return '<button class="tag '+e.k+' '+e.kind+(e.pos||'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.lab)+'">'+esc(e.lab)+'</button>';return '<button class="ico '+e.k+(e.anchor?' anchor':'')+(e.x?' done':'')+(e.sch?' sch':'')+(e.ly?' ly':'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.t)+'" aria-label="'+esc(e.t)+'">'+esc(e.ic)+'</button>'}).join('')+'</div>'}
+  h+='<div class="'+(d.getMonth()!==mo?'out ':'')+(s===TODAY?'today':'')+'"><span class="dn">'+d.getDate()+'</span>'+es.map(e=>{EV.push(e);if(e.kind)return '<button class="tag '+e.k+' '+e.kind+(e.pos||'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.lab)+'">'+esc(e.lab)+'</button>';return '<button class="ico '+e.k+(e.em!=null?' em':'')+(e.anchor?' anchor':'')+(e.x?' done':'')+(e.sch?' sch':'')+(e.ly?' ly':'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.t)+'" aria-label="'+esc(e.t)+'">'+esc(e.ic)+'</button>'}).join('')+'</div>'}
  document.getElementById('grid').innerHTML=h;
 }
 function cardHTML(c){const p=prog(c),n=nextOf(c),od=c.deps.filter(d=>!d.x);
