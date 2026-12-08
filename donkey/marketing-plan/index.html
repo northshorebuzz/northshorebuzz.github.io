@@ -42,6 +42,11 @@ h1{font-size:26px;font-weight:800;margin:0}
 .off-row{opacity:.45}
 .side{position:fixed;top:0;right:0;bottom:0;width:360px;background:#fff;border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(0,0,0,.14);z-index:8;overflow:auto;padding:16px}
 .side[hidden]{display:none}
+.side .sp{position:absolute;right:96px;top:8px;border:0;background:none;font-size:17px;color:#9ca3af;min-width:44px;min-height:44px;cursor:pointer}.side .sp:hover{color:#111}
+.side .grip{display:none}
+@media(min-width:900px){.side.F{top:var(--ft,90px);left:var(--fl,auto);right:auto;bottom:auto;width:var(--fw,380px);height:var(--fh,70vh);min-width:280px;min-height:200px;max-width:95vw;max-height:95vh;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.2);resize:both;padding-top:30px;animation:none}
+.side.F .grip{display:block;position:absolute;left:0;right:0;top:0;height:30px;cursor:move;font:700 11px/30px 'Open Sans';color:#9ca3af;padding-left:14px;user-select:none;background:#fafafa;border-bottom:1px solid var(--line);border-radius:14px 14px 0 0}
+.side.F .sx,.side.F .sp{top:-7px}.side.F .sf{display:none}body.sideF .dock{left:16px;right:auto}}
 .side .sf{position:absolute;right:52px;top:8px;border:0;background:none;font-size:18px;color:#9ca3af;min-width:44px;min-height:44px;cursor:pointer}.side .sf:hover,.side .sx:hover{color:#111}
 @media(min-width:900px){.side.L{right:auto;left:0;border-left:0;border-right:1px solid var(--line);box-shadow:12px 0 32px rgba(0,0,0,.14)}.side.L:not([hidden]){animation:slideL .22s ease-out}@keyframes slideL{from{transform:translateX(-100%)}to{transform:none}}body.sideL .dock{left:auto;right:16px}}
 .side .card{border:0;border-top:4px solid var(--c);border-radius:0;padding:14px 4px}
@@ -262,8 +267,17 @@ function runOf(c){const ds=[];
  return{s:s0,e:e0,f:ds[0],guessed:!c.start&&!!ds[0]&&ds[0]<(c.a||'9')}}
 let PPCON=false;try{PPCON=localStorage.getItem('mp-ppc')==='1'}catch(_){}
 const PN=()=>(SET.ppcNames||{}),pname=c=>PN()[c.id]||c.n;
+let SIDEF=null;try{SIDEF=JSON.parse(localStorage.getItem('mp-float')||'null')}catch(_){}
 let SIDEL=false;try{SIDEL=localStorage.getItem('mp-side')==='L'}catch(_){}
-function sideSide(){const sd=document.getElementById('side');sd.classList.toggle('L',SIDEL);document.body.classList.toggle('sideL',SIDEL&&!sd.hidden)}
+function sideSide(){const sd=document.getElementById('side'),F=!!(SIDEF&&SIDEF.on);sd.classList.toggle('L',SIDEL&&!F);sd.classList.toggle('F',F);document.body.classList.toggle('sideL',SIDEL&&!F&&!sd.hidden);document.body.classList.toggle('sideF',F&&!sd.hidden);
+ if(F){const zz=(sd.getBoundingClientRect().width/sd.offsetWidth)||1,W=innerWidth/zz,H=innerHeight/zz;if(SIDEF.l==null){SIDEF.l=Math.max(16,W-420);SIDEF.t=90}SIDEF.l=Math.min(Math.max(0,SIDEF.l),W-120);SIDEF.t=Math.min(Math.max(0,SIDEF.t),H-60);sd.style.setProperty('--fl',SIDEF.l+'px');sd.style.setProperty('--ft',SIDEF.t+'px');if(SIDEF.w){sd.style.setProperty('--fw',SIDEF.w+'px');sd.style.setProperty('--fh',SIDEF.h+'px')}}
+ else ['--fl','--ft','--fw','--fh'].forEach(v=>sd.style.removeProperty(v))}
+function saveF(){try{localStorage.setItem('mp-float',JSON.stringify(SIDEF))}catch(_){}}
+(()=>{const sd=document.getElementById('side');let dg=null;
+ sd.addEventListener('pointerdown',e=>{if(!sd.classList.contains('F')||!e.target.closest('.grip'))return;const r=sd.getBoundingClientRect(),z=r.width/sd.offsetWidth||1;dg={z,dx:e.clientX/z-SIDEF.l,dy:e.clientY/z-SIDEF.t};e.target.setPointerCapture(e.pointerId);e.preventDefault()});
+ sd.addEventListener('pointermove',e=>{if(!dg)return;SIDEF.l=e.clientX/dg.z-dg.dx;SIDEF.t=e.clientY/dg.z-dg.dy;sideSide()});
+ sd.addEventListener('pointerup',()=>{if(dg){dg=null;saveF()}});
+ if(window.ResizeObserver)new ResizeObserver(()=>{if(!sd.classList.contains('F')||sd.hidden)return;const w=sd.offsetWidth,h=sd.offsetHeight;if(SIDEF&&(Math.abs((SIDEF.w||0)-w)>2||Math.abs((SIDEF.h||0)-h)>2)){SIDEF.w=w;SIDEF.h=h;sd.style.setProperty('--fw',w+'px');sd.style.setProperty('--fh',h+'px');saveF()}}).observe(sd)})();
 function cal(){
  pills();
  const m=S.m,y=m.getFullYear(),mo=m.getMonth();
@@ -317,6 +331,7 @@ function render(){
  document.getElementById('side').onchange=async e=>{if(e.target.id!=='cm-onoff')return;const on=e.target.checked;SET.comments=on;render();
  try{const r=await fetch(location.pathname.replace(/\/+$/,'')+'/settings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({comments:on})});if(!r.ok)throw 0}catch(x){SET.comments=!on;render()}};
 document.getElementById('side').onclick=async e=>{if(e.target.closest('.sx')){S.camp=null;render();return}
+ if(e.target.closest('.sp')){SIDEF=Object.assign(SIDEF||{},{on:!(SIDEF&&SIDEF.on)});saveF();sideSide();return}
  if(e.target.closest('.sf')){SIDEL=!SIDEL;try{localStorage.setItem('mp-side',SIDEL?'L':'R')}catch(_){};sideSide();return}
  const cb=e.target.closest('[data-cm]');if(cb){const who=document.getElementById('cm-who').value,txt=document.getElementById('cm-text').value.trim(),c=C.find(x=>x.id===S.camp);
   if(!who){document.getElementById('cm-who').focus();return}if(txt.length<2){document.getElementById('cm-text').focus();return}
@@ -350,7 +365,7 @@ document.getElementById('side').onclick=async e=>{if(e.target.closest('.sx')){S.
   const cm=sc.card&&(cmOn||MODE==='buzz')?'<div class="cmt">'+(MODE==='buzz'?'<label style="display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:8px"><input type="checkbox" id="cm-onoff"'+(cmOn?' checked':'')+'> Team comments '+(cmOn?'on':'off')+'</label>':'')+(cmOn?'<h4>💬 Comment on this campaign</h4><select id="cm-who"><option value="">Pick your name</option>'+TEAM.map(n=>'<option'+(S.who===n?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select><textarea id="cm-text" maxlength="600" placeholder="Your comment – goes on the Trello card and pings the team"></textarea><button class="snd2" data-cm="1">Post comment</button>'+(S.cmOk===sc.id?'<div class="ok">✓ Posted to Trello</div>':''):'')+'</div>':'';
   const rn=runOf(sc),rl=rn.s&&rn.e&&rn.s!==rn.e?'<div class="sub" style="margin-top:-2px">Runs '+fmt(rn.s)+' – '+fmt(rn.e)+(rn.guessed?' (start worked out from the first step)':'')+'</div>':'';
   const nt=sc.desc&&sc.desc.trim()?'<details class="notes"><summary>Card notes</summary><div class="nb">'+md(sc.desc.trim())+'</div></details>':'';
-  sd.innerHTML='<button class="sf" aria-label="Move panel to the other side" title="Flip side">⇆</button><button class="sx" aria-label="Close and show everything">×</button>'+cardHTML({...sc,deps:[]}).replace('<div class="bar">',rl+'<div class="bar">').replace('<details>','<details open>').replace(/<\/div>$/,nt+dp+'</div>')+mo+cm}
+  sd.innerHTML='<div class="grip" title="Drag to move">⠿ drag</div><button class="sp" aria-label="Pop out or dock the panel" title="Pop out / dock">⧉</button><button class="sf" aria-label="Move panel to the other side" title="Flip side">⇆</button><button class="sx" aria-label="Close and show everything">×</button>'+cardHTML({...sc,deps:[]}).replace('<div class="bar">',rl+'<div class="bar">').replace('<details>','<details open>').replace(/<\/div>$/,nt+dp+'</div>')+mo+cm}
  PANEL=false;
 }
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;render()}});
