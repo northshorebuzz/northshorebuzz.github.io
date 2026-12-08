@@ -1,5 +1,5 @@
 /* ============================================================
-   MARKETING PLAN WORKER (Version 15) — Cloudflare Worker
+   MARKETING PLAN WORKER (Version 16) — Cloudflare Worker
    Coast Outdoors + Deep Cove Kayak marketing calendar.
    Built by Buzz, Marketing Director & Media Buyer.
 
@@ -68,6 +68,8 @@
    V14 (Dec 8, 2026): card match skips Done-list / completed cards and cards older than 120 days.
    V15 (Dec 8, 2026): POST /feedback {kind, ws, code, who, text} -> Slack + the email's Trello card;
                      running order takes up to 6 slots (4+ go into the sheet note); emailCard() helper.
+   V16 (Dec 8, 2026): LMP flag (running order / feedback < 21 days before the email): KV 'lmp' log,
+                     GET /lmp, orange LMP label on the Trello card, ⚡ LMP in Slack + card block; edit flag to sheet.
    ============================================================ */
 
 const RAW = 'https://raw.githubusercontent.com/northshorebuzz/northshorebuzz.github.io/main/donkey/marketing-plan/';
@@ -99,13 +101,29 @@ async function emailCard(env, kind, ws, code, block, make) {
     code = /^[A-Z]{1,3}\d{1,2}$/.test(String(code || '')) ? String(code) : '';
     const cs = await (await fetch(`https://api.trello.com/1/boards/${BOARD}/cards/open?fields=name,desc,shortUrl,idList,dueComplete&${T}`)).json();
     const hit = (cs || []).find(c => { const n = String(c.name).toUpperCase().replace(/\s+/g, ' '); if (!n.startsWith(kind) || c.dueComplete || c.idList === DONE || Date.now() - parseInt(String(c.id).slice(0, 8), 16) * 1000 > 120 * 864e5) return false; const toks = n.replace(/WEEK OF/g, '').match(/\b[A-Z]{1,3} ?\d{1,2}\b/g) || []; return toks.some(t => { t = t.replace(' ', ''); return days.includes(t) || (code && t === code); }); });
-    if (hit) { await fetch(`https://api.trello.com/1/cards/${hit.id}?${T}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ desc: (hit.desc || '').trimEnd() + block }) }); return { url: hit.shortUrl, name: hit.name, made: false }; }
+    if (hit) { await fetch(`https://api.trello.com/1/cards/${hit.id}?${T}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ desc: (hit.desc || '').trimEnd() + block }) }); return { id: hit.id, url: hit.shortUrl, name: hit.name, made: false }; }
     if (!make) return null;
     const nm = `${kind} ${code || 'week of ' + days[0]}`;
     const j = await (await fetch(`https://api.trello.com/1/cards?${T}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idList: INBOX, name: nm, desc: block.trim(), pos: 'top' }) })).json();
-    return j.id ? { url: j.shortUrl, name: nm, made: true } : null;
+    return j.id ? { id: j.id, url: j.shortUrl, name: nm, made: true } : null;
   } catch (e) { return null; }
 }
+
+/* V16: LMP = last minute panic: a running order or feedback that lands less than 21 days
+   before the email goes out. Logged in KV 'lmp' and the card gets an orange "LMP" label. */
+async function markLMP(env, card, entry) {
+  let log = []; try { log = JSON.parse(await env.STATE.get('lmp') || '[]'); } catch (e) {}
+  log.push(entry); await env.STATE.put('lmp', JSON.stringify(log.slice(-300)));
+  if (!card || !card.id || !env.TRELLO_KEY || !env.TRELLO_TOKEN) return;
+  try {
+    const T = `key=${env.TRELLO_KEY}&token=${env.TRELLO_TOKEN}`, BOARD = '64fa353d344d8f603747e792';
+    const ls = await (await fetch(`https://api.trello.com/1/boards/${BOARD}/labels?fields=name&limit=200&${T}`)).json();
+    let lab = (ls || []).find(l => String(l.name).trim().toUpperCase() === 'LMP');
+    if (!lab) lab = await (await fetch(`https://api.trello.com/1/labels?name=LMP&color=orange&idBoard=${BOARD}&${T}`, { method: 'POST' })).json();
+    if (lab && lab.id) await fetch(`https://api.trello.com/1/cards/${card.id}/idLabels?value=${lab.id}&${T}`, { method: 'POST' });
+  } catch (e) {}
+}
+const isLMP = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) && (new Date(d + 'T12:00:00Z') - Date.now()) < 21 * 864e5;
 
 async function fromGitHub(file) {
   const r = await fetch(RAW + file, { cf: { cacheTtl: 60 } });
@@ -212,15 +230,17 @@ export default {
       const book = (data.runorder || {})[kind] || {}, wk = (book.weeks || {})[ws];
       if (!wk) return json({ error: 'unknown week' }, 404, 'no-store');
       let sheet = false;
-      if (env.RO_URL && env.RO_TOKEN) { try { const r = await fetch(env.RO_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: env.RO_TOKEN, kind, label: wk.n, who, slots: slots.slice(0, 3), note: [slots.slice(3).filter(Boolean).map((t, i) => `Slot ${i + 4}: ${t}`).join('; '), note].filter(Boolean).join(' | ') }) }); const j = await r.json(); sheet = !!j.ok; } catch (e) {} }
+      if (env.RO_URL && env.RO_TOKEN) { try { const r = await fetch(env.RO_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: env.RO_TOKEN, kind, label: wk.n, who, edit: !!b.edit, slots: slots.slice(0, 3), note: [slots.slice(3).filter(Boolean).map((t, i) => `Slot ${i + 4}: ${t}`).join('; '), note].filter(Boolean).join(' | ') }) }); const j = await r.json(); sheet = !!j.ok; } catch (e) {} }
       const stamp = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver', month: 'short', day: 'numeric' });
       const block = `\n\n---\n**\ud83d\udce8 Running order from ${who}** (${stamp}, via Marketing Plan)\n` + slots.map((t, i) => t ? `- Slot ${i + 1}: ${t}` : '').filter(Boolean).join('\n') + (note ? `\n- Note: ${note}` : '');
-      const card = await emailCard(env, kind, ws, b.code, block, true);
+      const lmp = isLMP(b.d);
+      const card = await emailCard(env, kind, ws, b.code, block.replace('(via Marketing Plan)', lmp ? '(via Marketing Plan) \u26a1 LMP' : '(via Marketing Plan)'), true);
+      if (lmp) await markLMP(env, card, { at: new Date().toISOString(), type: b.edit ? 'running order change' : 'running order', kind, ws, code: String(b.code || ''), who });
       let all = {}; try { all = JSON.parse(await env.STATE.get('rosub') || '{}'); } catch (e) {}
-      all[kind + ':' + ws] = { who, slots, note, at: new Date().toISOString(), sheet, card };
+      all[kind + ':' + ws] = { who, slots, note, at: new Date().toISOString(), sheet, card, lmp };
       await env.STATE.put('rosub', JSON.stringify(all));
-      if (env.SLACK_WEBHOOK) await fetch(env.SLACK_WEBHOOK, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: `📨 *${who}* sent the running order for ${kind} ${wk.n} (week of ${ws})\n` + slots.map((t, i) => t ? `>Slot ${i + 1}: ${t}` : '').filter(Boolean).join('\n') + (note ? `\n>_${note}_` : '') + (sheet ? '\n✅ Added to the request sheet' : '\n🟠 Not in the sheet yet') + (card ? `\n<${card.url}|${card.made ? 'New Trello card' : 'Trello card'}: ${card.name}>` : '')+ (book.sheet ? `\n<${book.sheet}|Open the sheet>` : '') }) });
-      return json({ ok: true, sheet, card }, 200, 'no-store');
+      if (env.SLACK_WEBHOOK) await fetch(env.SLACK_WEBHOOK, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: (lmp ? '\u26a1 *LMP* \u00b7 ' : '') + `📨 *${who}* ${b.edit ? 'changed' : 'sent'} the running order for ${kind} ${wk.n} (week of ${ws})\n` + slots.map((t, i) => t ? `>Slot ${i + 1}: ${t}` : '').filter(Boolean).join('\n') + (note ? `\n>_${note}_` : '') + (sheet ? '\n✅ Added to the request sheet' : '\n🟠 Not in the sheet yet') + (card ? `\n<${card.url}|${card.made ? 'New Trello card' : 'Trello card'}: ${card.name}>` : '')+ (book.sheet ? `\n<${book.sheet}|Open the sheet>` : '') }) });
+      return json({ ok: true, sheet, card, lmp }, 200, 'no-store');
     }
     if (req.method === 'POST' && p === '/feedback') {
       let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad body' }, 400, 'no-store'); }
@@ -230,9 +250,11 @@ export default {
       let reg; try { reg = JSON.parse(await fromGitHub('campaigns.json')); } catch (e) { return json({ error: 'no data' }, 500, 'no-store'); }
       if (!(reg.team || []).includes(who)) return json({ error: 'pick a name' }, 400, 'no-store');
       const code = String(b.code || '').slice(0, 6), stamp = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver', month: 'short', day: 'numeric' });
-      const card = await emailCard(env, kind, ws, code, `\n\n---\n**\ud83d\udcac Feedback from ${who}** (${stamp}, via Marketing Plan)\n${text}`, true);
-      if (env.SLACK_WEBHOOK) await fetch(env.SLACK_WEBHOOK, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: `\ud83d\udcac *${who}* left feedback on ${kind} ${code || 'week of ' + ws}:\n>${text.replace(/\n/g, '\n>')}` + (card ? `\n<${card.url}|Trello card: ${card.name}>` : '') }) });
-      return json({ ok: true, card }, 200, 'no-store');
+      const lmp = isLMP(b.d);
+      const card = await emailCard(env, kind, ws, code, `\n\n---\n**\ud83d\udcac Feedback from ${who}** (${stamp}, via Marketing Plan${lmp ? ') \u26a1 LMP' : ')'}\n${text}`, true);
+      if (lmp) await markLMP(env, card, { at: new Date().toISOString(), type: 'feedback', kind, ws, code, who });
+      if (env.SLACK_WEBHOOK) await fetch(env.SLACK_WEBHOOK, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: (lmp ? '\u26a1 *LMP* \u00b7 ' : '') + `\ud83d\udcac *${who}* left feedback on ${kind} ${code || 'week of ' + ws}:\n>${text.replace(/\n/g, '\n>')}` + (card ? `\n<${card.url}|Trello card: ${card.name}>` : '') }) });
+      return json({ ok: true, card, lmp }, 200, 'no-store');
     }
     if (req.method === 'POST' && p === '/comment') {
       { let st = {}; try { st = JSON.parse(await env.STATE.get('settings') || '{}'); } catch (e) {} if (st.comments === false) return json({ error: 'comments are switched off' }, 403, 'no-store'); }
@@ -260,6 +282,7 @@ export default {
     try {
       if (p === '/hidden') return json(await getHidden(), 200, 'no-store');
       if (p === '/settings') { let st = {}; try { st = JSON.parse(await env.STATE.get('settings') || '{}'); } catch (e) {} return json(st, 200, 'no-store'); }
+      if (p === '/lmp') { let t = []; try { t = JSON.parse(await env.STATE.get('lmp') || '[]'); } catch (e) {} return json(t, 200, 'no-store'); }
       if (p === '/rosub') { let t = {}; try { t = JSON.parse(await env.STATE.get('rosub') || '{}'); } catch (e) {} return json(t, 200, 'no-store'); }
       if (p === '/runorder-live') {
         if (!env.RO_URL || !env.RO_TOKEN) return json({ rows: null }, 200, 'no-store');

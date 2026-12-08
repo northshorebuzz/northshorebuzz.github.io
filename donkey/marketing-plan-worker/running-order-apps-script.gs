@@ -43,7 +43,8 @@ function doPost(e) {
     const i = v.findIndex(r => String(r[0]).trim() === b.label);
     if (i < 0) return out_({ error: 'row not found' });
     const row = i + 1;
-    (b.slots || []).slice(0, 3).forEach((t, j) => { if (t) sh.getRange(row, TOPIC_COL + j).setValue(String(t).slice(0, 200)); });
+    // edit = true: the person changed what they sent, so write all 3 (an emptied slot clears)
+    (b.slots || []).slice(0, 3).forEach((t, j) => { if (t || b.edit) sh.getRange(row, TOPIC_COL + j).setValue(String(t || '').slice(0, 200)); });
     const stamp = 'Running order from ' + b.who + ' via Marketing Plan (' +
       Utilities.formatDate(new Date(), 'America/Vancouver', 'MMM d') + ')' + (b.note ? ': ' + String(b.note).slice(0, 400) : '');
     const cell = sh.getRange(row, NOTES_COL), old = cell.getDisplayValue();
