@@ -91,6 +91,7 @@ h1{font-size:26px;font-weight:800;margin:0}
 .months{display:flex;gap:6px;justify-content:center;margin:0 0 12px;flex-wrap:wrap}
 .months button{border:0;background:#f3f4f6;padding:8px 14px;border-radius:10px;font:700 13px 'Open Sans';min-height:36px}
 .months button[aria-pressed=true]{background:#111;color:#fff}
+.thm{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.thm button{border:2px solid var(--tc)!important;background:#fff!important;color:#111!important;border-radius:999px!important;font-weight:700}.thm button[aria-pressed=true]{background:var(--tc)!important;color:#fff!important}
 #offm{position:fixed;left:10px;top:50%;transform:translateY(-50%);width:170px;max-height:70vh;overflow:auto;z-index:30;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.12);padding:10px;font-size:12px}#offm h4{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}#offm button{display:flex;gap:6px;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 7px;margin:0 0 5px;font:600 11px 'Open Sans';cursor:pointer;line-height:1.3}#offm button:hover{border-color:#999}#offm button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#offm button i{font-style:normal;color:var(--mut);white-space:nowrap}#offm .lmp{border-color:#8E44AD;background:#f4ecf8}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .grid>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:118px;padding:6px;display:flex;flex-direction:row;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:6px}
@@ -292,7 +293,7 @@ function plan(){
 }
 function pills(){
  const cs=C.filter(c=>inB(c.b));
- document.getElementById('pills').innerHTML=(S.camp?'<button class="clr" data-c="">✕ Clear</button>':'')+(MODE==='buzz'?'<button data-c="loose" aria-pressed="'+(S.camp==='loose')+'">🧩 Loose cards</button>':'')+(MODE==='buzz'?prows(cs.filter(c=>!off(c)))+(cs.some(off)?'<div class="hdl">Hidden from team</div>'+prows(cs.filter(off)):''):cs.map(c=>'<button data-c="'+esc(c.id)+'" aria-pressed="'+(S.camp===c.id)+'">'+esc(c.n)+'</button>').join(''));
+ document.getElementById('pills').innerHTML=(S.camp?'<button class="clr" data-c="">✕ Clear</button>':'')+(MODE==='buzz'?'<button data-c="loose" aria-pressed="'+(S.camp==='loose')+'">🧩 Loose cards</button>':'')+(MODE==='buzz'?prows(cs.filter(c=>!off(c)))+(cs.some(off)?'<div class="hdl">Hidden from team</div>'+prows(cs.filter(off)):''):cs.map(c=>'<button data-c="'+esc(c.id)+'" aria-pressed="'+(S.camp===c.id)+'">'+esc(c.n)+'</button>').join(''))+'<div class="thm">'+[['th:ski','⛷ Ski stoke','#17B9ED'],['th:paddle','🛶 Paddle stoke','#32B44A'],['th:needle','🎯 Needle movers','#E3B505']].map(([k,l,cl])=>'<button data-c="'+k+'" aria-pressed="'+(S.camp===k)+'" style="--tc:'+cl+'">'+l+'</button>').join('')+'</div>';
 }
 function prows(a){return a.map(c=>'<div class="prow'+(off(c)?' off':'')+'"><button data-c="'+esc(c.id)+'" aria-pressed="'+(S.camp===c.id)+'">'+esc(c.n)+'</button><button class="hd" data-ed="'+esc(c.id)+'" title="Set dates" aria-label="Set dates for '+esc(c.n)+'">📅</button><button class="hd" data-h="'+esc(c.id)+'" title="'+(off(c)?'Show again':'Hide')+'" aria-label="'+(off(c)?'Show '+esc(c.n)+' again':'Hide '+esc(c.n))+'">'+(off(c)?'🙈':'👁')+'</button></div>').join('')}
 function monthList(){const out=[];for(let k=-1;k<=2;k++){const d=new Date(now.getFullYear(),now.getMonth()+k,1);out.push([d.getFullYear(),d.getMonth()])}
@@ -347,9 +348,11 @@ function cal(){
  pills();
  const m=S.m,y=m.getFullYear(),mo=m.getMonth();
  document.getElementById('hrs').innerHTML=hrStrip();document.getElementById('months').innerHTML=monthList().map(([yy,mm])=>'<button data-y="'+yy+'" data-m="'+mm+'" aria-pressed="'+(yy===y&&mm===mo)+'">'+new Date(yy,mm,1).toLocaleDateString('en-CA',{month:'short',year:'numeric'})+'</button>').join('');
- let ev=[];const PICK=C.some(x=>x.id===S.camp);
+ let ev=[];const PICK=C.some(x=>x.id===S.camp),TH=String(S.camp||'').startsWith('th:'),NEED=S.camp==='th:needle';
+ const SKI=/\b(ski|skis|skiing|skier|nordic|xc|wax\w*|glide|snow|cypress|season pass|stone grind|tnr|telemark|backcountry)\b/i,PAD=/\b(paddl\w*|kayak\w*|sup|surfski\w*|canoe\w*|rentals?|cove|tours?|ocean)\b/i;
+ const thM=t=>S.camp==='th:ski'?SKI.test(t||''):S.camp==='th:paddle'?PAD.test(t||''):true;
  // Campaign days (⭐) always show; one campaign picked = only its star
- for(const c of C){if(!(c.a||c.start||c.end)||!inB(c.b))continue;if(!c.a&&S.camp!==c.id)continue;if(C.some(x=>x.id===S.camp)&&S.camp!==c.id)continue;if(off(c)&&S.camp!==c.id)continue;
+ for(const c of C){if(!(c.a||c.start||c.end)||!inB(c.b))continue;if(!c.a&&S.camp!==c.id)continue;if(C.some(x=>x.id===S.camp)&&S.camp!==c.id)continue;if(TH&&(NEED||!thM(c.n+' '+(c.desc||''))))continue;if(off(c)&&S.camp!==c.id)continue;
   const k=BR[S.brand!=='all'?S.brand:c.b[0]].k,base={t:c.n,anchor:1,cid:c.id,k,ic:'🎯',u:c.u,cap:c.an||'Goal day'};
   if(S.camp!==c.id){GD(c).forEach((gd,gi)=>ev.push({...base,d:gd,kind:'goal',lab:'🎯 '+c.n+(GD(c).length>1?' · day '+(gi+1):''),hb:HRON&&!gi&&campHrs(c.id)?fh(campHrs(c.id)):''}));continue}
   // Picked: one long bar from start to end, 🎯 on the goal day
@@ -360,11 +363,11 @@ function cal(){
  const XEM=new Set();
  for(const c of C){if(S.camp!==c.id)continue;if(!inB(c.b))continue;
   for(const i of items(c))if(i.d&&inB(i.b)){const m=matchEmail(i);if(m!=null){XEM.add(m);continue}ev.push({d:i.d,t:i.t,x:i.x,k:BR[S.brand!=='all'?S.brand:i.b[0]].k,ic:IC[i.k]||'•',ly:/last year/.test(i.t),u:c.u,cap:c.n+' · '+i.g})}}
- P.forEach((p,n)=>{if(!inB([p.b]))return;if(PICK?S.camp!==p.c:!TY.p)return;ev.push({d:p.d,t:p.t,x:!p.s,post:n,sch:p.s,k:BR[p.b].k,ic:'📱',img:p.img})});
+ P.forEach((p,n)=>{if(!inB([p.b]))return;if(TH?(NEED||!thM(p.cap||p.t)):PICK?S.camp!==p.c:!TY.p)return;ev.push({d:p.d,t:p.t,x:!p.s,post:n,sch:p.s,k:BR[p.b].k,ic:'📱',img:p.img})});
  if(ROLIVE&&!RO._m){RO._m=1;for(const k of ['LS','GEN'])for(const w of Object.values(ROK(k).weeks)){const L=ROLIVE.find(r=>r.kind===k&&r.label===w.n);if(L){w.ok=!!L.ok;w.t=L.topics&&L.topics.length?L.topics:w.t}}}
  const roMiss=(kind,ds,st)=>{const w=ROK(kind).weeks[wkStart(pd(ds))];return (kind==='LS'||kind==='GEN')&&st!=='sent'&&ds>=wkStart(new Date())&&!!w&&!w.ok};
- EM.forEach((e,n)=>{if(!inB([e.b]))return;const ro=roMiss(e.kind,e.d,e.st);if(PICK?(!e.c.includes(S.camp)&&!XEM.has(n)):(!TY.e&&!ro))return;ev.push({ro,rk:e.kind,sm:TY.p&&TY.e&&!ro,d:e.d,t:e.kind+' '+e.code+' – '+e.n,x:e.st==='sent',sch:e.st!=='sent',em:n,k:e.kind==='LS'?'C':e.kind==='GEN'?'D':BR[e.b].k,ic:'✉️'})});
- for(const [K,br,off1,kc] of [['LS','coast',1,'C'],['GEN','dck',0,'D']]){if(!inB([br])||PICK)continue;for(const [ws,w] of Object.entries(ROK(K).weeks)){if(w.ok||ws<wkStart(new Date()))continue;if(EM.some(e=>e.kind===K&&wkStart(pd(e.d))===ws))continue;const t=pd(ws);t.setDate(t.getDate()+off1);ev.push({ro:true,rk:K,ghost:ws,d:ymd(t),t:K+' email · week of '+fmt(ws)+' · running order not confirmed',k:kc,sch:true,ic:'✉️'})}}
+ EM.forEach((e,n)=>{if(!inB([e.b]))return;const ro=roMiss(e.kind,e.d,e.st);if(TH?(!NEED&&!thM(e.n)):PICK?(!e.c.includes(S.camp)&&!XEM.has(n)):(!TY.e&&!ro))return;ev.push({ro,rk:e.kind,sm:TY.p&&TY.e&&!ro,d:e.d,t:e.kind+' '+e.code+' – '+e.n,x:e.st==='sent',sch:e.st!=='sent',em:n,k:e.kind==='LS'?'C':e.kind==='GEN'?'D':BR[e.b].k,ic:'✉️'})});
+ for(const [K,br,off1,kc] of [['LS','coast',1,'C'],['GEN','dck',0,'D']]){if(!inB([br])||PICK||TH)continue;for(const [ws,w] of Object.entries(ROK(K).weeks)){if(w.ok||ws<wkStart(new Date()))continue;if(EM.some(e=>e.kind===K&&wkStart(pd(e.d))===ws))continue;const t=pd(ws);t.setDate(t.getDate()+off1);ev.push({ro:true,rk:K,ghost:ws,d:ymd(t),t:K+' email · week of '+fmt(ws)+' · running order not confirmed',k:kc,sch:true,ic:'✉️'})}}
  if(S.camp==='loose')for(const i of L)if(i.d&&inB(i.b))ev.push({d:i.d,t:i.t,x:i.x,k:BR[S.brand!=='all'?S.brand:i.b[0]].k,ic:IC[i.k]||'•',u:i.u,cap:'Loose card (not linked to a campaign)'});
  EV.length=0;
  const first=new Date(y,mo,1),start=new Date(y,mo,1-((first.getDay()+6)%7));
@@ -372,8 +375,8 @@ function cal(){
  for(let k=0;k<42;k++){const d=new Date(start);d.setDate(start.getDate()+k);const s=ymd(d);
   if(k===35&&d.getMonth()!==mo)break;
   const es=ev.filter(e=>e.d===s).sort((a,b)=>(b.anchor||0)-(a.anchor||0));
-  const sts=TY.p&&!PICK?ST.map((x,n)=>[x,n]).filter(([x])=>x.d===s&&inB([x.b])):[],sh=sts.slice(0,sts.length>4?3:4);
-  const pl=PPCON?['m','g'].filter(pf=>PPC.some(c=>c.p===pf&&inB([c.b])&&c.days.includes(s)&&(!PICK||c.c===S.camp))):[];
+  const sts=TY.p&&!PICK&&!TH?ST.map((x,n)=>[x,n]).filter(([x])=>x.d===s&&inB([x.b])):[],sh=sts.slice(0,sts.length>4?3:4);
+  const pl=(PPCON||NEED)&&(!TH||NEED)?['m','g'].filter(pf=>PPC.some(c=>c.p===pf&&inB([c.b])&&c.days.includes(s)&&(!PICK||c.c===S.camp))):[];
   const ppH=pl.length?'<div class="ppc">'+pl.map(pf=>{const prev=new Date(d);prev.setDate(d.getDate()-1);const ps=ymd(prev),cont=PPC.some(c=>c.p===pf&&inB([c.b])&&c.days.includes(ps)&&(!PICK||c.c===S.camp)),lab=!cont||d.getDay()===1;return '<button class="pl '+pf+(cont?' cont':'')+'" data-pp="'+pf+'" data-d="'+s+'">'+(lab?(pf==='g'?'Google Ads':'Meta Ads'):'')+'</button>'}).join('')+'</div>':'';
   const stH=sts.length?'<div class="sty">'+sh.map(([x,n])=>'<button class="st '+BR[x.b].k+'" data-st="'+n+'" title="'+esc(x.re?'Story · reshared from @'+x.re.user:'Story')+'">'+(x.re?'↻ ':'')+'Story</button>').join('')+(sts.length>sh.length?'<button class="st stm" data-st="'+sts[sh.length][1]+'">+'+(sts.length-sh.length)+' more</button>':'')+'</div>':'';
   h+='<div class="'+(d.getMonth()!==mo?'out ':'')+(s===TODAY?'today':'')+'"'+((sts.length||pl.length)?' style="padding-bottom:'+(8+Math.min(sts.length,4)*26+pl.length*15)+'px'+(pl.length?';--ppb:'+(pl.length*15+4)+'px':'')+'"':'')+'><span class="dn">'+d.getDate()+'</span>'+es.map(e=>{EV.push(e);if(e.kind)return '<button class="tag '+e.k+' '+e.kind+(e.pos||'')+(LMPON&&isL(e)?' lmp':'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.lab)+'">'+esc(e.lab)+(e.hb?'<span class="hb" title="Staff hours">⏱ '+e.hb+'</span>':'')+(e.bu?'<span class="bu">(build up)</span>':'')+'</button>';return '<button class="ico '+e.k+(LMPON&&isL(e)?' lmp':'')+(e.em!=null?' em':'')+(e.sm?' sm':'')+(e.post!=null&&e.img?' post':'')+(e.anchor?' anchor':'')+(e.x?' done':'')+(e.sch?' sch':'')+(e.ly?' ly':'')+(e.ro?' ro'+(e.ghost?'':' roo'):'')+(e.ro&&ROSUB[e.rk+':'+wkStart(pd(e.ghost||e.d))]?' rosent':'')+(e.ghost?' ghost':'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.t)+'" aria-label="'+esc(e.t)+'">'+(e.post!=null&&e.img?'<span class="th"'+(/\.(mp4|mov|webm)(\?|$)/i.test(e.img)?'><video src="'+esc(e.img)+'#t=0.5" muted playsinline preload="metadata"></video>':' style="background-image:url(\''+esc(e.img)+'\')">')+'</span><span class="lbl">S/M</span>':esc(e.ic))+(e.ro?'<span class="rob" aria-hidden="true">'+(ROSUB[e.rk+':'+wkStart(pd(e.ghost||e.d))]?'✓':'!')+'</span>':'')+'</button>'}).join('')+stH+ppH+'</div>'}
