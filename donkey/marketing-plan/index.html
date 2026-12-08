@@ -82,7 +82,7 @@ h1{font-size:26px;font-weight:800;margin:0}
 .tag.span.first.last{border-radius:8px;margin:0;flex-basis:100%}
 .tag.lmp,.tag.span.lmp{background:#8E44AD!important;color:#fff!important}.ico.lmp{background:#8E44AD!important;color:#fff;box-shadow:0 0 0 2px #8E44AD}
 .lmptg{margin-top:4px}.lmptg button{border:1px solid #d9d9d9;background:#fff;border-radius:999px;padding:1px 9px;font:600 10px 'Open Sans';color:#666;cursor:pointer}.lmptg button[aria-pressed=true]{background:#8E44AD;border-color:#8E44AD;color:#fff}
-.lmpk{display:block;margin:6px 0 0;border:1px solid #8E44AD;background:#fff;color:#8E44AD;border-radius:999px;padding:3px 10px;font:700 11px 'Open Sans';cursor:pointer}.lmpk.on{background:#8E44AD;color:#fff}
+.lmpw{text-align:center;margin:10px 0 2px}.lmpk{border:1px solid #8E44AD;background:#fff;color:#8E44AD;border-radius:999px;padding:1px 9px;font:700 10px 'Open Sans';cursor:pointer;letter-spacing:.5px}.lmpk.on{background:#8E44AD;color:#fff}
 .fm label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:12px 0 4px}
 .fm input{width:100%;font:14px 'Open Sans';padding:9px 10px;border:1.5px solid var(--line);border-radius:10px}
 .fm .row2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
@@ -314,7 +314,7 @@ const LMK=()=>new Set(SET.lmpMarks||[]);
 const evKey=e=>e.cid?'c:'+e.cid:e.em!=null?'e:'+EM[e.em].kind+':'+EM[e.em].code:e.post!=null?'p:'+P[e.post].d+':'+String(P[e.post].cap||P[e.post].t||'').slice(0,30):e.ghost?'g:'+e.rk+':'+e.ghost:'i:'+e.d+':'+String(e.t||'').slice(0,40);
 const autoL=e=>{if(e.cid){const c=C.find(x=>x.id===e.cid);return !!(c&&c.lmp)}const K=e.em!=null?EM[e.em].kind:e.ghost?e.rk:null;if(!K)return false;const ws=e.ghost||wkStart(pd(e.d));return LMPS.some(l=>l.kind===K&&l.ws===ws)};
 const isL=e=>LMK().has(evKey(e))||autoL(e);
-const lmpBtn=k=>MODE==='buzz'&&LMPON?'<button class="lmpk'+(LMK().has(k)?' on':'')+'" data-lk="'+esc(k)+'">⚡ '+(LMK().has(k)?'Marked as LMP · undo':'Mark as LMP')+'</button>':'';
+const lmpBtn=k=>MODE==='buzz'?'<div class="lmpw"><button class="lmpk'+(LMK().has(k)?' on':'')+'" data-lk="'+esc(k)+'" aria-pressed="'+LMK().has(k)+'" title="Tap to mark or unmark as a last-minute ask">LMP</button></div>':'';
 let PPCON=false;try{PPCON=localStorage.getItem('mp-ppc')==='1'}catch(_){}
 const PN=()=>(SET.ppcNames||{}),pname=c=>PN()[c.id]||c.n;
 let SIDEF=null;try{SIDEF=JSON.parse(localStorage.getItem('mp-float')||'null')}catch(_){}
@@ -331,8 +331,8 @@ function saveF(){try{localStorage.setItem('mp-float',JSON.stringify(SIDEF))}catc
 document.addEventListener('click',async e=>{
  if(e.target.closest('[data-lmpon]')){LMPON=!LMPON;try{localStorage.setItem('mp-lmp',LMPON?'1':'0')}catch(_){};render();return}
  const b=e.target.closest('.lmpk');if(!b)return;e.stopPropagation();const k=b.dataset.lk,on=!LMK().has(k),prev=SET.lmpMarks||[];
- SET.lmpMarks=on?[...prev,k]:prev.filter(x=>x!==k);b.classList.toggle('on',on);b.textContent='⚡ '+(on?'Marked as LMP · undo':'Mark as LMP');render();
- try{const r=await fetch(location.pathname.replace(/\/+$/,'')+'/settings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lmpMark:{k,on}})});if(!r.ok)throw 0}catch(x){SET.lmpMarks=prev;b.classList.toggle('on',!on);b.textContent='⚡ Could not save, try again';render()}},true);
+ SET.lmpMarks=on?[...prev,k]:prev.filter(x=>x!==k);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);render();
+ try{const r=await fetch(location.pathname.replace(/\/+$/,'')+'/settings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lmpMark:{k,on}})});if(!r.ok)throw 0}catch(x){SET.lmpMarks=prev;b.classList.toggle('on',!on);b.title='Could not save, try again';render()}},true);
 function cal(){
  pills();
  const m=S.m,y=m.getFullYear(),mo=m.getMonth();
@@ -426,7 +426,7 @@ document.getElementById('side').onclick=async e=>{if(e.target.closest('.sx')){S.
   const mm=sc.more||[],mdn=mm.filter(mDone).length,ml=mm.length?'<div class="mst '+(mdn===mm.length?'ok':'no')+'" style="margin:4px 0 0">Extra Trello cards: '+mdn+' of '+mm.length+' done ↓</div>':'';
   const moW=mo?'<details class="addl"><summary>Additional cards · '+mdn+' of '+mm.length+' done</summary>'+mo+'</details>':'';
   const nt=sc.desc&&sc.desc.trim()?'<details class="notes"><summary>Card notes</summary><div class="nb">'+md(sc.desc.trim())+'</div></details>':'';
-  sd.innerHTML='<div class="grip" title="Drag to move">⠿ drag</div><button class="sp" aria-label="Pop out or dock the panel" title="Pop out / dock">⧉</button><button class="sf" aria-label="Move panel to the other side" title="Flip side">⇆</button><button class="sx" aria-label="Close and show everything">×</button>'+lmpBtn('c:'+sc.id)+cardHTML({...sc,deps:[]}).replace(/<div class="sub">[\s\S]*?<\/div>/,'').replace('<div class="bar">',rl+(HRON&&campHrs(sc.id)?'<div class="sub" style="margin-top:2px">⏱ '+fh(campHrs(sc.id))+' staff hours</div>':'')+'<div class="bar">').replace('<details>','<details open>').replace(/<\/div>$/,nt+dp+'</div>')+moW+cm}
+  sd.innerHTML='<div class="grip" title="Drag to move">⠿ drag</div><button class="sp" aria-label="Pop out or dock the panel" title="Pop out / dock">⧉</button><button class="sf" aria-label="Move panel to the other side" title="Flip side">⇆</button><button class="sx" aria-label="Close and show everything">×</button>'+cardHTML({...sc,deps:[]}).replace(/<div class="sub">[\s\S]*?<\/div>/,'').replace('<div class="bar">',rl+(HRON&&campHrs(sc.id)?'<div class="sub" style="margin-top:2px">⏱ '+fh(campHrs(sc.id))+' staff hours</div>':'')+'<div class="bar">').replace('<details>','<details open>').replace(/<\/div>$/,nt+dp+'</div>')+moW+cm+lmpBtn('c:'+sc.id)}
  PANEL=false;
 }
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;render()}});
@@ -476,7 +476,7 @@ document.getElementById('grid').addEventListener('click',e=>{const pb=e.target.c
   const med=p.img?(/\.(mp4|mov|webm)(\?|$)/i.test(p.img)?'<video class="media" src="'+esc(p.img)+'" controls playsinline preload="metadata"></video>':'<img class="media" src="'+esc(p.img)+'" alt="" loading="lazy">'):'';
   pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>'+(p.s?'Scheduled for ':'Posted ')+day(p.d)+(p.at?' · '+esc(p.at):'')+'</h2><div class="meta">'+esc(BR[p.b].n)+' · '+(p.s?'queued in':'via')+' the Social Planner</div>'+med+'<div class="cap">'+esc(p.cap)+'</div><div class="lk">'+p.l.map(l=>'<a href="'+esc(l[1])+'" target="_blank" rel="noopener">Open on '+esc(l[0])+'</a>').join('')+'</div>';}
  else pc.innerHTML='<button class="x" aria-label="Close">×</button><h2>'+esc(v.kind?v.lab:v.ic+' '+v.t)+'</h2><div class="meta">'+day(v.d)+' · '+esc(v.cap)+'</div><div class="cap">'+(v.anchor?'':(v.x?'✓ Done (ticked in Trello)':'Not done yet'))+'</div><div class="lk">'+(v.anchor&&S.camp!==v.cid?'<a href="#" data-show="'+esc(v.cid)+'">Show this campaign</a><a class="o"':'<a')+' href="'+T+esc(v.u)+'" target="_blank" rel="noopener">Open in Trello</a></div>';
- {const lb=lmpBtn(evKey(v));if(lb)pc.querySelector('h2').insertAdjacentHTML('afterend',lb)}scrim.classList.add('show');const w=pc.querySelector('.mailw'),fr=pc.querySelector('.mail');if(w&&fr){const k=Math.min(1,w.clientWidth/680);fr.style.transform='scale('+k+')';fr.style.height=(w.clientHeight/k)+'px'}});
+ {const lb=lmpBtn(evKey(v));if(lb)pc.insertAdjacentHTML('beforeend',lb)}scrim.classList.add('show');const w=pc.querySelector('.mailw'),fr=pc.querySelector('.mail');if(w&&fr){const k=Math.min(1,w.clientWidth/680);fr.style.transform='scale('+k+')';fr.style.height=(w.clientHeight/k)+'px'}});
 scrim.addEventListener('submit',async e=>{const ff=e.target.closest('.fbfm');if(ff){e.preventDefault();const fd=new FormData(ff),er=ff.querySelector('.roerr'),bt=ff.querySelector('button[type=submit]');const body={kind:ff.dataset.k,ws:ff.dataset.ws,d:ff.dataset.d,code:ff.dataset.code,who:fd.get('who'),text:String(fd.get('text')||'').trim()};
  if(!body.who){er.textContent='Pick your name first.';return}if(body.text.length<2){er.textContent='Type your feedback first.';return}
  bt.disabled=true;bt.textContent='Sending…';try{const r=await fetch('/feedback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);if(j.lmp)LMPS.push({at:new Date().toISOString()});ff.outerHTML='<div class="fbok">✅ Thanks '+esc(body.who)+' – sent to the team.'+(j.lmp?' <span class="lmpp">⚡ LMP</span>':'')+(j.card&&j.card.url?' <a href="'+esc(j.card.url)+'" target="_blank" rel="noopener">🗂 Trello card</a>':'')+'</div>'}
