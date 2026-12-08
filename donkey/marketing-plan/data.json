@@ -1851,7 +1851,10 @@
   "GEN": {
    "sheet": "https://docs.google.com/spreadsheets/d/1nS68nTzVEdYFhOTx6dGt5d6Bce5uUhiVXXHA_Un2CYY/edit?gid=1712876117#gid=1712876117",
    "tab": "2026 GEN",
-   "owners": [],
+   "owners": [
+    "Bram",
+    "Ragan"
+   ],
    "weeks": {
     "2026-11-30": {
      "n": "Email 48",
