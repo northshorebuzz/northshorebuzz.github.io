@@ -233,6 +233,7 @@ export default {
       if (typeof b.comments === 'boolean') st.comments = b.comments;
       if (b.ppcName && typeof b.ppcName.id === 'string' && b.ppcName.id.length < 40) { st.ppcNames = st.ppcNames || {}; const nm = String(b.ppcName.name || '').trim().slice(0, 60); if (nm) st.ppcNames[b.ppcName.id] = nm; else delete st.ppcNames[b.ppcName.id]; }
       if (b.lmpMark && typeof b.lmpMark.k === 'string' && b.lmpMark.k.length < 90) { const set = new Set(st.lmpMarks || []); if (b.lmpMark.on) set.add(b.lmpMark.k); else set.delete(b.lmpMark.k); st.lmpMarks = [...set].slice(-500); }
+      if (b.bind && typeof b.bind.k === 'string' && b.bind.k.length < 90 && /^[\w:-]{1,60}$/.test(String(b.bind.c))) { st.binds = st.binds || {}; st.binds[b.bind.k] = String(b.bind.c); }
       const labelled = b.lmpMark && b.lmpMark.ref ? await lmpLabel(env, b.lmpMark.ref, !!b.lmpMark.on) : null;
       await env.STATE.put('settings', JSON.stringify(st));
       return json({ ok: true, settings: st, labelled: typeof labelled === 'undefined' ? null : labelled }, 200, 'no-store');
