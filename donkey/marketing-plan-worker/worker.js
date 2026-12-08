@@ -101,7 +101,7 @@ async function emailCard(env, kind, ws, code, block, make) {
     code = /^[A-Z]{1,3}\d{1,2}$/.test(String(code || '')) ? String(code) : '';
     const cs = await (await fetch(`https://api.trello.com/1/boards/${BOARD}/cards/open?fields=name,desc,shortUrl,idList,dueComplete&${T}`)).json();
     const hit = (cs || []).find(c => { const n = String(c.name).toUpperCase().replace(/\s+/g, ' '); if (!n.startsWith(kind) || c.dueComplete || c.idList === DONE || Date.now() - parseInt(String(c.id).slice(0, 8), 16) * 1000 > 120 * 864e5) return false; const toks = n.replace(/WEEK OF/g, '').match(/\b[A-Z]{1,3} ?\d{1,2}\b/g) || []; return toks.some(t => { t = t.replace(' ', ''); return days.includes(t) || (code && t === code); }); });
-    if (hit) { await fetch(`https://api.trello.com/1/cards/${hit.id}?${T}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ desc: (hit.desc || '').trimEnd() + block }) }); return { id: hit.id, url: hit.shortUrl, name: hit.name, made: false }; }
+    if (hit) { if (block) await fetch(`https://api.trello.com/1/cards/${hit.id}?${T}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ desc: (hit.desc || '').trimEnd() + block }) }); return { id: hit.id, url: hit.shortUrl, name: hit.name, made: false }; }
     if (!make) return null;
     const nm = `${kind} ${code || 'week of ' + days[0]}`;
     const j = await (await fetch(`https://api.trello.com/1/cards?${T}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idList: INBOX, name: nm, desc: block.trim(), pos: 'top' }) })).json();
@@ -122,6 +122,23 @@ async function markLMP(env, card, entry) {
     if (!lab) lab = await (await fetch(`https://api.trello.com/1/labels?name=LMP&color=orange&idBoard=${BOARD}&${T}`, { method: 'POST' })).json();
     if (lab && lab.id) await fetch(`https://api.trello.com/1/cards/${card.id}/idLabels?value=${lab.id}&${T}`, { method: 'POST' });
   } catch (e) {}
+}
+/* V18: Buzz taps the LMP pill on the page: add or remove the LMP label on the linked Trello card. */
+async function lmpLabel(env, ref, on) {
+  if (!env.TRELLO_KEY || !env.TRELLO_TOKEN || !ref) return null;
+  try {
+    const T = `key=${env.TRELLO_KEY}&token=${env.TRELLO_TOKEN}`, BOARD = '64fa353d344d8f603747e792';
+    let id = null, m = String(ref).match(/^em:(LS|GEN):(\d{4}-\d{2}-\d{2}):([A-Z0-9]*)$/);
+    if (m) { const c = await emailCard(env, m[1], m[2], m[3], '', false); id = c && c.id; }
+    else if (/^[A-Za-z0-9]{8,24}$/.test(String(ref))) { const c = await (await fetch(`https://api.trello.com/1/cards/${ref}?fields=id&${T}`)).json(); id = c && c.id; }
+    if (!id) return null;
+    const ls = await (await fetch(`https://api.trello.com/1/boards/${BOARD}/labels?fields=name&limit=200&${T}`)).json();
+    let lab = (ls || []).find(l => String(l.name).trim().toUpperCase() === 'LMP');
+    if (!lab && on) lab = await (await fetch(`https://api.trello.com/1/labels?name=LMP&color=orange&idBoard=${BOARD}&${T}`, { method: 'POST' })).json();
+    if (!lab || !lab.id) return null;
+    const r = on ? await fetch(`https://api.trello.com/1/cards/${id}/idLabels?value=${lab.id}&${T}`, { method: 'POST' }) : await fetch(`https://api.trello.com/1/cards/${id}/idLabels/${lab.id}?${T}`, { method: 'DELETE' });
+    return r.ok || r.status === 400 ? id : null;
+  } catch (e) { return null; }
 }
 const isLMP = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) && (new Date(d + 'T12:00:00Z') - Date.now()) < 21 * 864e5;
 
@@ -216,8 +233,9 @@ export default {
       if (typeof b.comments === 'boolean') st.comments = b.comments;
       if (b.ppcName && typeof b.ppcName.id === 'string' && b.ppcName.id.length < 40) { st.ppcNames = st.ppcNames || {}; const nm = String(b.ppcName.name || '').trim().slice(0, 60); if (nm) st.ppcNames[b.ppcName.id] = nm; else delete st.ppcNames[b.ppcName.id]; }
       if (b.lmpMark && typeof b.lmpMark.k === 'string' && b.lmpMark.k.length < 90) { const set = new Set(st.lmpMarks || []); if (b.lmpMark.on) set.add(b.lmpMark.k); else set.delete(b.lmpMark.k); st.lmpMarks = [...set].slice(-500); }
+      const labelled = b.lmpMark && b.lmpMark.ref ? await lmpLabel(env, b.lmpMark.ref, !!b.lmpMark.on) : null;
       await env.STATE.put('settings', JSON.stringify(st));
-      return json({ ok: true, settings: st }, 200, 'no-store');
+      return json({ ok: true, settings: st, labelled: typeof labelled === 'undefined' ? null : labelled }, 200, 'no-store');
     }
     if (req.method === 'POST' && p === '/runorder') {
       let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad body' }, 400, 'no-store'); }
