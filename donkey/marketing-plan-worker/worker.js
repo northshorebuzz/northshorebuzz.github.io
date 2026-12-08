@@ -215,6 +215,7 @@ export default {
       let st = {}; try { st = JSON.parse(await env.STATE.get('settings') || '{}'); } catch (e) {}
       if (typeof b.comments === 'boolean') st.comments = b.comments;
       if (b.ppcName && typeof b.ppcName.id === 'string' && b.ppcName.id.length < 40) { st.ppcNames = st.ppcNames || {}; const nm = String(b.ppcName.name || '').trim().slice(0, 60); if (nm) st.ppcNames[b.ppcName.id] = nm; else delete st.ppcNames[b.ppcName.id]; }
+      if (b.lmpMark && typeof b.lmpMark.k === 'string' && b.lmpMark.k.length < 90) { const set = new Set(st.lmpMarks || []); if (b.lmpMark.on) set.add(b.lmpMark.k); else set.delete(b.lmpMark.k); st.lmpMarks = [...set].slice(-500); }
       await env.STATE.put('settings', JSON.stringify(st));
       return json({ ok: true, settings: st }, 200, 'no-store');
     }
