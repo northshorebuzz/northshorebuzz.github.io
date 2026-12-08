@@ -238,6 +238,19 @@ export default {
       await env.STATE.put('settings', JSON.stringify(st));
       return json({ ok: true, settings: st, labelled: typeof labelled === 'undefined' ? null : labelled }, 200, 'no-store');
     }
+    if (req.method === 'POST' && env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/roreset`) {
+      let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad body' }, 400, 'no-store'); }
+      const kind = b.kind === 'GEN' ? 'GEN' : b.kind === 'LS' ? 'LS' : null, ws = String(b.ws || '');
+      if (!kind || !/^\d{4}-\d{2}-\d{2}$/.test(ws)) return json({ error: 'bad input' }, 400, 'no-store');
+      let data; try { data = JSON.parse(await fromGitHub('data.json')); } catch (e) { return json({ error: 'no data' }, 500, 'no-store'); }
+      const wk = (((data.runorder || {})[kind] || {}).weeks || {})[ws];
+      if (!wk) return json({ error: 'unknown week' }, 404, 'no-store');
+      let sheet = false;
+      if (env.RO_URL && env.RO_TOKEN) { try { const r = await fetch(env.RO_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: env.RO_TOKEN, kind, label: wk.n, who: 'Buzz', edit: true, slots: ['', '', ''], note: 'Running order reset' }) }); const j = await r.json(); sheet = !!j.ok; } catch (e) {} }
+      let all = {}; try { all = JSON.parse(await env.STATE.get('rosub') || '{}'); } catch (e) {}
+      delete all[kind + ':' + ws]; await env.STATE.put('rosub', JSON.stringify(all));
+      return json({ ok: true, sheet }, 200, 'no-store');
+    }
     if (req.method === 'POST' && p === '/runorder') {
       let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad body' }, 400, 'no-store'); }
       const kind = b.kind === 'GEN' ? 'GEN' : b.kind === 'LS' ? 'LS' : null, ws = String(b.ws || '');
