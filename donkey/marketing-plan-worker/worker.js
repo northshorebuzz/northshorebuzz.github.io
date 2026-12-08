@@ -1,5 +1,5 @@
 /* ============================================================
-   MARKETING PLAN WORKER (Version 13) — Cloudflare Worker
+   MARKETING PLAN WORKER (Version 14) — Cloudflare Worker
    Coast Outdoors + Deep Cove Kayak marketing calendar.
    Built by Buzz, Marketing Director & Media Buyer.
 
@@ -65,6 +65,7 @@
    V13 (Dec 8, 2026): running order also lands in the email's Trello card description
                      (Inbox board, open card named LS/GEN + a day in that week); none -> new
                      card in Inbox. Slack ping links the card.
+   V14 (Dec 8, 2026): card match skips Done-list / completed cards and cards older than 120 days.
    ============================================================ */
 
 const RAW = 'https://raw.githubusercontent.com/northshorebuzz/northshorebuzz.github.io/main/donkey/marketing-plan/';
@@ -197,8 +198,8 @@ export default {
         const M = ['J','F','M','A','M','J','J','A','S','O','N','D'], d0 = new Date(ws + 'T12:00:00Z');
         const days = [...Array(7)].map((_, i) => { const d = new Date(d0.getTime() + i * 864e5); return M[d.getUTCMonth()] + d.getUTCDate(); });
         const code = /^[A-Z]{1,3}\d{1,2}$/.test(String(b.code || '')) ? String(b.code) : '';
-        const cs = await (await fetch(`https://api.trello.com/1/boards/${BOARD}/cards/open?fields=name,desc,shortUrl&${T}`)).json();
-        const hit = (cs || []).find(c => { const n = String(c.name).toUpperCase().replace(/\s+/g, ' '); if (!n.startsWith(kind)) return false; const toks = n.replace(/WEEK OF/g, '').match(/\b[A-Z]{1,3} ?\d{1,2}\b/g) || []; return toks.some(t => { t = t.replace(' ', ''); return days.includes(t) || (code && t === code); }); });
+        const cs = await (await fetch(`https://api.trello.com/1/boards/${BOARD}/cards/open?fields=name,desc,shortUrl,idList,dueComplete&${T}`)).json();
+        const hit = (cs || []).find(c => { const n = String(c.name).toUpperCase().replace(/\s+/g, ' '); if (!n.startsWith(kind) || c.dueComplete || c.idList === '64fa392534c65559266da92d' || Date.now() - parseInt(String(c.id).slice(0, 8), 16) * 1000 > 120 * 864e5) return false; const toks = n.replace(/WEEK OF/g, '').match(/\b[A-Z]{1,3} ?\d{1,2}\b/g) || []; return toks.some(t => { t = t.replace(' ', ''); return days.includes(t) || (code && t === code); }); });
         const stamp = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver', month: 'short', day: 'numeric' });
         const block = `\n\n---\n**📨 Running order from ${who}** (${stamp}, via Marketing Plan)\n` + slots.map((t, i) => t ? `- Slot ${i + 1}: ${t}` : '').filter(Boolean).join('\n') + (note ? `\n- Note: ${note}` : '');
         if (hit) { await fetch(`https://api.trello.com/1/cards/${hit.id}?${T}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ desc: (hit.desc || '').trimEnd() + block }) }); card = { url: hit.shortUrl, name: hit.name, made: false }; }
