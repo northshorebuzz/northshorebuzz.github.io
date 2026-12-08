@@ -178,6 +178,8 @@ button.robtn{width:100%;border:0;cursor:pointer}button.robtn:disabled{opacity:.6
 .pcard .lk a{background:#111;color:#fff;text-decoration:none;padding:9px 14px;border-radius:10px;font-weight:700;font-size:13px}
 .pcard .lk a.o{background:#fff;color:#111;border:1.5px solid #111}
 .pcard.wide{max-width:520px}
+.pcard.bwide{max-width:min(920px,96vw)!important;max-height:94vh;overflow:auto}.pcard.bwide .mailw{height:75vh}
+
 .pcard.pst{max-width:400px;padding:16px}
 .pcard.pst .media{max-height:34vh;object-fit:contain;background:#f3f4f6}
 .pcard.pst .cap{max-height:18vh;overflow:auto;font-size:13px;padding-right:4px}
@@ -256,7 +258,7 @@ for(const c of (D.campaigns||[]))for(const o of [...Object.values(c.g).flat(),..
 const TK=[];let PANEL=false;
 const tkBtn=(o,c)=>{if(MODE!=='buzz'||!PANEL||!o.ci||!c.card)return '<span class="tk"></span>';TK.push({o,c});return '<button class="tk" data-tk="'+(TK.length-1)+'" aria-label="'+(o.x?'Untick':'Tick')+'"></button>'};
 let SET={};try{const r=await fetch('/settings',{cache:'no-store'});SET=await r.json()||{}}catch(e){}
-const ROST=k=>{const v=(SET.binds||{})['rostage|'+k];return v==='test'||v==='locked'?v:'set'};let ROSUB={};try{const r=await fetch('/rosub',{cache:'no-store'});if(r.ok)ROSUB=await r.json()||{}}catch(e){}
+const ROST=k=>{const v=(SET.binds||{})['rostage|'+k];return v==='test'||v==='locked'?v:'set'};{const pk=document.getElementById('pcard');if(pk)new MutationObserver(()=>{if(!pk.querySelector('.bldw:not([hidden])'))pk.classList.remove('bwide')}).observe(pk,{childList:true})}let ROSUB={};try{const r=await fetch('/rosub',{cache:'no-store'});if(r.ok)ROSUB=await r.json()||{}}catch(e){}
 let LMPS=[];try{const r=await fetch('/lmp',{cache:'no-store'});if(r.ok)LMPS=await r.json()||[]}catch(e){}
 let ROLIVE=null;try{const r=await fetch('/runorder-live',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.rows)ROLIVE=j.rows}}catch(e){}
 let HS=new Set(D.hidden||[]);try{const r=await fetch('/hidden',{cache:'no-store'});(await r.json()).forEach(x=>HS.add(x))}catch(e){}
@@ -526,7 +528,7 @@ scrim.addEventListener('submit',async e=>{const ff=e.target.closest('.fbfm');if(
   ROSUB[K+':'+ws]={who:body.who,slots:body.slots,note:body.note,at:new Date().toISOString(),card:j.card||null,lmp:!!j.lmp};if(j.lmp)LMPS.push({at:new Date().toISOString()});const bx=f.closest('.robox');bx.outerHTML='<div class="robox yay"><div class="yayt">🎉 Yay! Thanks '+esc(body.who)+'</div><div class="yays">Thanks for letting us know – we’re on it.</div>'+(j.card&&j.card.url?'<a class="trc" style="margin-top:12px" href="'+esc(j.card.url)+'" target="_blank" rel="noopener">🗂 Trello card</a>':'')+'</div>';confetti();render()}
  catch(x){bt.disabled=false;bt.textContent='📨 Send running order';er.textContent='Could not send ('+x.message+'). Try again.'}});
 scrim.addEventListener('click',e=>{const a=e.target.closest('[data-autoview]');if(!a)return;const vb=scrim.querySelector('[data-vbld]');if(vb&&!vb.hidden)vb.click();const w=scrim.querySelector('.bldw');if(w)w.scrollIntoView({behavior:'smooth',block:'start'});a.hidden=true});
-scrim.addEventListener('click',async e=>{const vb=e.target.closest('[data-vbld]');if(vb){const w=vb.nextElementSibling;w.hidden=false;vb.hidden=true;const fr=w.querySelector('iframe[data-src]');if(fr){fr.src=fr.dataset.src;const mw=w.querySelector('.mailw');const k=Math.min(1,mw.clientWidth/680);fr.style.transform='scale('+k+')';fr.style.height=(mw.clientHeight/k)+'px'}return}
+scrim.addEventListener('click',async e=>{const vb=e.target.closest('[data-vbld]');if(vb){const pk=document.getElementById('pcard');pk.classList.add('bwide');const w=vb.nextElementSibling;w.hidden=false;vb.hidden=true;const fr=w.querySelector('iframe[data-src]');if(fr){fr.src=fr.dataset.src;const mw=w.querySelector('.mailw');const k=Math.min(1,mw.clientWidth/680);fr.style.transform='scale('+k+')';fr.style.height=(mw.clientHeight/k)+'px'}return}
  const as=e.target.closest('[data-addslot]');if(as){const f=as.closest('form'),n=f.querySelectorAll('input[name^=s]').length+1;if(n<=6){const l=document.createElement('label');l.innerHTML='Slot '+n+'<input name="s'+n+'" maxlength="200" placeholder="Optional">';as.before(l);l.querySelector('input').focus()}if(n>=6)as.hidden=true;return}
  const fbo=e.target.closest('[data-fbopen]');if(fbo){fbo.hidden=true;const f=fbo.nextElementSibling;f.hidden=false;f.querySelector('select').focus();return}
  const ac=e.target.closest('[data-roacc]');if(ac){const bx=ac.closest('.robox'),ob=bx.querySelector('[data-roopen]');ob.click();const f=ob.nextElementSibling,t=f.querySelector('textarea[name=note]');if(t&&!t.value)t.value='Going with the auto running order.';const sb=f.querySelector('button[type=submit]');if(sb)sb.textContent='✅ Confirm auto running order';return}
