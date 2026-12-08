@@ -66,8 +66,6 @@
                      (Inbox board, open card named LS/GEN + a day in that week); none -> new
                      card in Inbox. Slack ping links the card.
    V14 (Dec 8, 2026): card match skips Done-list / completed cards and cards older than 120 days.
-   V22 (Dec 8, 2026): running order stages. POST /b/<key>/settings {roStage:{k:'LS:yyyy-mm-dd', v:'test'|'locked'|''}} -> KV settings.roStage;
-     locked running orders refuse POST /runorder (423); /roreset also clears the stage.
    V15 (Dec 8, 2026): POST /feedback {kind, ws, code, who, text} -> Slack + the email's Trello card;
                      running order takes up to 6 slots (4+ go into the sheet note); emailCard() helper.
    V16 (Dec 8, 2026): LMP flag (running order / feedback < 21 days before the email): KV 'lmp' log,
@@ -236,7 +234,6 @@ export default {
       if (b.ppcName && typeof b.ppcName.id === 'string' && b.ppcName.id.length < 40) { st.ppcNames = st.ppcNames || {}; const nm = String(b.ppcName.name || '').trim().slice(0, 60); if (nm) st.ppcNames[b.ppcName.id] = nm; else delete st.ppcNames[b.ppcName.id]; }
       if (b.lmpMark && typeof b.lmpMark.k === 'string' && b.lmpMark.k.length < 90) { const set = new Set(st.lmpMarks || []); if (b.lmpMark.on) set.add(b.lmpMark.k); else set.delete(b.lmpMark.k); st.lmpMarks = [...set].slice(-500); }
       if (b.bind && typeof b.bind.k === 'string' && b.bind.k.length < 90 && /^[\w:-]{1,60}$/.test(String(b.bind.c))) { st.binds = st.binds || {}; st.binds[b.bind.k] = String(b.bind.c); }
-      if (b.roStage && /^(LS|GEN):\d{4}-\d{2}-\d{2}$/.test(String(b.roStage.k))) { st.roStage = st.roStage || {}; if (['test', 'locked'].includes(b.roStage.v)) st.roStage[b.roStage.k] = { v: b.roStage.v, at: new Date().toISOString() }; else delete st.roStage[b.roStage.k]; }
       if (b.theme && typeof b.theme.k === 'string' && b.theme.k.length < 90) { st.themes = st.themes || {}; if (['ski', 'paddle', 'none'].includes(b.theme.v)) st.themes[b.theme.k] = b.theme.v; else delete st.themes[b.theme.k]; }
       const labelled = b.lmpMark && b.lmpMark.ref ? await lmpLabel(env, b.lmpMark.ref, !!b.lmpMark.on) : null;
       await env.STATE.put('settings', JSON.stringify(st));
@@ -253,7 +250,6 @@ export default {
       if (env.RO_URL && env.RO_TOKEN) { try { const r = await fetch(env.RO_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: env.RO_TOKEN, kind, label: wk.n, who: 'Buzz', edit: true, slots: ['', '', ''], note: 'Running order reset' }) }); const j = await r.json(); sheet = !!j.ok; } catch (e) {} }
       let all = {}; try { all = JSON.parse(await env.STATE.get('rosub') || '{}'); } catch (e) {}
       delete all[kind + ':' + ws]; await env.STATE.put('rosub', JSON.stringify(all));
-      { let st = {}; try { st = JSON.parse(await env.STATE.get('settings') || '{}'); } catch (e) {} if (st.roStage && st.roStage[kind + ':' + ws]) { delete st.roStage[kind + ':' + ws]; await env.STATE.put('settings', JSON.stringify(st)); } }
       return json({ ok: true, sheet }, 200, 'no-store');
     }
     if (req.method === 'POST' && p === '/runorder') {
@@ -265,7 +261,6 @@ export default {
       if (!slots.some(Boolean)) return json({ error: 'add at least one slot' }, 400, 'no-store');
       let data, reg; try { data = JSON.parse(await fromGitHub('data.json')); reg = JSON.parse(await fromGitHub('campaigns.json')); } catch (e) { return json({ error: 'no data' }, 500, 'no-store'); }
       if (!(reg.team || []).includes(who)) return json({ error: 'pick a name' }, 400, 'no-store');
-      { let st = {}; try { st = JSON.parse(await env.STATE.get('settings') || '{}'); } catch (e) {} if (((st.roStage || {})[kind + ':' + ws] || {}).v === 'locked') return json({ error: 'This running order is locked. Ask Buzz to unlock it.' }, 423, 'no-store'); }
       const book = (data.runorder || {})[kind] || {}, wk = (book.weeks || {})[ws];
       if (!wk) return json({ error: 'unknown week' }, 404, 'no-store');
       let sheet = false;

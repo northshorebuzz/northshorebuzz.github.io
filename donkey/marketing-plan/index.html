@@ -255,7 +255,7 @@ for(const c of (D.campaigns||[]))for(const o of [...Object.values(c.g).flat(),..
 const TK=[];let PANEL=false;
 const tkBtn=(o,c)=>{if(MODE!=='buzz'||!PANEL||!o.ci||!c.card)return '<span class="tk"></span>';TK.push({o,c});return '<button class="tk" data-tk="'+(TK.length-1)+'" aria-label="'+(o.x?'Untick':'Tick')+'"></button>'};
 let SET={};try{const r=await fetch('/settings',{cache:'no-store'});SET=await r.json()||{}}catch(e){}
-const ROST=k=>((SET.roStage||{})[k]||{}).v||'set';let ROSUB={};try{const r=await fetch('/rosub',{cache:'no-store'});if(r.ok)ROSUB=await r.json()||{}}catch(e){}
+const ROST=k=>{const v=(SET.binds||{})['rostage|'+k];return v==='test'||v==='locked'?v:'set'};let ROSUB={};try{const r=await fetch('/rosub',{cache:'no-store'});if(r.ok)ROSUB=await r.json()||{}}catch(e){}
 let LMPS=[];try{const r=await fetch('/lmp',{cache:'no-store'});if(r.ok)LMPS=await r.json()||[]}catch(e){}
 let ROLIVE=null;try{const r=await fetch('/runorder-live',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.rows)ROLIVE=j.rows}}catch(e){}
 let HS=new Set(D.hidden||[]);try{const r=await fetch('/hidden',{cache:'no-store'});(await r.json()).forEach(x=>HS.add(x))}catch(e){}
@@ -349,13 +349,13 @@ document.addEventListener('change',async e=>{const ts=e.target.closest('.thsel')
  try{const r=await fetch(location.pathname.replace(/\/+$/,'')+'/settings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({theme:{k,v}})});if(!r.ok)throw 0}catch(x){SET.themes=prev;render();ts.title='Could not save, try again'}return}
  const s=e.target.closest('.bindsel');if(!s)return;const k=s.dataset.bk,v=s.value,prev=Object.assign({},SET.binds||{});SET.binds=Object.assign({},prev,{[k]:v});applyBinds();render();
  try{const r=await fetch(location.pathname.replace(/\/+$/,'')+'/settings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({bind:{k,c:v}})});if(!r.ok)throw 0}catch(x){SET.binds=prev;applyBinds();render();s.title='Could not save, try again'}});
-document.addEventListener('click',async e=>{const b=e.target.closest('.rostg');if(!b)return;e.stopPropagation();const [k,v]=b.dataset.rostg.split('|');const prev=Object.assign({},SET.roStage||{});SET.roStage=Object.assign({},prev);if(v==='set')delete SET.roStage[k];else SET.roStage[k]={v,at:new Date().toISOString()};b.textContent='Saving…';
- try{const r=await fetch(location.pathname.replace(/\/+$/,'')+'/settings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({roStage:{k,v:v==='set'?'':v}})});if(!r.ok)throw 0;scrim.classList.remove('show');render()}catch(x){SET.roStage=prev;b.textContent='Could not save, try again'}},true);
+document.addEventListener('click',async e=>{const b=e.target.closest('.rostg');if(!b)return;e.stopPropagation();const [k,v]=b.dataset.rostg.split('|');const prev=Object.assign({},SET.binds||{});SET.binds=Object.assign({},prev,{['rostage|'+k]:v});b.textContent='Saving…';
+ try{const r=await fetch(location.pathname.replace(/\/+$/,'')+'/settings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({bind:{k:'rostage|'+k,c:v}})});if(!r.ok)throw 0;scrim.classList.remove('show');render()}catch(x){SET.binds=prev;b.textContent='Could not save, try again'}},true);
 document.addEventListener('click',async e=>{const rr=e.target.closest('.rorst');if(!rr)return;e.stopPropagation();
  if(!rr.dataset.arm){rr.dataset.arm=1;rr.textContent='Tap again to reset (clears the sheet slots)';return}
  const [K,ws]=rr.dataset.rr.split('|');rr.textContent='Resetting…';rr.disabled=true;
  try{const r=await fetch(location.pathname.replace(/\/+$/,'')+'/roreset',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:K,ws})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);
-  delete ROSUB[K+':'+ws];const w=ROK(K).weeks[ws];if(w){w.ok=false;w.t=[]}scrim.classList.remove('show');render()}
+  delete ROSUB[K+':'+ws];if(ROST(K+':'+ws)!=='set'){SET.binds=Object.assign({},SET.binds,{['rostage|'+K+':'+ws]:'set'});fetch(location.pathname.replace(/\/+$/,'')+'/settings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({bind:{k:'rostage|'+K+':'+ws,c:'set'}})}).catch(()=>{})}const w=ROK(K).weeks[ws];if(w){w.ok=false;w.t=[]}scrim.classList.remove('show');render()}
  catch(x){rr.disabled=false;rr.textContent='Could not reset ('+x.message+'). Try again.';delete rr.dataset.arm}},true);
 document.addEventListener('click',async e=>{
  if(e.target.closest('[data-lmpon]')){LMPON=!LMPON;try{localStorage.setItem('mp-lmp',LMPON?'1':'0')}catch(_){};render();return}
