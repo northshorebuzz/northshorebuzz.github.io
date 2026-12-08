@@ -63,6 +63,7 @@ h1{font-size:26px;font-weight:800;margin:0}
 .cmt .snd2{border:0;background:#111;color:#fff;padding:8px 14px;border-radius:10px;font:700 13px 'Open Sans'}
 .cmt .ok{font-size:13px;color:#15803d;font-weight:700;margin-top:6px}
 .more{margin-top:18px;border-top:4px solid var(--c);padding-top:12px}
+.addl{margin-top:18px}.addl>summary{font-weight:800;font-size:14px;cursor:pointer;padding:8px 0;border-top:1px solid var(--line)}
 .mst{display:inline-block;margin:6px 0 2px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}.mst.ok{background:#e8f7ec;color:#166534}.mst.no{background:#fff1e6;color:#9a3412}
 .more h3{margin:0;font-size:15px;font-weight:800}.more .sub{color:var(--mut);font-size:12px}
 .more a.ot{display:inline-block;margin-top:10px;background:#111;color:#fff;text-decoration:none;padding:7px 12px;border-radius:10px;font-weight:700;font-size:12px}
@@ -157,7 +158,7 @@ h1{font-size:26px;font-weight:800;margin:0}
 details{margin-top:8px}summary{cursor:pointer;font-weight:700;font-size:13px;min-height:32px;list-style:none;display:flex;justify-content:space-between;align-items:center}
 summary::after{content:"⌄";color:var(--mut)}details[open] summary::after{content:"⌃"}
 .grp{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--mut);margin:10px 0 2px}
-.it{display:flex;gap:8px;font-size:13px;padding:2px 0}.it .tk{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid #d1d5db;margin-top:2px}
+.it{display:flex;gap:8px;font-size:13px;padding:2px 0}.side .it>span[title]{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .tk{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid #d1d5db;margin-top:2px}
 .it.done .tk{background:var(--coast);border-color:var(--coast)}
 .dps .mk{margin-left:auto;border:1.5px solid #C2410C;background:#fff;color:#C2410C;border-radius:8px;padding:2px 10px;font:700 12px 'Open Sans';cursor:pointer}
 .dps .it{align-items:center}
@@ -316,7 +317,7 @@ function cardHTML(c){const p=prog(c),n=nextOf(c),od=c.deps.filter(d=>!d.x);
   return '<div class="card'+(off(c)?' off-row':'')+'" style="--c:'+col(c.b)+'"><h3>'+esc(c.n)+'</h3><div class="sub">'+(c.a?fmt(c.a):'No date')+(c.an?' · '+esc(c.an):'')+'</div><div class="bar"><i style="width:'+p+'%"></i></div><div class="pct" style="text-align:left">'+p+'% done</div>'+
   (od.length?od.map(d=>'<div class="dep">Can’t run until '+esc(d.w)+': '+esc(d.t)+'</div>').join(''):c.deps.length?'<div class="dep ok">✓ All input received</div>':'')+
   (n?'<div class="nx"><b>Next:</b> '+esc(n.t)+(n.d?' – '+fmt(n.d):'')+'</div>':'<div class="nx" style="color:var(--mut)">No steps on the card yet</div>')+
-  (Object.keys(c.g).length?'<details><summary>All steps</summary>'+Object.entries(c.g).map(([g,a])=>'<div class="grp">'+esc(g)+'</div>'+a.map(i=>'<div class="it'+(i.x?' done':'')+'">'+tkBtn(i,c)+'<span>'+esc(i.t)+(i.d?' – '+fmt(i.d):'')+'</span></div>').join('')).join('')+(c.deps.length?'<div class="grp">Waiting on</div>'+c.deps.map(d=>'<div class="it'+(d.x?' done':'')+'"><span class="tk"></span><span>'+esc(d.w)+' – '+esc(d.t)+'</span></div>').join(''):'')+'</details>':'')+
+  (Object.keys(c.g).length?'<details><summary>All steps</summary>'+Object.entries(c.g).map(([g,a])=>'<div class="grp">'+esc(g)+'</div>'+a.map(i=>'<div class="it'+(i.x?' done':'')+'">'+tkBtn(i,c)+'<span title="'+esc(i.t+(i.d?' – '+fmt(i.d):''))+'">'+esc(i.t)+(i.d?' – '+fmt(i.d):'')+'</span></div>').join('')).join('')+(c.deps.length?'<div class="grp">Waiting on</div>'+c.deps.map(d=>'<div class="it'+(d.x?' done':'')+'"><span class="tk"></span><span>'+esc(d.w)+' – '+esc(d.t)+'</span></div>').join(''):'')+'</details>':'')+
   '<div style="margin-top:8px"><a href="'+T+esc(c.u)+'" target="_blank" rel="noopener">Open in Trello</a></div></div>'}
 function cards(){
  let h=C.filter(c=>inB(c.b)).sort((a,b)=>off(a)-off(b)).map(cardHTML).join('');
@@ -361,14 +362,15 @@ document.getElementById('side').onclick=async e=>{if(e.target.closest('.sx')){S.
   const dp=od.length?'<div class="dps"><h4>Dependencies</h4><div class="who">Needed from: '+who.map(esc).join(', ')+'</div>'+sc.deps.map((d,di)=>d.x?'':'<div class="it">'+tkBtn(d,sc)+'<span>'+esc(d.w)+' – '+esc(d.t)+'</span>'+(MODE==='team'&&d.ci?'<button class="mk" data-mk="'+di+'">Mark done</button>':'')+'</div>'+(MODE==='team'&&S.mk===sc.id+':'+di?'<div class="mkf"><textarea id="mk-note" maxlength="400" placeholder="What did you send or do? (needed)"></textarea><button class="snd" data-snd="'+di+'">Done – tell Buzz &amp; Ash</button></div>':'')).join('')+'</div>':'';
   const md=t=>esc(t).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/^---$/gm,'<hr>').replace(/\n{2,}/g,'\n\n');
   const mDone=m=>{const all=Object.values(m.g||{}).flat();return m.done||/^done$/i.test(m.list||'')||(all.length&&all.every(i=>i.x))};
-  const mo=(sc.more||[]).map(m=>{const all=Object.values(m.g||{}).flat(),nx=all.filter(i=>i.x).length,ok=mDone(m);const st=Object.entries(m.g||{}).map(([gn,a])=>'<div class="grp">'+esc(gn)+'</div>'+a.map(i=>'<div class="it'+(i.x?' done':'')+'">'+tkBtn(i,m)+'<span>'+esc(i.t)+'</span></div>').join('')).join('');
+  const mo=(sc.more||[]).map(m=>{const all=Object.values(m.g||{}).flat(),nx=all.filter(i=>i.x).length,ok=mDone(m);const st=Object.entries(m.g||{}).map(([gn,a])=>'<div class="grp">'+esc(gn)+'</div>'+a.map(i=>'<div class="it'+(i.x?' done':'')+'">'+tkBtn(i,m)+'<span title="'+esc(i.t)+'">'+esc(i.t)+'</span></div>').join('')).join('');
    return '<div class="more" style="--c:'+col(sc.b)+'"><h3>'+esc(m.n)+'</h3><div class="mst '+(ok?'ok':'no')+'">'+(ok?'✅ Done':'⭕ Not done')+(all.length?' · '+nx+'/'+all.length+' steps':'')+'</div><div class="sub">In Trello list: '+esc(m.list||'?')+(m.d?' · due '+fmt(m.d):'')+'</div>'+(st?'<details><summary>Steps</summary>'+st+'</details>':'')+(m.desc&&m.desc.trim()?'<details class="notes"><summary>Card notes</summary><div class="nb">'+md(m.desc.trim())+'</div></details>':'')+'<a class="ot" href="'+T+esc(m.u)+'" target="_blank" rel="noopener">Open in Trello</a></div>'}).join('');
   const cmOn=SET.comments!==false;
   const cm=sc.card&&(cmOn||MODE==='buzz')?'<div class="cmt">'+(MODE==='buzz'?'<label style="display:flex;gap:8px;align-items:center;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:8px"><input type="checkbox" id="cm-onoff"'+(cmOn?' checked':'')+'> Team comments '+(cmOn?'on':'off')+'</label>':'')+(cmOn?'<h4>💬 Comment on this campaign</h4><select id="cm-who"><option value="">Pick your name</option>'+TEAM.map(n=>'<option'+(S.who===n?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select><textarea id="cm-text" maxlength="600" placeholder="Your comment – goes on the Trello card and pings the team"></textarea><button class="snd2" data-cm="1">Post comment</button>'+(S.cmOk===sc.id?'<div class="ok">✓ Posted to Trello</div>':''):'')+'</div>':'';
-  const rn=runOf(sc),rl=rn.s&&rn.e&&rn.s!==rn.e?'<div class="sub" style="margin-top:-2px">Runs '+fmt(rn.s)+' – '+fmt(rn.e)+(rn.guessed?' (start worked out from the first step)':'')+'</div>':'';
+  const rn=runOf(sc),rl=rn.s&&rn.e&&rn.s!==rn.e?'<div class="sub" style="margin-top:-2px">Runs '+fmt(rn.s)+' – '+fmt(rn.e)+'</div>':'';
   const mm=sc.more||[],mdn=mm.filter(mDone).length,ml=mm.length?'<div class="mst '+(mdn===mm.length?'ok':'no')+'" style="margin:4px 0 0">Extra Trello cards: '+mdn+' of '+mm.length+' done ↓</div>':'';
+  const moW=mo?'<details class="addl"><summary>Additional cards · '+mdn+' of '+mm.length+' done</summary>'+mo+'</details>':'';
   const nt=sc.desc&&sc.desc.trim()?'<details class="notes"><summary>Card notes</summary><div class="nb">'+md(sc.desc.trim())+'</div></details>':'';
-  sd.innerHTML='<div class="grip" title="Drag to move">⠿ drag</div><button class="sp" aria-label="Pop out or dock the panel" title="Pop out / dock">⧉</button><button class="sf" aria-label="Move panel to the other side" title="Flip side">⇆</button><button class="sx" aria-label="Close and show everything">×</button>'+cardHTML({...sc,deps:[]}).replace('<div class="bar">',rl+ml+'<div class="bar">').replace('<details>','<details open>').replace(/<\/div>$/,nt+dp+'</div>')+mo+cm}
+  sd.innerHTML='<div class="grip" title="Drag to move">⠿ drag</div><button class="sp" aria-label="Pop out or dock the panel" title="Pop out / dock">⧉</button><button class="sf" aria-label="Move panel to the other side" title="Flip side">⇆</button><button class="sx" aria-label="Close and show everything">×</button>'+cardHTML({...sc,deps:[]}).replace(/<div class="sub">[\s\S]*?<\/div>/,'').replace('<div class="bar">',rl+'<div class="bar">').replace('<details>','<details open>').replace(/<\/div>$/,nt+dp+'</div>')+moW+cm}
  PANEL=false;
 }
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;render()}});
