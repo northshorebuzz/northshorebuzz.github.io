@@ -1798,52 +1798,112 @@
   ]
  },
  "runorder": {
-  "sheet": "https://docs.google.com/spreadsheets/d/1FveUepBN4RJpTyjlhZ4sa_GfomZNiaHNlBrC6qIpGIg/edit?gid=1525745729#gid=1525745729",
-  "note": "LS Email Request Form 2026, column 'Confirmed Running Order' (✅ = confirmed). One-off read Dec 8; the daily sync must refresh it.",
-  "weeks": {
-   "2026-11-23": {
-    "n": "Email 55 + 56",
-    "ok": true,
-    "t": [
-     "Black Friday (Nov 27)",
-     "Craft ??",
-     "More Pre-BF Deals ??"
-    ]
+  "note": "Email request forms, column C 'Confirmed Running Order' (✅ = confirmed). One-off read Dec 8; live via /runorder-live once the Apps Script is set up.",
+  "LS": {
+   "sheet": "https://docs.google.com/spreadsheets/d/1FveUepBN4RJpTyjlhZ4sa_GfomZNiaHNlBrC6qIpGIg/edit?gid=1525745729#gid=1525745729",
+   "weeks": {
+    "2026-11-23": {
+     "n": "Email 55 + 56",
+     "ok": true,
+     "t": [
+      "Black Friday (Nov 27)",
+      "Craft ??",
+      "More Pre-BF Deals ??"
+     ]
+    },
+    "2026-11-30": {
+     "n": "Email 57",
+     "ok": true,
+     "t": [
+      "Wax Clinic (Dec 10)",
+      "Gift guides for Christmas (one for skiing, one for paddling)"
+     ]
+    },
+    "2026-12-07": {
+     "n": "Email 58",
+     "ok": false,
+     "t": [
+      "Skiing - snow is coming - collab opportunities - events to keep on our radar"
+     ]
+    },
+    "2026-12-14": {
+     "n": "Email 59",
+     "ok": false,
+     "t": []
+    },
+    "2026-12-21": {
+     "n": "Email 60",
+     "ok": false,
+     "t": []
+    },
+    "2026-12-28": {
+     "n": "Email 62",
+     "ok": false,
+     "t": []
+    }
    },
-   "2026-11-30": {
-    "n": "Email 57",
-    "ok": true,
-    "t": [
-     "Wax Clinic (Dec 10)",
-     "Gift guides for Christmas (one for skiing, one for paddling)"
-    ]
-   },
-   "2026-12-07": {
-    "n": "Email 58",
-    "ok": false,
-    "t": [
-     "Skiing - snow is coming - collab opportunities - events to keep on our radar"
-    ]
-   },
-   "2026-12-14": {
-    "n": "Email 59",
-    "ok": false,
-    "t": []
-   },
-   "2026-12-21": {
-    "n": "Email 60",
-    "ok": false,
-    "t": []
-   },
-   "2026-12-28": {
-    "n": "Email 62",
-    "ok": false,
-    "t": []
-   }
+   "owners": [
+    "Bram",
+    "Reagan"
+   ],
+   "tab": "LS Emails - 2026"
   },
-  "owners": [
-   "Bram",
-   "Reagan"
-  ]
+  "GEN": {
+   "sheet": "https://docs.google.com/spreadsheets/d/1nS68nTzVEdYFhOTx6dGt5d6Bce5uUhiVXXHA_Un2CYY/edit?gid=1712876117#gid=1712876117",
+   "tab": "2026 GEN",
+   "owners": [],
+   "weeks": {
+    "2026-11-30": {
+     "n": "Email 48",
+     "ok": false,
+     "t": [
+      "Santa's Ships? (maybe Dec 12)",
+      "Deep Cove Holiday Shopping Night (Dec 3)",
+      "Season passes, gift cards, triple passes",
+      "Coast Paddling Gift Guide"
+     ]
+    },
+    "2026-12-07": {
+     "n": "Email 50",
+     "ok": true,
+     "t": [
+      "Season passes, gift cards, triple passes",
+      "DCC artisan promo (DCC has gifts)",
+      "Santa's Ships, penguin plunge",
+      "JBK Gift Guide"
+     ]
+    },
+    "2026-12-14": {
+     "n": "Email 51",
+     "ok": false,
+     "t": [
+      "Season passes, gift cards, triple passes",
+      "Winter tours (JBK/DCK bundle packs)",
+      "Coast Paddling Gift Guide",
+      "Events"
+     ]
+    },
+    "2026-12-21": {
+     "n": "Email 52",
+     "ok": false,
+     "t": [
+      "Season passes, gift cards, triple passes",
+      "Penguin plunge (Jan 1)",
+      "Last minute gifts",
+      "Holiday hours for all businesses"
+     ]
+    },
+    "2026-12-28": {
+     "n": "Email 53",
+     "ok": false,
+     "t": [
+      "Penguin plunge (Jan 1)",
+      "Coast boxing day sale",
+      "Season passes",
+      "Events"
+     ]
+    }
+   }
+  }
  }
 }

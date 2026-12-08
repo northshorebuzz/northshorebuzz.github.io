@@ -1,5 +1,5 @@
 /* ============================================================
-   MARKETING PLAN WORKER (Version 11) — Cloudflare Worker
+   MARKETING PLAN WORKER (Version 12) — Cloudflare Worker
    Coast Outdoors + Deep Cove Kayak marketing calendar.
    Built by Buzz, Marketing Director & Media Buyer.
 
@@ -34,6 +34,8 @@
      TRELLO_KEY     Trello API key (Buzz's)
      TRELLO_TOKEN   Trello token (Buzz's), needed to tick boxes
      SLACK_WEBHOOK  Slack incoming-webhook URL for dependency pings
+     RO_URL         Apps Script web app URL (running-order sheets, LS + GEN)
+     RO_TOKEN       the secret word pasted into that Apps Script
    KV binding:
      STATE          namespace "marketing-plan-state", key "hidden" = JSON
                     list of switched-off ids. The sync never touches it,
@@ -57,6 +59,9 @@
                      (Buzz's link: POST /b/<BUZZ_KEY>/settings; GET /settings).
    V10 (Dec 7, 2026): ticks also allowed on a campaign's extra cards (data.json "more").
    V11 (Dec 7, 2026): POST /b/<key>/settings also takes {ppcName:{id,name}} -> KV settings.ppcNames (Buzz's names for ad campaigns; empty name clears).
+   V12 (Dec 8, 2026): POST /runorder {kind LS|GEN, ws, who, slots[3], note}: team sends
+                     a running order -> Apps Script writes it into the request sheet,
+                     KV 'rosub', Slack ping. GET /rosub, GET /runorder-live (sheet status).
    ============================================================ */
 
 const RAW = 'https://raw.githubusercontent.com/northshorebuzz/northshorebuzz.github.io/main/donkey/marketing-plan/';
@@ -170,6 +175,25 @@ export default {
       await env.STATE.put('settings', JSON.stringify(st));
       return json({ ok: true, settings: st }, 200, 'no-store');
     }
+    if (req.method === 'POST' && p === '/runorder') {
+      let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad body' }, 400, 'no-store'); }
+      const kind = b.kind === 'GEN' ? 'GEN' : b.kind === 'LS' ? 'LS' : null, ws = String(b.ws || '');
+      if (!kind || !/^\d{4}-\d{2}-\d{2}$/.test(ws)) return json({ error: 'bad input' }, 400, 'no-store');
+      const who = String(b.who || '').trim(), note = String(b.note || '').trim().slice(0, 400);
+      const slots = (Array.isArray(b.slots) ? b.slots : []).slice(0, 3).map(x => String(x || '').trim().slice(0, 200));
+      if (!slots.some(Boolean)) return json({ error: 'add at least one slot' }, 400, 'no-store');
+      let data, reg; try { data = JSON.parse(await fromGitHub('data.json')); reg = JSON.parse(await fromGitHub('campaigns.json')); } catch (e) { return json({ error: 'no data' }, 500, 'no-store'); }
+      if (!(reg.team || []).includes(who)) return json({ error: 'pick a name' }, 400, 'no-store');
+      const book = (data.runorder || {})[kind] || {}, wk = (book.weeks || {})[ws];
+      if (!wk) return json({ error: 'unknown week' }, 404, 'no-store');
+      let sheet = false;
+      if (env.RO_URL && env.RO_TOKEN) { try { const r = await fetch(env.RO_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: env.RO_TOKEN, kind, label: wk.n, who, slots, note }) }); const j = await r.json(); sheet = !!j.ok; } catch (e) {} }
+      let all = {}; try { all = JSON.parse(await env.STATE.get('rosub') || '{}'); } catch (e) {}
+      all[kind + ':' + ws] = { who, slots, note, at: new Date().toISOString(), sheet };
+      await env.STATE.put('rosub', JSON.stringify(all));
+      if (env.SLACK_WEBHOOK) await fetch(env.SLACK_WEBHOOK, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: `📨 *${who}* sent the running order for ${kind} ${wk.n} (week of ${ws})\n` + slots.map((t, i) => t ? `>Slot ${i + 1}: ${t}` : '').filter(Boolean).join('\n') + (note ? `\n>_${note}_` : '') + (sheet ? '\n✅ Added to the request sheet' : '\n🟠 Not in the sheet yet') + (book.sheet ? `\n<${book.sheet}|Open the sheet>` : '') }) });
+      return json({ ok: true, sheet }, 200, 'no-store');
+    }
     if (req.method === 'POST' && p === '/comment') {
       { let st = {}; try { st = JSON.parse(await env.STATE.get('settings') || '{}'); } catch (e) {} if (st.comments === false) return json({ error: 'comments are switched off' }, 403, 'no-store'); }
       if (!env.TRELLO_KEY || !env.TRELLO_TOKEN) return json({ error: 'Trello key not set yet' }, 503, 'no-store');
@@ -196,6 +220,11 @@ export default {
     try {
       if (p === '/hidden') return json(await getHidden(), 200, 'no-store');
       if (p === '/settings') { let st = {}; try { st = JSON.parse(await env.STATE.get('settings') || '{}'); } catch (e) {} return json(st, 200, 'no-store'); }
+      if (p === '/rosub') { let t = {}; try { t = JSON.parse(await env.STATE.get('rosub') || '{}'); } catch (e) {} return json(t, 200, 'no-store'); }
+      if (p === '/runorder-live') {
+        if (!env.RO_URL || !env.RO_TOKEN) return json({ rows: null }, 200, 'no-store');
+        try { const r = await fetch(env.RO_URL + '?token=' + encodeURIComponent(env.RO_TOKEN), { cf: { cacheTtl: 120, cacheEverything: true } }); const j = await r.json(); return json({ rows: j.rows || null }, 200, 'no-store'); } catch (e) { return json({ rows: null }, 200, 'no-store'); }
+      }
       if (p === '/ticks') { let t = {}; try { t = JSON.parse(await env.STATE.get('ticks') || '{}'); } catch (e) {} return json(t, 200, 'no-store'); }
       if (p === '/overrides') { let o = {}; try { o = JSON.parse(await env.STATE.get('overrides') || '{}'); } catch (e) {} return json(o, 200, 'no-store'); }
       if (p === '/') return page('team');
