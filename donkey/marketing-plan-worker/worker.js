@@ -1,5 +1,5 @@
 /* ============================================================
-   MARKETING PLAN WORKER (Version 14) — Cloudflare Worker
+   MARKETING PLAN WORKER (Version 15) — Cloudflare Worker
    Coast Outdoors + Deep Cove Kayak marketing calendar.
    Built by Buzz, Marketing Director & Media Buyer.
 
@@ -66,6 +66,8 @@
                      (Inbox board, open card named LS/GEN + a day in that week); none -> new
                      card in Inbox. Slack ping links the card.
    V14 (Dec 8, 2026): card match skips Done-list / completed cards and cards older than 120 days.
+   V15 (Dec 8, 2026): POST /feedback {kind, ws, code, who, text} -> Slack + the email's Trello card;
+                     running order takes up to 6 slots (4+ go into the sheet note); emailCard() helper.
    ============================================================ */
 
 const RAW = 'https://raw.githubusercontent.com/northshorebuzz/northshorebuzz.github.io/main/donkey/marketing-plan/';
@@ -84,6 +86,25 @@ async function mc(env, path) {
   });
   if (!r.ok) throw new Error(`Mailchimp ${r.status}`);
   return r.json();
+}
+
+/* V15: find the email's open Trello card on the Inbox board (LS/GEN + a day in that week),
+   append a block to its description; if none and make=true, create one in Inbox. */
+async function emailCard(env, kind, ws, code, block, make) {
+  if (!env.TRELLO_KEY || !env.TRELLO_TOKEN) return null;
+  try {
+    const T = `key=${env.TRELLO_KEY}&token=${env.TRELLO_TOKEN}`, BOARD = '64fa353d344d8f603747e792', INBOX = '64fa379071870151c0340454', DONE = '64fa392534c65559266da92d';
+    const M = ['J','F','M','A','M','J','J','A','S','O','N','D'], d0 = new Date(ws + 'T12:00:00Z');
+    const days = [...Array(7)].map((_, i) => { const d = new Date(d0.getTime() + i * 864e5); return M[d.getUTCMonth()] + d.getUTCDate(); });
+    code = /^[A-Z]{1,3}\d{1,2}$/.test(String(code || '')) ? String(code) : '';
+    const cs = await (await fetch(`https://api.trello.com/1/boards/${BOARD}/cards/open?fields=name,desc,shortUrl,idList,dueComplete&${T}`)).json();
+    const hit = (cs || []).find(c => { const n = String(c.name).toUpperCase().replace(/\s+/g, ' '); if (!n.startsWith(kind) || c.dueComplete || c.idList === DONE || Date.now() - parseInt(String(c.id).slice(0, 8), 16) * 1000 > 120 * 864e5) return false; const toks = n.replace(/WEEK OF/g, '').match(/\b[A-Z]{1,3} ?\d{1,2}\b/g) || []; return toks.some(t => { t = t.replace(' ', ''); return days.includes(t) || (code && t === code); }); });
+    if (hit) { await fetch(`https://api.trello.com/1/cards/${hit.id}?${T}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ desc: (hit.desc || '').trimEnd() + block }) }); return { url: hit.shortUrl, name: hit.name, made: false }; }
+    if (!make) return null;
+    const nm = `${kind} ${code || 'week of ' + days[0]}`;
+    const j = await (await fetch(`https://api.trello.com/1/cards?${T}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idList: INBOX, name: nm, desc: block.trim(), pos: 'top' }) })).json();
+    return j.id ? { url: j.shortUrl, name: nm, made: true } : null;
+  } catch (e) { return null; }
 }
 
 async function fromGitHub(file) {
@@ -184,32 +205,34 @@ export default {
       const kind = b.kind === 'GEN' ? 'GEN' : b.kind === 'LS' ? 'LS' : null, ws = String(b.ws || '');
       if (!kind || !/^\d{4}-\d{2}-\d{2}$/.test(ws)) return json({ error: 'bad input' }, 400, 'no-store');
       const who = String(b.who || '').trim(), note = String(b.note || '').trim().slice(0, 400);
-      const slots = (Array.isArray(b.slots) ? b.slots : []).slice(0, 3).map(x => String(x || '').trim().slice(0, 200));
+      const slots = (Array.isArray(b.slots) ? b.slots : []).slice(0, 6).map(x => String(x || '').trim().slice(0, 200));
       if (!slots.some(Boolean)) return json({ error: 'add at least one slot' }, 400, 'no-store');
       let data, reg; try { data = JSON.parse(await fromGitHub('data.json')); reg = JSON.parse(await fromGitHub('campaigns.json')); } catch (e) { return json({ error: 'no data' }, 500, 'no-store'); }
       if (!(reg.team || []).includes(who)) return json({ error: 'pick a name' }, 400, 'no-store');
       const book = (data.runorder || {})[kind] || {}, wk = (book.weeks || {})[ws];
       if (!wk) return json({ error: 'unknown week' }, 404, 'no-store');
       let sheet = false;
-      if (env.RO_URL && env.RO_TOKEN) { try { const r = await fetch(env.RO_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: env.RO_TOKEN, kind, label: wk.n, who, slots, note }) }); const j = await r.json(); sheet = !!j.ok; } catch (e) {} }
-      let card = null;
-      if (env.TRELLO_KEY && env.TRELLO_TOKEN) { try {
-        const T = `key=${env.TRELLO_KEY}&token=${env.TRELLO_TOKEN}`, BOARD = '64fa353d344d8f603747e792', INBOX = '64fa379071870151c0340454';
-        const M = ['J','F','M','A','M','J','J','A','S','O','N','D'], d0 = new Date(ws + 'T12:00:00Z');
-        const days = [...Array(7)].map((_, i) => { const d = new Date(d0.getTime() + i * 864e5); return M[d.getUTCMonth()] + d.getUTCDate(); });
-        const code = /^[A-Z]{1,3}\d{1,2}$/.test(String(b.code || '')) ? String(b.code) : '';
-        const cs = await (await fetch(`https://api.trello.com/1/boards/${BOARD}/cards/open?fields=name,desc,shortUrl,idList,dueComplete&${T}`)).json();
-        const hit = (cs || []).find(c => { const n = String(c.name).toUpperCase().replace(/\s+/g, ' '); if (!n.startsWith(kind) || c.dueComplete || c.idList === '64fa392534c65559266da92d' || Date.now() - parseInt(String(c.id).slice(0, 8), 16) * 1000 > 120 * 864e5) return false; const toks = n.replace(/WEEK OF/g, '').match(/\b[A-Z]{1,3} ?\d{1,2}\b/g) || []; return toks.some(t => { t = t.replace(' ', ''); return days.includes(t) || (code && t === code); }); });
-        const stamp = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver', month: 'short', day: 'numeric' });
-        const block = `\n\n---\n**📨 Running order from ${who}** (${stamp}, via Marketing Plan)\n` + slots.map((t, i) => t ? `- Slot ${i + 1}: ${t}` : '').filter(Boolean).join('\n') + (note ? `\n- Note: ${note}` : '');
-        if (hit) { await fetch(`https://api.trello.com/1/cards/${hit.id}?${T}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ desc: (hit.desc || '').trimEnd() + block }) }); card = { url: hit.shortUrl, name: hit.name, made: false }; }
-        else { const nm = `${kind} ${code || 'week of ' + days[0]}`; const r = await fetch(`https://api.trello.com/1/cards?${T}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ idList: INBOX, name: nm, desc: block.trim(), pos: 'top' }) }); const j = await r.json(); if (j.id) card = { url: j.shortUrl, name: nm, made: true }; }
-      } catch (e) {} }
+      if (env.RO_URL && env.RO_TOKEN) { try { const r = await fetch(env.RO_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: env.RO_TOKEN, kind, label: wk.n, who, slots: slots.slice(0, 3), note: [slots.slice(3).filter(Boolean).map((t, i) => `Slot ${i + 4}: ${t}`).join('; '), note].filter(Boolean).join(' | ') }) }); const j = await r.json(); sheet = !!j.ok; } catch (e) {} }
+      const stamp = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver', month: 'short', day: 'numeric' });
+      const block = `\n\n---\n**\ud83d\udce8 Running order from ${who}** (${stamp}, via Marketing Plan)\n` + slots.map((t, i) => t ? `- Slot ${i + 1}: ${t}` : '').filter(Boolean).join('\n') + (note ? `\n- Note: ${note}` : '');
+      const card = await emailCard(env, kind, ws, b.code, block, true);
       let all = {}; try { all = JSON.parse(await env.STATE.get('rosub') || '{}'); } catch (e) {}
       all[kind + ':' + ws] = { who, slots, note, at: new Date().toISOString(), sheet, card };
       await env.STATE.put('rosub', JSON.stringify(all));
       if (env.SLACK_WEBHOOK) await fetch(env.SLACK_WEBHOOK, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: `📨 *${who}* sent the running order for ${kind} ${wk.n} (week of ${ws})\n` + slots.map((t, i) => t ? `>Slot ${i + 1}: ${t}` : '').filter(Boolean).join('\n') + (note ? `\n>_${note}_` : '') + (sheet ? '\n✅ Added to the request sheet' : '\n🟠 Not in the sheet yet') + (card ? `\n<${card.url}|${card.made ? 'New Trello card' : 'Trello card'}: ${card.name}>` : '')+ (book.sheet ? `\n<${book.sheet}|Open the sheet>` : '') }) });
       return json({ ok: true, sheet, card }, 200, 'no-store');
+    }
+    if (req.method === 'POST' && p === '/feedback') {
+      let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad body' }, 400, 'no-store'); }
+      const kind = b.kind === 'GEN' ? 'GEN' : b.kind === 'LS' ? 'LS' : null, ws = String(b.ws || '');
+      const who = String(b.who || '').trim(), text = String(b.text || '').trim().slice(0, 800);
+      if (!kind || !/^\d{4}-\d{2}-\d{2}$/.test(ws) || text.length < 2) return json({ error: 'bad input' }, 400, 'no-store');
+      let reg; try { reg = JSON.parse(await fromGitHub('campaigns.json')); } catch (e) { return json({ error: 'no data' }, 500, 'no-store'); }
+      if (!(reg.team || []).includes(who)) return json({ error: 'pick a name' }, 400, 'no-store');
+      const code = String(b.code || '').slice(0, 6), stamp = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Vancouver', month: 'short', day: 'numeric' });
+      const card = await emailCard(env, kind, ws, code, `\n\n---\n**\ud83d\udcac Feedback from ${who}** (${stamp}, via Marketing Plan)\n${text}`, true);
+      if (env.SLACK_WEBHOOK) await fetch(env.SLACK_WEBHOOK, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: `\ud83d\udcac *${who}* left feedback on ${kind} ${code || 'week of ' + ws}:\n>${text.replace(/\n/g, '\n>')}` + (card ? `\n<${card.url}|Trello card: ${card.name}>` : '') }) });
+      return json({ ok: true, card }, 200, 'no-store');
     }
     if (req.method === 'POST' && p === '/comment') {
       { let st = {}; try { st = JSON.parse(await env.STATE.get('settings') || '{}'); } catch (e) {} if (st.comments === false) return json({ error: 'comments are switched off' }, 403, 'no-store'); }
