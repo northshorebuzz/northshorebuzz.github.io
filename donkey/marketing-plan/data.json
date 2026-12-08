@@ -1796,5 +1796,50 @@
    "Inbox - Marketing Team / Requests",
    "Coast Marketing"
   ]
+ },
+ "runorder": {
+  "sheet": "https://docs.google.com/spreadsheets/d/1FveUepBN4RJpTyjlhZ4sa_GfomZNiaHNlBrC6qIpGIg/edit?gid=1525745729#gid=1525745729",
+  "note": "LS Email Request Form 2026, column 'Confirmed Running Order' (✅ = confirmed). One-off read Dec 8; the daily sync must refresh it.",
+  "weeks": {
+   "2026-11-23": {
+    "n": "Email 55 + 56",
+    "ok": true,
+    "t": [
+     "Black Friday (Nov 27)",
+     "Craft ??",
+     "More Pre-BF Deals ??"
+    ]
+   },
+   "2026-11-30": {
+    "n": "Email 57",
+    "ok": true,
+    "t": [
+     "Wax Clinic (Dec 10)",
+     "Gift guides for Christmas (one for skiing, one for paddling)"
+    ]
+   },
+   "2026-12-07": {
+    "n": "Email 58",
+    "ok": false,
+    "t": [
+     "Skiing - snow is coming - collab opportunities - events to keep on our radar"
+    ]
+   },
+   "2026-12-14": {
+    "n": "Email 59",
+    "ok": false,
+    "t": []
+   },
+   "2026-12-21": {
+    "n": "Email 60",
+    "ok": false,
+    "t": []
+   },
+   "2026-12-28": {
+    "n": "Email 62",
+    "ok": false,
+    "t": []
+   }
+  }
  }
 }
