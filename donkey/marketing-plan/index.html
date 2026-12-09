@@ -29,9 +29,11 @@ h1{font-size:26px;font-weight:800;margin:0}
 .deps.ok{background:#fafafa;border-color:var(--line);color:var(--mut)}.deps.ok b{color:var(--coast)}
 .dock{position:fixed;left:16px;top:50%;transform:translateY(-50%);z-index:9;display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 6px 20px rgba(0,0,0,.12);max-height:80vh;overflow:auto;width:max-content;max-width:230px}
 .dock[hidden]{display:none}
+/* Campaigns button stays put at the bottom; the list opens above it (Buzz, Dec 9) */
+.dock{flex-direction:column-reverse}.dock .ls{flex-direction:column}
 .dock .tg{border:0;background:#111;color:#fff;border-radius:10px;padding:9px 12px;font:700 13px 'Open Sans';min-height:40px}
 .dock .ls{display:flex;flex-direction:column;gap:6px}.dock .ls[hidden]{display:none}
-.dock .ls button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font:700 12px 'Open Sans';text-align:left;min-height:38px}
+.dock .ls button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font:700 12px 'Open Sans';text-align:center;min-height:38px}
 .dock .ls button:hover{border-color:#111}
 .dock .ls button[aria-pressed=true]{background:#111;color:#fff;border-color:#111}
 .dock .ls .clr{border-style:dashed;color:var(--mut)}

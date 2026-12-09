@@ -21,7 +21,8 @@
    - Extra cards ("more") = the register's other cards for that campaign, plus
      any card that attaches a link to the campaign card (Ash's spin-offs).
    - Loose = open cards in Inbox / Doing with the Coast Outdoors or DCK label
-     that aren't part of a campaign. LS/GEN email cards are skipped (emails
+     that aren't part of a campaign. Plus Done cards with that label AND a due
+     date in the last 30 days (shown ticked on the due date; Buzz's filter, Dec 9). LS/GEN email cards are skipped (emails
      come live from Mailchimp). Cards starting RE:/RH:/GB: are revisions: skipped.
    - LMP label on a campaign card -> c.lmp = true.
    ============================================================ */
@@ -141,11 +142,13 @@ function trBuild(cards, reg, extra = [], now = Date.now()) {
   }
   const loose = [];
   for (const c of cards) {
-    if (!['Inbox', 'Doing'].includes(c.list) || used.has(c.shortLink)) continue;
+    if (!['Inbox', 'Doing', 'Done'].includes(c.list) || used.has(c.shortLink)) continue;
+    // Done cards only count with a due date in the last 30 days (Buzz's filter: due date = it lands on the calendar)
+    if (c.list === 'Done') { const dd = c.due && Date.parse(c.due); if (!dd || dd > now + 864e5 || dd < now - 30 * 864e5) continue; }
     const b = trBrands(c), t = trClean(c.name);
     if (!b.length || /^(RE|RH|GB):/i.test(t) || /^(LS|LSN|GEN)\b/i.test(t)) continue;
     const { deps } = trGroups(c, now);
-    const o = { d: trPtDay(c.due) || trTextDate(t, now), k: trKind(t), t, x: c.dueComplete ? 1 : 0, b, u: c.shortLink };
+    const o = { d: trPtDay(c.due) || trTextDate(t, now), k: trKind(t), t, x: (c.dueComplete || c.list === 'Done') ? 1 : 0, b, u: c.shortLink };
     const dep = deps.find(x => !x.x);
     if (dep) o.dep = dep.w ? dep.w + ': ' + dep.t : dep.t;
     loose.push(o);
@@ -158,7 +161,7 @@ function trBuild(cards, reg, extra = [], now = Date.now()) {
 async function liveData(env) {
   const base = JSON.parse(await fromGitHub('data.json'));
   try {
-    const cache = caches.default, key = new Request('https://mp-cache.local/trello-v1');
+    const cache = caches.default, key = new Request('https://mp-cache.local/trello-v2');
     let live, hit = await cache.match(key);
     if (hit) live = await hit.json();
     else {
@@ -168,7 +171,11 @@ async function liveData(env) {
       const lists = await (await fetch(`https://api.trello.com/1/boards/${TR_INBOX}/lists?filter=open&fields=name&${T}`)).json();
       const per = await Promise.all(lists.filter(l => TR_LISTS.includes(l.name)).map(l =>
         fetch(`https://api.trello.com/1/lists/${l.id}/cards?${F}&${T}`).then(r => r.json()).then(cs => cs.map(c => ({ ...c, list: l.name })))));
-      const cards = per.flat(), have = new Set(cards.map(c => c.shortLink));
+      // Done list: light fields only (it's big); trBuild keeps labelled cards with a due date in the last 30 days
+      const dl = lists.find(l => l.name === 'Done');
+      const done = dl ? await fetch(`https://api.trello.com/1/lists/${dl.id}/cards?fields=name,shortLink,due,dueComplete,labels&${T}`)
+        .then(r => r.ok ? r.json() : []).then(cs => cs.filter(c => c.due).map(c => ({ ...c, list: 'Done' }))).catch(() => []) : [];
+      const have = new Set(per.flat().map(c => c.shortLink)), cards = per.flat().concat(done.filter(c => !have.has(c.shortLink)));
       const need = [...new Set(Object.values(reg).flatMap(r => r.cards || []))].filter(s => !have.has(s)).slice(0, 30);
       const extra = (await Promise.all(need.map(s => fetch(`https://api.trello.com/1/cards/${s}?${F}&list=true&list_fields=name&${T}`)
         .then(r => r.ok ? r.json() : null).catch(() => null)))).filter(Boolean).map(c => ({ ...c, list: (c.list && c.list.name) || '' }));
