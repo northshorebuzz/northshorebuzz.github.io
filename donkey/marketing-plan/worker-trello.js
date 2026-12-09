@@ -144,7 +144,7 @@ function trBuild(cards, reg, extra = [], now = Date.now()) {
   for (const c of cards) {
     if (!['Inbox', 'Doing', 'Done'].includes(c.list) || used.has(c.shortLink)) continue;
     // Done cards only count with a due date in the last 30 days (Buzz's filter: due date = it lands on the calendar)
-    if (c.list === 'Done') { const dd = c.due && Date.parse(c.due); if (!dd || dd > now + 864e5 || dd < now - 30 * 864e5) continue; }
+    if (c.list === 'Done') { const dd = c.due && Date.parse(c.due); if (!dd || dd < now - 30 * 864e5 || (!c.dueComplete && dd > now + 864e5)) continue; }
     const b = trBrands(c), t = trClean(c.name);
     if (!b.length || /^(RE|RH|GB):/i.test(t) || /^(LS|LSN|GEN)\b/i.test(t)) continue;
     const { deps } = trGroups(c, now);
@@ -161,7 +161,7 @@ function trBuild(cards, reg, extra = [], now = Date.now()) {
 async function liveData(env) {
   const base = JSON.parse(await fromGitHub('data.json'));
   try {
-    const cache = caches.default, key = new Request('https://mp-cache.local/trello-v2');
+    const cache = caches.default, key = new Request('https://mp-cache.local/trello-v3');
     let live, hit = await cache.match(key);
     if (hit) live = await hit.json();
     else {
