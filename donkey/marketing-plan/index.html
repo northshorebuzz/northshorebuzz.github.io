@@ -348,6 +348,17 @@ let HS=new Set(D.hidden||[]);try{const r=await fetch('/hidden',{cache:'no-store'
 const off=c=>HS.has(c.id);
 const C=(D.campaigns||[]).filter(c=>MODE==='buzz'||!off(c)),L=MODE==='buzz'?(D.loose||[]):[],P=(D.posts||[]),ST=(D.stories||[]),PPC=(D.ppc||[]),HR=(D.hours||{}),RO=(D.runorder||{}),ROK=k=>RO[k]||{weeks:{}},EM=(LIVEEM||D.emails||[]);
 const pk=p=>'p:'+p.d+':'+String(p.cap||p.t||'').slice(0,30),ek=m=>'e:'+m.kind+':'+m.code;
+/* Hours stamped on the Trello card (Buzz, Dec 9): a block at the end of a campaign card's description, written by the Planyway hours run. The Worker passes the description through, so the page reads it here, uses it for Time spent (it beats data.json) and hides it from the Description box.
+   ---
+   ⏱ Planyway hours · as of Dec 9, 2026 (auto, don't edit)
+   Total: 13h 34m
+   Week of Nov 16, 2026: 0h 30m
+*/
+const HRBLK=/\n*-{3,}\s*\n\s*⏱\s*Planyway hours[\s\S]*$/u;
+const hrParse=t=>{const m=/^\s*(\d+)\s*h(?:\s*(\d+)\s*m)?\s*$/i.exec(t||'');return m?(+m[1])+(+(m[2]||0))/60:null};
+const hrRead=o=>{const m=HRBLK.exec(o.desc||'');if(!m)return null;const w={};for(const ln of m[0].split('\n')){const x=/^\s*Week of\s+([A-Za-z]{3,}\.?\s+\d{1,2},?\s+\d{4})\s*:\s*(.+)$/.exec(ln);if(!x)continue;const d=new Date(x[1].replace('.','')),h=hrParse(x[2]);if(isNaN(d)||h==null)continue;const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');w[k]=(w[k]||0)+h}o.desc=(o.desc||'').replace(HRBLK,'');return w};
+/* Several cards on one campaign (the main card + its extra cards): each card carries its own hours; the campaign shows the sum. */
+for(const c of (D.campaigns||[])){const parts=[c,...(c.more||[])].map(hrRead).filter(Boolean);if(!parts.length)continue;const w={};for(const p of parts)for(const [k,v] of Object.entries(p))w[k]=Math.round(((w[k]||0)+v)*100)/100;HR.camp=HR.camp||{};HR.camp[c.id]=w}
 const applyBinds=()=>{const B=SET.binds||{};P.forEach(p=>{if(p._c===undefined)p._c=p.c||null;const v=B[pk(p)];p.c=v?(v==='-'?null:v):p._c});EM.forEach(m=>{if(!m._c)m._c=m.c||[];const v=B[ek(m)];m.c=v?(v==='-'?[]:[v]):m._c})};applyBinds();
 const T='https://trello.com/c/';
 const BR={coast:{n:'Coast Outdoors',c:'#32B44A',k:'C'},dck:{n:'Deep Cove Kayak',c:'#1B4F8A',k:'D'}};
