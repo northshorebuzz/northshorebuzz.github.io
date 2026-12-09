@@ -42,11 +42,11 @@ h1{font-size:26px;font-weight:800;margin:0}
 .off-row{opacity:.45}
 .side{position:fixed;top:0;right:0;bottom:0;width:360px;background:#fff;border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(0,0,0,.14);z-index:8;overflow:auto;padding:16px}
 .side[hidden]{display:none}
-.side.B{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;height:30vh;min-height:220px;max-height:none;overflow:auto;z-index:40;background:#fff;border:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -12px 36px rgba(0,0,0,.16);margin:0;padding:0 24px 18px;resize:none}
+.side.B{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;height:var(--bh,30vh);min-height:220px;max-height:none;overflow:auto;z-index:40;background:#fff;border:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -12px 36px rgba(0,0,0,.16);margin:0;padding:0 24px 18px;resize:none}
 .side.B:not([hidden]){animation:sheetUp .22s ease-out}@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .side.B .grip,.side.B .sp,.side.B .sf{display:none!important}
-body:has(#side.B:not([hidden])){padding-bottom:calc(30vh + 24px)}
-body:has(#side.B:not([hidden])) #offm{top:auto;bottom:calc(30vh + 14px);transform:none;right:10px;max-height:calc(70vh - 120px)}
+body:has(#side.B:not([hidden])){padding-bottom:calc(var(--bh,30vh) + 24px)}
+body:has(#side.B:not([hidden])) #offm{top:auto;bottom:calc(var(--bh,30vh) + 14px);transform:none;right:10px;max-height:calc(100vh - var(--bh,var(--bh,30vh)) - 120px)}
 .side.B .bd-top{position:sticky;top:0;background:#fff;z-index:2;padding-top:12px}
 .side.B .bd-h{display:flex;justify-content:space-between;align-items:center;gap:16px;border-top:4px solid var(--c);padding-top:10px;border-radius:2px}
 .side.B .bd-h h2{margin:0;font-size:18px;font-weight:800}.side.B .bd-h .sub{color:var(--mut);font-size:12px;margin-top:1px}
@@ -67,6 +67,7 @@ body:has(#side.B:not([hidden])) #offm{top:auto;bottom:calc(30vh + 14px);transfor
 .side.B .bd-d .who{font-weight:700;font-size:12px;margin-bottom:4px}
 .side.B .bd-d.on{background:#FFF3E0;border-color:#F5A623}.side.B .bd-d.on h4{color:#C25E00}
 .side.B .cmt,.side.B .addl{margin-top:12px}
+.side.B .bd-grab{position:sticky;top:0;z-index:3;height:18px;margin:0 -24px;background:#fff;cursor:ns-resize;touch-action:none;display:flex;justify-content:center;align-items:center}.side.B .bd-grab::before{content:'';width:48px;height:5px;border-radius:999px;background:#cfd4d9}.side.B .bd-grab:hover::before{background:#9aa1a8}.side.B .bd-top{top:18px!important;padding-top:0!important}body.bdrag{user-select:none;cursor:ns-resize}body.bdrag .side.B{transition:none}
 @media(max-width:900px){.side.B{height:45vh}.side.B .bd-g{grid-auto-flow:row;grid-template-columns:1fr}body:has(#side.B:not([hidden])){padding-bottom:calc(45vh + 24px)}body:has(#side.B:not([hidden])) #offm{display:none}}
 
 .side .sp{position:absolute;right:96px;top:8px;border:0;background:none;font-size:17px;color:#9ca3af;min-width:44px;min-height:44px;cursor:pointer}.side .sp:hover{color:#111}
@@ -423,6 +424,12 @@ let PPCON=false;try{PPCON=localStorage.getItem('mp-ppc')==='1'}catch(_){}
 const PN=()=>(SET.ppcNames||{}),pname=c=>PN()[c.id]||c.n;
 let SIDEF=null;try{SIDEF=JSON.parse(localStorage.getItem('mp-float')||'null')}catch(_){}
 let SIDEL=false;try{SIDEL=localStorage.getItem('mp-side')==='L'}catch(_){}
+/* Drag the bottom sheet up/down (Buzz, Dec 9); height remembered on this browser. */
+{let bh=null;try{bh=+localStorage.getItem('mp-bh')||null}catch(_){}if(bh)document.documentElement.style.setProperty('--bh',bh+'px');
+document.addEventListener('pointerdown',e=>{const g=e.target.closest('.side.B .bd-grab');if(!g)return;e.preventDefault();const sd=g.closest('.side'),y0=e.clientY,h0=sd.offsetHeight;document.body.classList.add('bdrag');
+ const mv=ev=>{const h=Math.max(220,Math.min(innerHeight-90,h0+(y0-ev.clientY)));document.documentElement.style.setProperty('--bh',h+'px')};
+ const up=()=>{document.body.classList.remove('bdrag');removeEventListener('pointermove',mv);removeEventListener('pointerup',up);try{localStorage.setItem('mp-bh',parseInt(getComputedStyle(document.documentElement).getPropertyValue('--bh'))||'')}catch(_){}};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up)})}
 function sideSide(){const sd=document.getElementById('side'),F=!!(SIDEF&&SIDEF.on);sd.classList.toggle('L',SIDEL&&!F);sd.classList.toggle('F',F);document.body.classList.toggle('sideL',SIDEL&&!F&&!sd.hidden);document.body.classList.toggle('sideF',F&&!sd.hidden);
  if(F){const zz=(sd.getBoundingClientRect().width/sd.offsetWidth)||1,W=innerWidth/zz,H=innerHeight/zz;if(SIDEF.l==null){SIDEF.l=Math.max(16,W-420);SIDEF.t=90}SIDEF.l=Math.min(Math.max(0,SIDEF.l),W-120);SIDEF.t=Math.min(Math.max(0,SIDEF.t),H-60);sd.style.setProperty('--fl',SIDEF.l+'px');sd.style.setProperty('--ft',SIDEF.t+'px');if(SIDEF.w){sd.style.setProperty('--fw',SIDEF.w+'px');sd.style.setProperty('--fh',SIDEF.h+'px')}}
  else ['--fl','--ft','--fw','--fh'].forEach(v=>sd.style.removeProperty(v))}
@@ -567,7 +574,7 @@ document.getElementById('side').onclick=async e=>{{const mb=e.target.closest('.b
   const st=Object.values(sc.g||{}).flat(),sdn=st.filter(i=>i.x).length,pp=prog(sc),odp=sc.deps.filter(d=>!d.x);
   const todo=Object.keys(sc.g||{}).length?Object.entries(sc.g).map(([g,a])=>'<div class="grp">'+esc(g)+'</div>'+a.map(i=>'<div class="it'+(i.x?' done':'')+'">'+tkBtn(i,sc)+'<span>'+esc(i.t)+(i.d?' <em>'+fmt(i.d)+'</em>':'')+'</span></div>').join('')).join(''):'<div class="bd-e">No to-dos on the Trello card yet</div>';
   const dpx=sc.deps.length?'<div class="who">'+(odp.length?'Waiting on: '+[...new Set(odp.map(d=>d.w))].map(esc).join(', '):'✓ All input received')+'</div>'+sc.deps.map((d,di)=>'<div class="it'+(d.x?' done':'')+'">'+tkBtn(d,sc)+'<span><b>'+esc(d.w)+'</b> – '+esc(d.t)+'</span>'+(!d.x&&MODE==='team'&&d.ci?'<button class="mk" data-mk="'+di+'">Mark done</button>':'')+'</div>'+(MODE==='team'&&S.mk===sc.id+':'+di?'<div class="mkf"><textarea id="mk-note" maxlength="400" placeholder="What did you send or do? (needed)"></textarea><button class="snd" data-snd="'+di+'">Done – tell Buzz &amp; Ash</button></div>':'')).join(''):'<div class="bd-e">None yet. In Trello, add a checklist called <b>Dependencies</b> with items like <b>Bram - T&amp;C wording</b>.</div>';
-  sd.innerHTML='<div class="bd-top"><div class="bd-h" style="--c:'+col(sc.b)+'"><div><h2>🎯 '+esc(sc.n)+'</h2><div class="sub">'+(rn.s&&rn.e&&rn.s!==rn.e?'Runs '+fmt(rn.s)+' – '+fmt(rn.e):sc.a?fmt(sc.a):'No date')+(HRON&&campHrs(sc.id)?' · ⏱ '+fh(campHrs(sc.id))+' staff hours':'')+'</div></div><div class="bd-a"><a class="ot" href="'+T+esc(sc.u)+'" target="_blank" rel="noopener">Open in Trello</a><button class="sx" aria-label="Close and show everything">×</button></div></div>'
+  sd.innerHTML='<div class="bd-grab" title="Drag up or down" aria-label="Drag to resize"></div><div class="bd-top"><div class="bd-h" style="--c:'+col(sc.b)+'"><div><h2>🎯 '+esc(sc.n)+'</h2><div class="sub">'+(rn.s&&rn.e&&rn.s!==rn.e?'Runs '+fmt(rn.s)+' – '+fmt(rn.e):sc.a?fmt(sc.a):'No date')+(HRON&&campHrs(sc.id)?' · ⏱ '+fh(campHrs(sc.id))+' staff hours':'')+'</div></div><div class="bd-a"><a class="ot" href="'+T+esc(sc.u)+'" target="_blank" rel="noopener">Open in Trello</a><button class="sx" aria-label="Close and show everything">×</button></div></div>'
    +'<div class="bd-p"><div class="bd-bar"><i style="width:'+pp+'%"></i></div><div class="bd-pt"><b>'+pp+'% done</b>'+(st.length?' · '+sdn+' of '+st.length+' to-dos':'')+'</div></div>'+'</div>'
    +'<div class="bd-g"><section class="bd-b bd-ds"><h4>📝 Description</h4>'+(sc.desc&&sc.desc.trim()?'<div class="nb">'+md(sc.desc.trim())+'</div><button class="bd-more" type="button">Show all</button>':'<div class="bd-e">No description on the Trello card yet</div>')+'</section><section class="bd-b"><h4>✅ To-dos</h4>'+todo+'</section>'+(cm?'<section class="bd-b bd-c">'+cm+'</section>':'')+'<section class="bd-b bd-d'+(odp.length?' on':'')+'"><h4>⚠️ Dependencies</h4>'+dpx+'</section></div>'
    +moW+lmpBtn('c:'+sc.id,sc.card||sc.u||'')}
