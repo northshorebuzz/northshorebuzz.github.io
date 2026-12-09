@@ -26,7 +26,7 @@ function doGet(e) {
   for (const kind in BOOKS) {
     rows_(kind).v.forEach(r => {
       if (/^Email \d+/.test(String(r[0]).trim())) rows.push({
-        kind, label: String(r[0]).trim(), week: r[1], ok: /✅|true|yes/i.test(r[2] || ''), date: String(r[3] || '').trim(),
+        kind, label: String(r[0]).trim(), week: r[1], ok: /✅|true|yes/i.test(r[2] || ''), date: String(r[3] || '').trim(), mk: String(r[2] || '').trim(),
         topics: [r[4], r[5], r[6], r[7]].map(x => String(x || '').trim()).filter(Boolean)
       });
     });
