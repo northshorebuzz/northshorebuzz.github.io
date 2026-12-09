@@ -80,7 +80,14 @@ h1{font-size:26px;font-weight:800;margin:0}
 .tag.span.pre{background:#F6E27A;color:#111;position:relative}
 .tag.span .bu{position:absolute;right:6px;top:1px;font-size:10px;font-weight:600;opacity:.75}
 .tag.span.first.last{border-radius:8px;margin:0;flex-basis:100%}
-.tag.lmp,.tag.span.lmp{background:#8E44AD!important;color:#fff!important}.ico.lmp{background:#8E44AD!important;color:#fff;box-shadow:0 0 0 2px #8E44AD}
+.tag.lmp,.tag.span.lmp{background:#8E44AD!important;color:#fff!important}
+/* Picked campaign = thin line along the bottom of each day (Buzz, Dec 9): gold = build-up before the goal day, green = goal day onward. Absolute, so nothing on the calendar moves. */
+.tag.span{position:absolute;left:0;right:0;bottom:4px;height:4px;min-height:0;padding:0;margin:0;border-radius:0;font-size:0;line-height:0;color:transparent;background:#32B44A;overflow:visible;flex:none;z-index:1}
+.tag.span::before{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-6px}
+.tag.span.first{left:8px;border-radius:4px 0 0 4px}.tag.span.last{right:8px;border-radius:0 4px 4px 0}.tag.span.first.last{border-radius:4px}
+.tag.span.pre{background:#E3B505}
+.tag.span.goal{background:#32B44A}.tag.span.goal::after{content:"🎯";position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:13px;line-height:1;color:initial}
+.tag.span .hb,.tag.span .bu{display:none}.ico.lmp{background:#8E44AD!important;color:#fff;box-shadow:0 0 0 2px #8E44AD}
 .lmptg{margin-top:4px}.lmptg button{border:1px solid #d9d9d9;background:#fff;border-radius:999px;padding:1px 9px;font:600 10px 'Open Sans';color:#666;cursor:pointer}.lmptg button[aria-pressed=true]{background:#8E44AD;border-color:#8E44AD;color:#fff}
 .lmpw{text-align:center;margin:10px 0 2px}.bindw{text-align:center;margin-top:12px}.bindsel{font:600 11px 'Open Sans';border:1px solid #d9d9d9;border-radius:999px;padding:2px 8px;max-width:260px;background:#fff;color:#444}.lmpk{border:1px solid #8E44AD;background:#fff;color:#8E44AD;border-radius:999px;padding:1px 9px;font:700 10px 'Open Sans';cursor:pointer;letter-spacing:.5px}.lmpk.on{background:#8E44AD;color:#fff}
 .fm label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:12px 0 4px}
