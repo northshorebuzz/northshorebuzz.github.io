@@ -355,8 +355,8 @@ for(const c of (D.campaigns||[])){const parts=[c,...(c.more||[])].map(hrRead).fi
 const applyBinds=()=>{const B=SET.binds||{};P.forEach(p=>{if(p._c===undefined)p._c=p.c||null;const v=B[pk(p)];p.c=v?(v==='-'?null:v):p._c});EM.forEach(m=>{if(!m._c)m._c=m.c||[];const v=B[ek(m)];m.c=v?(v==='-'?[]:[v]):m._c})};applyBinds();
 const T='https://trello.com/c/';
 const BR={coast:{n:'Coast Outdoors',c:'#32B44A',k:'C'},dck:{n:'Deep Cove Kayak',c:'#1B4F8A',k:'D'}};
-/* Planned posts (Buzz, Dec 9): an open S/M Trello card with a Coast/DCK label and a due date shows as a planned post on that day, for the whole team. Once a real post (posted or queued in the CRM) exists for that brand + day, the planned one drops away, so there's never a double. */
-for(const i of (D.loose||[])){if(i.k!=='SM'||!i.d||i.x)continue;for(const b of (i.b||[]).filter(b=>BR[b])){if(P.some(p=>!p.plan&&p.d===i.d&&(p.b===b||(p.co||[]).includes(b))))continue;P.push({d:i.d,b,t:i.t,cap:i.t,s:1,plan:1,l:[['Trello','https://trello.com/c/'+i.u]]})}}P.sort((a,b)=>a.d<b.d?-1:1);
+/* Planned posts (Buzz, Dec 9): an open S/M Trello card with a Coast/DCK label and a due date shows as a planned post on that day, for the whole team. Once a real post (posted or queued in the CRM) exists for that brand + day, the planned one drops away, so there's never a double. Also skipped when a campaign already has an S/M step (or breakout card) for that brand + day. */
+for(const i of (D.loose||[])){if(i.k!=='SM'||!i.d||i.x)continue;for(const b of (i.b||[]).filter(b=>BR[b])){if(P.some(p=>!p.plan&&p.d===i.d&&(p.b===b||(p.co||[]).includes(b))))continue;if((D.campaigns||[]).some(c=>(c.b||[]).includes(b)&&(Object.values(c.g||{}).flat().some(o=>o.k==='SM'&&o.d===i.d)||(c.more||[]).some(m=>m.d===i.d&&/s\/?m\b|social|post/i.test(m.n)))))continue;P.push({d:i.d,b,t:i.t,cap:i.t,s:1,plan:1,l:[['Trello','https://trello.com/c/'+i.u]]})}}P.sort((a,b)=>a.d<b.d?-1:1);
 const IC={LS:'✉️',GEN:'✉️',SM:'📱',Email:'✉️',Poster:'🖼️',Web:'🌐'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
