@@ -424,6 +424,8 @@ const campHrs=id=>{const o=(HR.camp||{})[id];return o?Object.values(o).reduce((a
 const fh=h=>(Math.round(h*10)/10)+'h';
 /* Staff-hours weeks run Sunday to Saturday (Buzz, Dec 9): Sunday is his first Coast day, and the Tuesday run then has Sun + Mon in before the Tuesday meeting. */
 const sunStart=d=>{const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-x.getDay());return ymd(x)};
+/* Day numbers come from the Trello card when it says them (e.g. "Event Day 2 - Dec 10"), else 1, 2, 3 in date order. */
+const dayNo=(c,gd,gi)=>{const MN=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],t=pd(gd),re=/day\s*(\d+)\s*[-–:,]?\s*(?:[a-z]+day,?\s*)?([a-z]{3})[a-z]*\.?\s*(\d{1,2})\b/gi;let m;while((m=re.exec((c&&c.desc)||''))){if(MN.indexOf(m[2].toLowerCase())===t.getMonth()&&+m[3]===t.getDate())return +m[1]}return gi+1};
 function hrStrip(){if(!HRON)return '';const t0=sunStart(new Date());const cells=[0,1,2,3,4].map(k=>{const x=pd(t0);x.setDate(x.getDate()-7*k);const ws=ymd(x),h=(HR.weeks||{})[ws];const lab=k===0?'This week':k===1?'Last week':'Week −'+k;return '<div class="hc'+(h>60?' red':'')+(h==null?' na':'')+'" title="Week of '+fmt(ws)+(h>60?' · over 60h':'')+'"><span>'+lab+'</span><b>'+(h==null?'—':fh(h))+'</b></div>'}).join('');const lc=[0,1,2,3,4].map(k=>{const x=pd(t0);x.setDate(x.getDate()-7*k);const ws=ymd(x),n=LMPS.filter(l=>l.at&&sunStart(new Date(l.at))===ws).length,lh=((HR.lmp||{})[ws]);return '<div class="hc lm'+(n?'':' na')+'" title="Running orders or feedback that came in under 3 weeks before the email"><span>LMPs</span><b>'+n+(lh!=null?' · '+fh(lh):'')+'</b></div>'}).join('');return '<div class="hstrip"><div class="hl">⏱ Staff hours · Coast<small>red over 60h</small><span class="lmptg"><button data-lmpon aria-pressed="'+LMPON+'" title="Turn LMP campaigns, emails and posts purple">⚡ LMPs</button></span></div>'+cells+'</div>'}
 let VISON=false;try{VISON=localStorage.getItem('mp-vis')==='1'}catch(_){}
 let LMPON=false;try{LMPON=localStorage.getItem('mp-lmp')==='1'}catch(_){}
@@ -497,7 +499,7 @@ function cal(){
  // Campaign days (⭐) always show; one campaign picked = only its star
  for(const c of C){if(!(c.a||c.start||c.end)||!inB(c.b))continue;if(!c.a&&CAMP!==c.id)continue;if(C.some(x=>x.id===CAMP)&&CAMP!==c.id)continue;if(TH&&(NEED||!(()=>{const sv=(SET.themes||{})['c:'+c.id];if(sv)return sv===CAMP.slice(3);const dm=/\b(ski|paddle)\s*stoke\b/i.exec(c.desc||'');if(dm)return dm[1].toLowerCase()===CAMP.slice(3);return thM(c.n+' '+(c.desc||''))})()))continue;if(off(c)&&CAMP!==c.id)continue;
   const k=BR[S.brand!=='all'?S.brand:c.b[0]].k,base={t:c.n,anchor:1,cid:c.id,k,ic:'⭐',u:c.u,cap:c.an||'Goal day'};
-  if(CAMP!==c.id){GD(c).forEach((gd,gi)=>ev.push({...base,d:gd,kind:'goal',lab:'⭐ '+c.n+(GD(c).length>1?' · Day '+(gi+1):''),hb:HRON&&!gi&&campHrs(c.id)?fh(campHrs(c.id)):''}));continue}
+  if(CAMP!==c.id){GD(c).forEach((gd,gi)=>ev.push({...base,d:gd,kind:'goal',lab:'⭐ '+c.n+(GD(c).length>1?' · Day '+dayNo(c,gd,gi):''),hb:HRON&&!gi&&campHrs(c.id)?fh(campHrs(c.id)):''}));continue}
   // Picked: one long bar from start to end, ⭐ on the goal day
   const run=runOf(c),GDs=GD(c),launch=c.bu!=null?!!c.bu:!!(c.a&&run.e&&run.e>c.a),r0=[run.s,GDs[0],launch?run.f:null].filter(Boolean).sort()[0],r1=[run.e,...GDs].filter(Boolean).sort().pop();
   const lastPre=launch&&c.a&&r0<c.a?ymd(new Date(pd(c.a).getTime()-864e5)):null;
@@ -520,7 +522,7 @@ function cal(){
  /* Dead-still pick (Buzz, Dec 9): picking a campaign draws the normal view, hides what isn't linked (space kept), turns its goal tag gold, adds its extra cards at the end of a lane. Nothing moves. */
  let ev;if(!PICK)ev=BUILD(S.camp);else{const base=BUILD(''),pk=BUILD(S.camp).filter(e=>e.kind!=='span');
   const key=e=>e.em!=null?'em'+e.em:e.post!=null?'p'+e.post:e.kind?'g'+e.cid+e.d+e.lab:'i'+e.d+'|'+e.t;
-  const want=new Set(pk.map(key));GD(C.find(x=>x.id===S.camp)).forEach((gd,gi,A)=>want.add('g'+S.camp+gd+'⭐ '+C.find(x=>x.id===S.camp).n+(A.length>1?' · Day '+(gi+1):'')));
+  const want=new Set(pk.map(key));GD(C.find(x=>x.id===S.camp)).forEach((gd,gi,A)=>want.add('g'+S.camp+gd+'⭐ '+C.find(x=>x.id===S.camp).n+(A.length>1?' · Day '+dayNo(C.find(x=>x.id===S.camp),gd,gi):'')));
   ev=base.map(e=>{const k=key(e);if(want.has(k)){want.delete(k);return e.kind==='goal'&&e.cid===S.camp?{...e,pk:1}:e}return {...e,gone:1}});
   for(const e of pk)if(want.has(key(e)))ev.push(e.kind==='goal'?{...e,pk:1}:{...e,xtra:1})}
  EV.length=0;
