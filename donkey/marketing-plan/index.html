@@ -495,7 +495,7 @@ function cal(){
  const thM=t=>CAMP==='th:ski'?SKI.test(t||''):CAMP==='th:paddle'?PAD.test(t||''):true;
  const thK=(k,t)=>{const v=(SET.themes||{})[k];if(!v)return thM(t);return v===CAMP.slice(3)};
  // Campaign days (⭐) always show; one campaign picked = only its star
- for(const c of C){if(!(c.a||c.start||c.end)||!inB(c.b))continue;if(!c.a&&CAMP!==c.id)continue;if(C.some(x=>x.id===CAMP)&&CAMP!==c.id)continue;if(TH&&(NEED||!thK('c:'+c.id,c.n+' '+(c.desc||''))))continue;if(off(c)&&CAMP!==c.id)continue;
+ for(const c of C){if(!(c.a||c.start||c.end)||!inB(c.b))continue;if(!c.a&&CAMP!==c.id)continue;if(C.some(x=>x.id===CAMP)&&CAMP!==c.id)continue;if(TH&&(NEED||!(()=>{const sv=(SET.themes||{})['c:'+c.id];if(sv)return sv===CAMP.slice(3);const dm=/\b(ski|paddle)\s*stoke\b/i.exec(c.desc||'');if(dm)return dm[1].toLowerCase()===CAMP.slice(3);return thM(c.n+' '+(c.desc||''))})()))continue;if(off(c)&&CAMP!==c.id)continue;
   const k=BR[S.brand!=='all'?S.brand:c.b[0]].k,base={t:c.n,anchor:1,cid:c.id,k,ic:'🎯',u:c.u,cap:c.an||'Goal day'};
   if(CAMP!==c.id){GD(c).forEach((gd,gi)=>ev.push({...base,d:gd,kind:'goal',lab:'🎯 '+c.n+(GD(c).length>1?' · day '+(gi+1):''),hb:HRON&&!gi&&campHrs(c.id)?fh(campHrs(c.id)):''}));continue}
   // Picked: one long bar from start to end, 🎯 on the goal day
