@@ -473,7 +473,7 @@ function cal(){
  document.getElementById('grid').innerHTML=h;document.getElementById('grid').dataset.mk=ymd(new Date(y,mo,1));
  /* Same height for every week (Buzz, Dec 9): the tallest day sets the height for all, so rows don't jump. */
  eqRows();
- {const om=document.getElementById('offm'),mk=ymd(new Date(y,mo,1)).slice(0,7),ox=PICK?ev.filter(e=>!e.kind&&e.d&&e.d.slice(0,7)!==mk).sort((a,b)=>a.d<b.d?-1:1):[];
+ {const om=document.getElementById('offm'),mk=ymd(new Date(y,mo,1)).slice(0,7),ox=PICK?ev.filter(e=>!e.kind&&!e.gone&&e.d&&e.d.slice(0,7)!==mk).sort((a,b)=>a.d<b.d?-1:1):[];
   const row=e=>{EV.push(e);const nm=e.post!=null?(P[e.post].t||P[e.post].cap||'Post'):e.t;return '<button data-e="'+(EV.length-1)+'"'+(LMPON&&isL(e)?' class="lmp"':'')+' title="'+esc(nm)+'">'+e.ic+'<span>'+esc(String(nm).replace(/^(LS|GEN) /,'$1 '))+'</span><i>'+fmt(e.d)+'</i></button>'};
   const bf=ox.filter(e=>e.d.slice(0,7)<mk),af=ox.filter(e=>e.d.slice(0,7)>mk);
   const pc=PICK?C.find(x=>x.id===S.camp):null;let ph='';if(pc){const p=prog(pc),n=nextOf(pc);ph='<button class="omc" data-sideopen="1" title="Open the campaign details"><span>'+esc(pc.n)+'</span><i>Details ›</i><small>'+p+'% done'+(n?' · Next: '+esc(String(n.t).slice(0,60)):'')+'</small></button>'}
