@@ -204,7 +204,7 @@ async function liveData(env) {
    names in the caption; Buzz's 🔗 binds on the page still win. */
 const GHL_LOC = { coast: ['M7w1IRiJWp1LHRWWuBf6', 'GHL_COAST_KEY'], dck: ['s853r0q9paUe8vypa2AQ', 'GHL_DCK_KEY'] };
 async function livePosts(env, camps, reg) {
-  const cache = caches.default, key = new Request('https://mp-cache.local/ghl-posts-v2');
+  const cache = caches.default, key = new Request('https://mp-cache.local/ghl-posts-v3');
   const hit = await cache.match(key);
   if (hit) return hit.json();
   const nz = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -237,7 +237,9 @@ async function livePosts(env, camps, reg) {
         return {
           d: trPtDay(when), b, c, cap, img: m.url || p.thumbnail || '', th: m.thumbnail || p.thumbnail || '',
           l: ps.filter(x => x.previewLink).map(x => [x.platform.charAt(0).toUpperCase() + x.platform.slice(1), x.previewLink]),
-          t: cap.replace(/\s+/g, ' ').trim().slice(0, 60), at: when, k: (p.type || 'post')
+          t: cap.replace(/\s+/g, ' ').trim().slice(0, 60), at: when, k: (p.type || 'post'),
+          ins: Object.fromEntries(ps.filter(x => x.insights).map(x => [x.platform, { l: +x.insights.like || 0, c: +x.insights.comment || 0, s: +x.insights.share || 0 }])),
+          bl: [...new Set(ps.flatMap(x => String(x.summary || '').match(/https?:\/\/bit\.ly\/[A-Za-z0-9]+/g) || []))]
         };
       }).sort((x, y) => (x.at < y.at ? 1 : -1));
     } catch (e) { out.errors[b] = String(e.message || e); }
