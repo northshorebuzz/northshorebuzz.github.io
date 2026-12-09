@@ -261,9 +261,23 @@ let SET={};try{const r=await fetch('/settings',{cache:'no-store'});SET=await r.j
 const ROST=k=>{const v=(SET.binds||{})['rostage|'+k];return v==='test'||v==='locked'?v:'set'};{const pk=document.getElementById('pcard');if(pk)new MutationObserver(()=>{if(!pk.querySelector('.bldw:not([hidden])'))pk.classList.remove('bwide')}).observe(pk,{childList:true})}let ROSUB={};try{const r=await fetch('/rosub',{cache:'no-store'});if(r.ok)ROSUB=await r.json()||{}}catch(e){}
 let LMPS=[];try{const r=await fetch('/lmp',{cache:'no-store'});if(r.ok)LMPS=await r.json()||[]}catch(e){}
 let ROLIVE=null;try{const r=await fetch('/runorder-live',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.rows)ROLIVE=j.rows}}catch(e){}
+/* Live Mailchimp emails (Dec 9, 2026): read from the Worker's /mailchimp/campaigns each load, so emails never wait for the sync. Falls back to data.json emails if the Worker can't reach Mailchimp. Only coded sends count ("💙 [D15] - …" / "🥷 [D8] - …"); segment emails, tests, copies and "Don't send" ones are skipped. Campaign links come from campaigns.json aliases + campaign names; your 🔗 binds still beat them. */
+let LIVEEM=null;try{const nz=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');const AL=[];for(const c of (D.campaigns||[])){const r=R[c.id]||{};[c.n,...(r.aliases||[])].forEach(a=>{const k=nz(a);if(k.length>=4)AL.push([k,c.id])})}
+ const ptDay=iso=>{const t=new Date(new Date(iso).getTime()-7*3600e3);return t.toISOString().slice(0,10)};
+ const MO={J:0,F:1,M:2,A:3,S:8,O:9,N:10,D:11},MN=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+ const codeDay=code=>{const now=new Date();let m=null,d=null;let x=/^([A-Za-z]{3,})\.?\s*(\d{1,2})$/.exec(code);if(x){m=MN.indexOf(x[1].slice(0,3).toLowerCase());d=+x[2]}else if((x=/^([JFMASOND])\s*(\d{1,2})$/i.exec(code))){m=MO[x[1].toUpperCase()];d=+x[2]}if(m==null||m<0||!d)return null;let best=null;for(const y of [now.getFullYear()-1,now.getFullYear(),now.getFullYear()+1]){const t=new Date(y,m,d);if(!best||Math.abs(t-now)<Math.abs(best-now))best=t}return best.getFullYear()+'-'+String(best.getMonth()+1).padStart(2,'0')+'-'+String(best.getDate()).padStart(2,'0')};
+ const since=new Date(Date.now()-150*864e5).toISOString().slice(0,10)+'T00:00:00Z';const out=[];
+ for(const [list,kind,b] of [['Coast Outdoors Newsletter','LS','coast'],['Deep Cove Kayak Newsletter','GEN','dck']]){const r=await fetch('/mailchimp/campaigns?list='+encodeURIComponent(list)+'&since='+since,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(!Array.isArray(j))throw 0;
+  for(const x of j){const m=/^\s*(?:💙|🥷)?\s*\[([^\]]+)\]\s*[-–—]?\s*(.*)$/u.exec(x.name||'');if(!m)continue;const code=m[1].trim();let n=m[2].trim();
+   if(/don.?t send|test/i.test(code)||/^test email$/i.test(n)||/\(copy/i.test(n))continue;
+   const sent=x.sent?ptDay(x.sent):null;const d=sent||codeDay(code)||ptDay(x.created);if(!d)continue;
+   const st=x.status==='sent'?'sent':x.status==='schedule'?'scheduled':'draft';n=n.replace(/_/g,' · ');
+   const k=nz(n),c=[...new Set(AL.filter(a=>k.includes(a[0])).map(a=>a[1]))];
+   out.push({d,b,kind,code,n,st,pub:x.preview||'',u:'https://us18.admin.mailchimp.com/campaigns/show?id='+x.web_id,c})}}
+ out.sort((a,b)=>a.d<b.d?1:-1);LIVEEM=out}catch(e){LIVEEM=null}
 let HS=new Set(D.hidden||[]);try{const r=await fetch('/hidden',{cache:'no-store'});(await r.json()).forEach(x=>HS.add(x))}catch(e){}
 const off=c=>HS.has(c.id);
-const C=(D.campaigns||[]).filter(c=>MODE==='buzz'||!off(c)),L=MODE==='buzz'?(D.loose||[]):[],P=(D.posts||[]),ST=(D.stories||[]),PPC=(D.ppc||[]),HR=(D.hours||{}),RO=(D.runorder||{}),ROK=k=>RO[k]||{weeks:{}},EM=(D.emails||[]);
+const C=(D.campaigns||[]).filter(c=>MODE==='buzz'||!off(c)),L=MODE==='buzz'?(D.loose||[]):[],P=(D.posts||[]),ST=(D.stories||[]),PPC=(D.ppc||[]),HR=(D.hours||{}),RO=(D.runorder||{}),ROK=k=>RO[k]||{weeks:{}},EM=(LIVEEM||D.emails||[]);
 const pk=p=>'p:'+p.d+':'+String(p.cap||p.t||'').slice(0,30),ek=m=>'e:'+m.kind+':'+m.code;
 const applyBinds=()=>{const B=SET.binds||{};P.forEach(p=>{if(p._c===undefined)p._c=p.c||null;const v=B[pk(p)];p.c=v?(v==='-'?null:v):p._c});EM.forEach(m=>{if(!m._c)m._c=m.c||[];const v=B[ek(m)];m.c=v?(v==='-'?[]:[v]):m._c})};applyBinds();
 const T='https://trello.com/c/';
