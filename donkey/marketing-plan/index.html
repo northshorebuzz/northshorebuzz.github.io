@@ -257,9 +257,6 @@ summary::after{content:"⌄";color:var(--mut)}details[open] summary::after{conte
 .dps .snd{margin-top:6px;border:0;background:#111;color:#fff;padding:8px 14px;border-radius:10px;font:700 13px 'Open Sans'}
 .it button.tk{padding:0;cursor:pointer;background:#fff}.it button.tk:hover{border-color:#111}.it.done button.tk{background:var(--coast)}.it.done span{color:#9ca3af;text-decoration:line-through}
 .card a{display:inline-block;margin-top:10px;background:#111;color:#fff;text-decoration:none;padding:8px 14px;border-radius:10px;font-weight:700;font-size:13px}
-.how{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--mut)}
-.how summary{font-weight:700;display:block}.how summary::after{content:""}
-.how ul{padding-left:18px}.how li{margin:4px 0}
 .err{padding:40px 0;color:var(--mut)}
 /* Laptop/desktop: scale up ~118% to match the artifact (Buzz, Dec 7). Phones unchanged. */
 @media (min-width:900px){html{zoom:1.18}.dock{top:auto;bottom:16px;transform:none;max-height:calc(70vh / 1.18)}}
@@ -277,14 +274,6 @@ summary::after{content:"⌄";color:var(--mut)}details[open] summary::after{conte
 <aside class="side" id="side" hidden></aside><div class="ppbox" id="ppbox" hidden></div>
 <section id="v-plan" class="plan" hidden></section>
 <section id="v-camp" hidden><div class="cards" id="cards"></div></section>
-<details class="how"><summary>How the data got in</summary><ul>
-<li>This page reads one data file (data.json) from GitHub: northshorebuzz/northshorebuzz.github.io › donkey/marketing-plan/. The marketing-plan Cloudflare Worker serves both.</li>
-<li id="howsrc"></li>
-<li>Campaigns = Trello cards in the Workblocks list on "Inbox - Marketing Team / Requests" (Coast Outdoors or DCK label). Steps = their checklists. Done = ticked in Trello. "Can't run until" = checklists named Dependancy/Dependencies.</li>
-<li>Posts: published (solid) and scheduled (dashed) Instagram + Facebook posts from the HighLevel Social Planner, Coast + DCK.</li>
-<li>Emails: Coast LS and DCK GEN from the Mailchimp API (names, dates, status, preview links; no content). Drafts and scheduled show dashed.</li>
-<li>To refresh: the daily sync (not built yet) rewrites data.json before 5am PT. If this page goes stale, check the "updated" date at the top, then the sync's Slack DM.</li>
-</ul></details>
 </div>
 <script>
 (async()=>{
@@ -373,7 +362,7 @@ for(const c of C){const m=[...String(c.desc||'').matchAll(/Event Day\s*\d+\s*[-�
 const GD=c=>c.days&&c.days.length?c.days:(c.a?[c.a]:[]);
 const now=new Date(),TODAY=ymd(now);
 document.getElementById('upd').textContent=D.updated?'updated '+new Date(D.updated).toLocaleDateString('en-CA',{month:'short',day:'numeric'}):'not synced yet';
-document.getElementById('howsrc').textContent='Last update: '+(D.updated||'never')+'. '+(D.source||'');
+
 if(MODE==='buzz')document.getElementById('evtag').innerHTML='<span class="ev">Everything view</span>';
 const EV=[];let S={tab:'cal',brand:'all',camp:null,m:new Date(now.getFullYear(),now.getMonth(),1)};try{S.who=localStorage.getItem('mp-who')||''}catch(e){}
 try{const s=JSON.parse(localStorage.getItem('mp-'+MODE)||'{}');if(s.tab)S.tab=s.tab;if(s.brand)S.brand=s.brand}catch(e){}
