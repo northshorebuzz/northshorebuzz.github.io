@@ -148,7 +148,7 @@ function trBuild(cards, reg, extra = [], now = Date.now()) {
     const b = trBrands(c), t = trClean(c.name);
     if (!b.length || /^(RE|RH|GB):/i.test(t) || /^(LS|LSN|GEN)\b/i.test(t)) continue;
     const { deps } = trGroups(c, now);
-    const o = { d: trPtDay(c.due) || trTextDate(t, now), k: trKind(t), t, x: (c.dueComplete || c.list === 'Done') ? 1 : 0, b, u: c.shortLink };
+    const o = { d: trPtDay(c.due) || trTextDate(t, now), k: trKind(t), t, x: (c.dueComplete || c.list === 'Done') ? 1 : 0, b, u: c.shortLink, dd: c.due ? 1 : 0 };
     const dep = deps.find(x => !x.x);
     if (dep) o.dep = dep.w ? dep.w + ': ' + dep.t : dep.t;
     loose.push(o);
@@ -161,7 +161,7 @@ function trBuild(cards, reg, extra = [], now = Date.now()) {
 async function liveData(env) {
   const base = JSON.parse(await fromGitHub('data.json'));
   try {
-    const cache = caches.default, key = new Request('https://mp-cache.local/trello-v3');
+    const cache = caches.default, key = new Request('https://mp-cache.local/trello-v4');
     let live, hit = await cache.match(key);
     if (hit) live = await hit.json();
     else {
