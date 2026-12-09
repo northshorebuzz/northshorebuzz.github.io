@@ -11,7 +11,7 @@ const BOOKS = {
   LS:  { id: '1FveUepBN4RJpTyjlhZ4sa_GfomZNiaHNlBrC6qIpGIg', tab: 'LS Emails - 2026' },
   GEN: { id: '1nS68nTzVEdYFhOTx6dGt5d6Bce5uUhiVXXHA_Un2CYY', tab: '2026 GEN' }
 };
-// Columns: A label, B week of, C confirmed, D LMP, E-G topics 1-3, H topic 4, J notes
+// Columns: A label, B week of, C set by marketing (tick), D send date, E-G topics 1-3, H topic 4, I date released, J notes
 const TOPIC_COL = 5, NOTES_COL = 10;
 
 function rows_(kind) {
@@ -26,7 +26,7 @@ function doGet(e) {
   for (const kind in BOOKS) {
     rows_(kind).v.forEach(r => {
       if (/^Email \d+/.test(String(r[0]).trim())) rows.push({
-        kind, label: String(r[0]).trim(), week: r[1], ok: /✅|true|yes/i.test(r[2] || ''),
+        kind, label: String(r[0]).trim(), week: r[1], ok: /✅|true|yes/i.test(r[2] || ''), date: String(r[3] || '').trim(),
         topics: [r[4], r[5], r[6], r[7]].map(x => String(x || '').trim()).filter(Boolean)
       });
     });
