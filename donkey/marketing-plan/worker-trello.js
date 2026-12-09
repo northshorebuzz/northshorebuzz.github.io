@@ -177,10 +177,66 @@ async function liveData(env) {
     }
     if (live.campaigns && live.campaigns.length) {
       base.campaigns = live.campaigns; base.loose = live.loose; base.updated = live.at;
-      base.source = 'Campaigns + loose cards live from Trello (' + live.at + '); emails live from Mailchimp; posts, PPC and hours from the last data.json push.';
+      base.source = 'Campaigns + loose cards live from Trello (' + live.at + '); emails live from Mailchimp; posts live from HighLevel; PPC and hours from the last data.json push.';
     }
   } catch (e) { base.trelloError = String(e.message || e); }
+  try {
+    const reg = (JSON.parse(await fromGitHub('campaigns.json')).campaigns) || {};
+    const lp = await livePosts(env, base.campaigns, reg);
+    for (const [b, ps] of Object.entries(lp.brands || {})) base.posts = [...(base.posts || []).filter(p => p.b !== b), ...ps];
+    if (Object.keys(lp.errors || {}).length) base.postsError = lp.errors;
+    base.postsAt = lp.at;
+  } catch (e) { base.postsError = String(e.message || e); }
   return base;
+}
+
+/* HighLevel Social Planner posts, live (Dec 9, 2026). Keys: GHL_COAST_KEY, GHL_DCK_KEY
+   (Private Integrations, scope "View social media posts" only). Published posts from the
+   last 150 days; Instagram + Facebook copies of one post (same parentPostId) become one
+   post with both links. Cached 5 min. Campaign guess = campaigns.json aliases + campaign
+   names in the caption; Buzz's 🔗 binds on the page still win. */
+const GHL_LOC = { coast: ['M7w1IRiJWp1LHRWWuBf6', 'GHL_COAST_KEY'], dck: ['s853r0q9paUe8vypa2AQ', 'GHL_DCK_KEY'] };
+async function livePosts(env, camps, reg) {
+  const cache = caches.default, key = new Request('https://mp-cache.local/ghl-posts-v2');
+  const hit = await cache.match(key);
+  if (hit) return hit.json();
+  const nz = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const AL = [];
+  for (const c of camps || []) [c.n, ...(((reg || {})[c.id] || {}).aliases || [])].forEach(a => { const k = nz(a); if (k.length >= 4) AL.push([k, c.id]); });
+  const out = { at: new Date().toISOString(), brands: {}, errors: {} };
+  const from = new Date(Date.now() - 150 * 864e5).toISOString(), to = new Date(Date.now() + 864e5).toISOString();
+  for (const [b, [loc, kname]] of Object.entries(GHL_LOC)) {
+    const tok = env[kname];
+    if (!tok) { out.errors[b] = kname + ' not set'; continue; }
+    try {
+      const raw = [];
+      for (let skip = 0; skip < 400; skip += 100) {
+        const r = await fetch(`https://services.leadconnectorhq.com/social-media-posting/${loc}/posts/list`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + tok, Version: '2021-07-28', 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({ type: 'published', limit: '100', skip: String(skip), fromDate: from, toDate: to })
+        });
+        if (!r.ok) throw new Error('HighLevel ' + r.status);
+        const j = await r.json(), ps = ((j.results || {}).posts) || [];
+        raw.push(...ps);
+        if (ps.length < 100) break;
+      }
+      const groups = {};
+      for (const p of raw) { if (p.deleted || p.status !== 'published') continue; const cz = nz(p.summary).slice(0, 40); const g = cz ? trPtDay(p.publishedAt || p.displayDate || p.createdAt) + '|' + cz : (p.parentPostId || p._id); (groups[g] = groups[g] || []).push(p); }
+      out.brands[b] = Object.values(groups).map(ps => {
+        const p = ps[0], cap = p.summary || '', when = p.publishedAt || p.displayDate || p.createdAt;
+        const m = (p.media || [])[0] || {};
+        const k = nz(cap), c = (AL.find(a => k.includes(a[0])) || [])[1] || '';
+        return {
+          d: trPtDay(when), b, c, cap, img: m.url || p.thumbnail || '', th: m.thumbnail || p.thumbnail || '',
+          l: ps.filter(x => x.previewLink).map(x => [x.platform.charAt(0).toUpperCase() + x.platform.slice(1), x.previewLink]),
+          t: cap.replace(/\s+/g, ' ').trim().slice(0, 60), at: when, k: (p.type || 'post')
+        };
+      }).sort((x, y) => (x.at < y.at ? 1 : -1));
+    } catch (e) { out.errors[b] = String(e.message || e); }
+  }
+  await cache.put(key, new Response(JSON.stringify(out), { headers: { 'cache-control': 'max-age=300' } }));
+  return out;
 }
 
 if (typeof module !== 'undefined') module.exports = { trBuild, trTextDate, trKind, trNear };
