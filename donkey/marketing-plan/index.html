@@ -347,6 +347,14 @@ summary::after{content:"⌄";color:var(--mut)}details[open] summary::after{conte
 .err{padding:40px 0;color:var(--mut)}
 /* Laptop/desktop: scale up ~118% to match the artifact (Buzz, Dec 7). Phones unchanged. */
 @media (min-width:900px){html{zoom:1.18}.dock{top:auto;bottom:16px;transform:none;max-height:calc(70vh / 1.18)}}
+.cvr{position:fixed;left:16px;top:120px;z-index:9;display:flex;flex-direction:column;gap:6px;max-width:200px;max-height:45vh;overflow:auto}
+.cvr button{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font:600 12px/1.25 inherit;font-family:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.cvr button:hover{border-color:#111}.cvr .cvi{flex:none;width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#00c4cc,#7d2ae8);color:#fff;display:grid;place-items:center;font-size:14px}
+.cvm{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center}.cvm[hidden]{display:none}
+.cvm .cvb{background:#fff;border-radius:14px;width:min(1000px,92vw);height:86vh;display:flex;flex-direction:column;overflow:hidden}
+.cvm .cvh{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:800;font-size:14px}
+.cvm .cvh span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cvm .cvh a{background:#111;color:#fff;text-decoration:none;padding:6px 10px;border-radius:8px;font-size:12px}
+.cvm .cvh button{border:0;background:none;font-size:22px;cursor:pointer;line-height:1}.cvm iframe{flex:1;border:0;width:100%}
 </style></head><body><div class="wrap">
 <h1>Marketing Plan</h1><div class="sub">Coast Outdoors &amp; Deep Cove Kayak · <span class="note" id="upd"></span><span id="evtag"></span></div>
 <div class="top">
@@ -357,7 +365,7 @@ summary::after{content:"⌄";color:var(--mut)}details[open] summary::after{conte
 <div id="deps"></div>
 <section id="v-cal" hidden><div class="mrow"><div class="hside l" id="hrsL"></div><div class="months" id="months"></div><div class="hside r" id="hrsR"></div></div><div class="calw"><div id="offm" hidden></div><div class="grid" id="grid"></div></div></section>
 <div class="dscrim" id="dmod" hidden><div class="dcard" role="dialog" aria-modal="true" aria-label="Dependencies"></div></div><div class="scrim" id="scrim"><div class="pcard" id="pcard"></div></div>
-<div class="ndp" id="ndp"></div><div class="twd" id="twd"></div><div class="dock" id="dock"><button class="tg" id="tg" aria-expanded="false">☰ Campaigns</button><div class="ls" id="pills" hidden></div></div>
+<div class="cvr" id="cvr" hidden></div><div class="cvm" id="cvm" hidden><div class="cvb"><div class="cvh"><span id="cvt"></span><a id="cvo" href="#" target="_blank" rel="noopener">Open in Canva ↗</a><button id="cvx" aria-label="Close">×</button></div><iframe id="cvf" allowfullscreen allow="fullscreen"></iframe></div></div><div class="ndp" id="ndp"></div><div class="twd" id="twd"></div><div class="dock" id="dock"><button class="tg" id="tg" aria-expanded="false">☰ Campaigns</button><div class="ls" id="pills" hidden></div></div>
 <aside class="side" id="side" hidden></aside><div class="ppbox" id="ppbox" hidden></div>
 <section id="v-plan" class="plan" hidden></section>
 <section id="v-camp" hidden><div class="cards" id="cards"></div></section>
@@ -722,6 +730,10 @@ document.addEventListener('click',e=>{const el=e.target.closest('#twd');if(!el)r
  const dl=e.target.closest('[data-skd]');if(dl){const L=STK().slice();L.splice(+dl.dataset.skd,1);stkSave(L);return}
  if(e.target.closest('[data-sks]')){const v=id=>document.getElementById(id).value;const it={t:v('sk-t').trim(),ty:v('sk-ty'),who:v('sk-who').trim(),dis:+v('sk-dis')||0,cost:+v('sk-c')||0,lossC:+v('sk-lc')||0,lossO:+v('sk-lo')||0};if(!it.t){alertBox('Add what’s at stake first');return}const L=STK().slice();if(STK_ED>=0)L[STK_ED]=it;else L.push(it);STK_ED=null;stkSave(L);return}
 });
+/* Canva designs on a picked campaign (Buzz, Dec 10): any canva.com/design link in the campaign card or its extra cards' descriptions floats as a tile on the left; click = the design opens in a pop-up. Uses Canva's view?embed link, so the design must be shared as "anyone with the link can view"; Open in Canva is always there as the fallback. */
+const cvLinks=c=>{const out=[],seen=new Set();for(const k of [c,...(c.more||[])]){const d=String(k.desc||''),re=/(?:\[([^\]]*)\]\()?(https?:\/\/(?:www\.)?canva\.com\/design\/([A-Za-z0-9_-]+)(?:\/([A-Za-z0-9_-]+))?[^\s)"]*)/g;let m;while((m=re.exec(d))){if(seen.has(m[3]))continue;seen.add(m[3]);const lt=(m[1]||'').trim(),gen=!lt||/^(canva( link)?|here|link|graphic|design|https?:)/i.test(lt);out.push({n:gen?(k.n||c.n):lt,u:m[2].replace(/[\])]+$/,''),em:'https://www.canva.com/design/'+m[3]+(m[4]?'/'+m[4]:'')+'/view?embed'})}}return out};
+function canvaRail(sc){const r=document.getElementById('cvr'),L=sc?cvLinks(sc):[];r.hidden=!L.length;r.innerHTML=L.map((l,i)=>'<button data-cv="'+i+'" title="'+esc(l.n)+'"><span class="cvi">🎨</span><span>'+esc(l.n)+'</span></button>').join('');r.onclick=e=>{const b=e.target.closest('[data-cv]');if(!b)return;const l=L[+b.dataset.cv];document.getElementById('cvt').textContent=l.n;document.getElementById('cvo').href=l.u;document.getElementById('cvf').src=l.em;document.getElementById('cvm').hidden=false}}
+{const cx=()=>{document.getElementById('cvm').hidden=true;document.getElementById('cvf').src='about:blank'};document.getElementById('cvx').onclick=cx;document.getElementById('cvm').onclick=e=>{if(e.target.id==='cvm')cx()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.getElementById('cvm').hidden)cx()})}
 function render(){
  for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',b.dataset.t===S.tab);
  for(const b of document.querySelectorAll('#brands button'))b.setAttribute('aria-pressed',b.dataset.b===S.brand);
@@ -753,7 +765,7 @@ document.getElementById('side').onclick=async e=>{{const mb=e.target.closest('.b
  document.getElementById('deps').hidden=S.tab==='cal';document.getElementById('dock').hidden=S.tab!=='cal';
  deps();plan();cal();cards();save();
  const sc=S.tab==='cal'&&C.find(x=>x.id===S.camp),sd=document.getElementById('side');
- if(S.camp!==LASTCAMP){LASTCAMP=S.camp;SIDEOPEN=false}sd.hidden=!sc||!SIDEOPEN;document.body.classList.toggle('panel',!!sc);sideSide();{sd.classList.remove('L','F');sd.classList.add('B');document.body.classList.remove('sideL','sideF')}
+ canvaRail(sc);if(S.camp!==LASTCAMP){LASTCAMP=S.camp;SIDEOPEN=false}sd.hidden=!sc||!SIDEOPEN;document.body.classList.toggle('panel',!!sc);sideSide();{sd.classList.remove('L','F');sd.classList.add('B');document.body.classList.remove('sideL','sideF')}
  TK.length=0;PANEL=true;
  if(sc){const od=sc.deps.filter(d=>!d.x),who=[...new Set(od.map(d=>d.w))];
   const dp=od.length?'<div class="dps"><h4>Dependencies</h4><div class="who">Needed from: '+who.map(esc).join(', ')+'</div>'+sc.deps.map((d,di)=>d.x?'':'<div class="it">'+tkBtn(d,sc)+'<span>'+esc(d.w)+' – '+esc(d.t)+'</span>'+(MODE==='team'&&d.ci?'<button class="mk" data-mk="'+di+'">Mark done</button>':'')+'</div>'+(MODE==='team'&&S.mk===sc.id+':'+di?'<div class="mkf"><textarea id="mk-note" maxlength="400" placeholder="What did you send or do? (needed)"></textarea><button class="snd" data-snd="'+di+'">Done – tell Buzz &amp; Ash</button></div>':'')).join('')+'</div>':'';
