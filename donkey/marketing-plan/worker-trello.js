@@ -199,8 +199,30 @@ async function liveData(env) {
     if (Object.keys(lp.errors || {}).length) base.postsError = lp.errors;
     base.postsAt = lp.at;
   } catch (e) { base.postsError = String(e.message || e); }
+  /* Planyway hours saved through POST /b/<key>/hours live in KV "hours" and win over the GitHub copy (Dec 10, 2026). */
+  try { const kh = JSON.parse(await env.STATE.get('hours') || 'null'); if (kh) base.hours = mergeHours(base.hours, kh); } catch (e) { base.hoursError = String(e.message || e); }
   return base;
 }
+
+/* Merge hours: camp[id] merged week by week; weeks merged by week; cards (a list) replaced card by card
+   (matched on u, else n); unassigned/general replaced. Every week not sent is kept. */
+function mergeHours(a, b) {
+  const o = JSON.parse(JSON.stringify(a || {}));
+  const key = c => (c && (c.u || c.n)) || JSON.stringify(c);
+  for (const [k, v] of Object.entries(b || {})) {
+    if (k === 'camp') { o.camp = o.camp || {}; for (const [id, w] of Object.entries(v || {})) o.camp[id] = Object.assign({}, o.camp[id], w); }
+    else if (k === 'weeks') o.weeks = Object.assign({}, o.weeks, v);
+    else if (k === 'cards' && Array.isArray(v)) { const m = new Map((Array.isArray(o.cards) ? o.cards : []).map(c => [key(c), c])); for (const c of v) m.set(key(c), c); o.cards = [...m.values()]; }
+    else if (k === 'cards' && v && typeof v === 'object') o.cards = Object.assign({}, Array.isArray(o.cards) ? {} : o.cards, v);
+    else o[k] = v;
+  }
+  return o;
+}
+
+/* Routes added in the main Worker (Dec 10, 2026, V12):
+   POST /b/<BUZZ_KEY>/hours {camp, cards, weeks, unassigned, general} -> merged into KV "hours"
+     (copy before each save in KV "hours-prev"). GET /b/<BUZZ_KEY>/hours reads it.
+   Why: the Planyway hours run needs Buzz's computer (Chrome), and those runs can't push to GitHub. */
 
 /* HighLevel Social Planner posts, live (Dec 9, 2026). Keys: GHL_COAST_KEY, GHL_DCK_KEY
    (Private Integrations, scope "View social media posts" only). Published posts from the
