@@ -401,6 +401,8 @@ function plan(){
 }
 function pills(){
  const cs=C.filter(c=>inB(c.b));
+ /* Campaigns button takes the brand colour (Buzz, Dec 9): Coast green, DCK blue, black for both */
+ {const tg=document.getElementById('tg');if(tg)tg.style.background=S.brand==='coast'?'#32B44A':S.brand==='dck'?'#1B4F8A':'#111'}
  document.getElementById('pills').innerHTML='<button class="wlb" data-wl="1" aria-pressed="'+!!S.wl+'">📋 '+S.m.toLocaleDateString('en-CA',{month:'long'})+' workload</button>'+(S.camp?'<button class="clr" data-c="">✕ Clear</button>':'')+(MODE==='buzz'?'<button data-c="loose" aria-pressed="'+(S.camp==='loose')+'">🧩 Loose cards</button>':'')+(MODE==='buzz'?prows(cs.filter(c=>!off(c)))+(cs.some(off)?'<div class="hdl">Hidden from team</div>'+prows(cs.filter(off)):''):cs.map(c=>'<button data-c="'+esc(c.id)+'" aria-pressed="'+(S.camp===c.id)+'">'+esc(c.n)+'</button>').join(''))+'<div class="thm">'+[['th:ski','⛷ Ski stoke','#17B9ED'],['th:paddle','🛶 Paddle stoke','#32B44A'],['th:needle','⭐ Needle movers','#E3B505']].map(([k,l,cl])=>'<button data-c="'+k+'" aria-pressed="'+(S.camp===k)+'" style="--tc:'+cl+'">'+l+'</button>').join('')+'</div>';
 }
 function prows(a){return a.map(c=>'<div class="prow'+(off(c)?' off':'')+'"><button data-c="'+esc(c.id)+'" aria-pressed="'+(S.camp===c.id)+'">'+esc(c.n)+'</button><button class="hd" data-ed="'+esc(c.id)+'" title="Set dates" aria-label="Set dates for '+esc(c.n)+'">📅</button><button class="hd" data-h="'+esc(c.id)+'" title="'+(off(c)?'Show again':'Hide')+'" aria-label="'+(off(c)?'Show '+esc(c.n)+' again':'Hide '+esc(c.n))+'">'+(off(c)?'🙈':'👁')+'</button></div>').join('')}
