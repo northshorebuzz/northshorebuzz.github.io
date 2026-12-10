@@ -568,8 +568,8 @@ document.addEventListener('click',async e=>{
  if(e.target.closest('[data-lmpon]')){LMPON=!LMPON;try{localStorage.setItem('mp-lmp',LMPON?'1':'0')}catch(_){};render();return}
  const b=e.target.closest('.lmpk');if(!b)return;e.stopPropagation();const k=b.dataset.lk,au=!!b.dataset.au,prev=(SET.lmpMarks||[]).slice(),M=new Set(prev);
  const was=!M.has('!'+k)&&(M.has(k)||au),ops=[];
- if(was){if(M.has(k)){M.delete(k);ops.push({k,on:false,ref:b.dataset.ref||''})}if(au){M.add('!'+k);ops.push({k:'!'+k,on:true,ref:''})}}
- else{if(M.has('!'+k)){M.delete('!'+k);ops.push({k:'!'+k,on:false,ref:''})}if(!au){M.add(k);ops.push({k,on:true,ref:b.dataset.ref||''})}}
+ if(was){if(M.has(k)){M.delete(k);ops.push({k,on:false,ref:b.dataset.ref||''})}if(au){M.add('!'+k);ops.push({k:'!'+k,on:true,ref:b.dataset.ref||''})}}
+ else{if(M.has('!'+k)){M.delete('!'+k);ops.push({k:'!'+k,on:false,ref:b.dataset.ref||''})}if(!au){M.add(k);ops.push({k,on:true,ref:b.dataset.ref||''})}}
  SET.lmpMarks=[...M];b.classList.toggle('on',!was);b.setAttribute('aria-pressed',!was);render();
  try{for(const o of ops){const r=await fetch(location.pathname.replace(/\/+$/,'')+'/settings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lmpMark:o})});if(!r.ok)throw 0}}catch(x){SET.lmpMarks=prev;b.classList.toggle('on',was);b.title='Could not save, try again';render()}},true);
 function cal(){
