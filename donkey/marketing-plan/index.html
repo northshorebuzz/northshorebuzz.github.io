@@ -366,7 +366,7 @@ const addD=(d,n)=>{const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+
 const linksFor=p=>{const out=new Set();for(const b of (p.bl||[])){const k=b.replace(/^https?:\/\//,'');if(CL[k])out.add(k)}const c=p.c&&(D.campaigns||[]).find(x=>x.id===p.c);if(c){const us=new Set((String(c.desc||'').match(/https?:\/\/[^\s)\]"<>]+/g)||[]).map(nU));const cn=nzw(String(c.n).replace(/\d.*$/,''));for(const [k,l] of Object.entries(CL)){if(l.b&&l.b!==p.b&&!(p.co||[]).includes(l.b))continue;if(us.has(nU(l.u))||(cn.length>=5&&nzw(l.t).includes(cn)))out.add(k)}}return [...out]};
 const CLAIM={};const claimAll=()=>{for(const k in CLAIM)delete CLAIM[k];P.forEach(p=>{if(p.plan)return;p._lk=linksFor(p);for(const k of p._lk)for(let i=0;i<7;i++){const dd=addD(p.d,i);(CLAIM[k+'|'+dd]=CLAIM[k+'|'+dd]||[]).push(p)}})};
 const clicksOf=p=>{let s=0;for(const k of p._lk||[])for(let i=0;i<7;i++){const dd=addD(p.d,i),n=((CL[k]||{}).d||{})[dd]||0;if(n)s+=n/(CLAIM[k+'|'+dd]||[p]).length}return Math.round(s*10)/10};
-const IC={LS:'✉️',GEN:'✉️',SM:'📱',Email:'✉️',Poster:'🖼️',Web:'🌐'};
+const IC={LS:'✉️',GEN:'✉️',SM:'📱',Email:'✉️',Poster:'🖼️',Web:'🌐',Task:'⚙️'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmt=s=>pd(s).toLocaleDateString('en-CA',{month:'short',day:'numeric'});
