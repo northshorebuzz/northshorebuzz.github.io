@@ -132,6 +132,21 @@ body:has(#side.B:not([hidden])) #offm{top:auto;bottom:calc(var(--bh,30vh) + 14px
 .fm button.sv{margin-top:16px;border:0;background:#111;color:#fff;padding:10px 16px;border-radius:10px;font:700 13px 'Open Sans'}
 @media(max-width:760px){.dock{top:auto;bottom:16px;transform:none}}
 .months{display:flex;gap:6px;justify-content:center;margin:0 0 12px;flex-wrap:wrap}
+.mrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:6px;margin:0 0 12px}
+.mrow .months{margin:0}
+.hside{display:flex;gap:6px;align-items:center;min-height:36px}
+.hside.l{justify-content:flex-end}
+.hside.r{justify-content:flex-start}
+.hside .hc{height:36px;box-sizing:border-box;min-width:0;padding:2px 10px;border-radius:10px;display:flex;flex-direction:column;justify-content:center;line-height:1.1;background:#fff}
+.hside .hc span{font-size:9px;white-space:nowrap}
+.hside .hc b{font-size:13px;white-space:nowrap}
+.hside .hc.now{border-color:#111}
+.hside .hc .hl{font-style:normal;color:#c2410c;text-transform:none}
+.hside .hbx{display:inline;margin-left:3px;font-size:9px;color:#b91c1c;font-weight:700}
+.hside .twc{cursor:pointer;font:inherit;text-align:center}
+.hlmp{height:24px;width:24px;border:1px solid #d9d9d9;background:#fff;border-radius:999px;font-size:11px;cursor:pointer;padding:0}
+.hlmp[aria-pressed=true]{background:#8E44AD;border-color:#8E44AD}
+
 .months button{border:0;background:#f3f4f6;padding:8px 14px;border-radius:10px;font:700 13px 'Open Sans';min-height:36px}
 .months button[aria-pressed=true]{background:#111;color:#fff}
 .thm{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.thm button{border:2px solid var(--tc)!important;background:#fff!important;color:#111!important;border-radius:999px!important;font-weight:700}.thm button[aria-pressed=true]{background:var(--tc)!important;color:#fff!important}
@@ -278,7 +293,7 @@ summary::after{content:"⌄";color:var(--mut)}details[open] summary::after{conte
   <div class="seg" id="types"><button data-y="emails">✉️ Emails</button><button data-y="posts">📱 Posts</button><button data-ppc="1">💰 PPC</button><button data-hrs="1">⏱ Staff hours</button><button data-vis="1" title="Show the planned emails for the long-term plan">🔭 Long-term vision</button></div></div>
 </div>
 <div id="deps"></div>
-<section id="v-cal" hidden><div id="hrs"></div><div class="months" id="months"></div><div class="calw"><div id="offm" hidden></div><div class="grid" id="grid"></div></div></section>
+<section id="v-cal" hidden><div class="mrow"><div class="hside l" id="hrsL"></div><div class="months" id="months"></div><div class="hside r" id="hrsR"></div></div><div class="calw"><div id="offm" hidden></div><div class="grid" id="grid"></div></div></section>
 <div class="dscrim" id="dmod" hidden><div class="dcard" role="dialog" aria-modal="true" aria-label="Dependencies"></div></div><div class="scrim" id="scrim"><div class="pcard" id="pcard"></div></div>
 <div class="dock" id="dock"><button class="tg" id="tg" aria-expanded="false">☰ Campaigns</button><div class="ls" id="pills" hidden></div></div>
 <aside class="side" id="side" hidden></aside><div class="ppbox" id="ppbox" hidden></div>
@@ -440,7 +455,13 @@ const dayNo=(c,gd,gi)=>{const MN=['jan','feb','mar','apr','may','jun','jul','aug
 const twHrs=i=>{const sl=x=>String(x||'').replace(/^.*\/c\//,'').slice(0,8),hc=(HR.cards||[]).find(c=>sl(c.u)===i.u||(c.n&&c.n===i.t)),pw=hc?(Object.keys(hc.days||{}).length?Object.values(hc.days):Object.values(hc.w||{})).reduce((a,h)=>a+(+h||0),0):0,mh=i.d?MH('i:'+i.d+':'+String(i.t||'').slice(0,40)):null;return pw+(mh?mh.m/60:0)};
 const TWS=()=>(D.loose||[]).filter(i=>i.tw&&inB(i.b)).map(i=>({...i,h:twHrs(i),when:i.d||i.la||''})).sort((a,b)=>a.when<b.when?1:-1);
 const beyondWk=()=>{const o={};for(const [k,v] of Object.entries(SET.binds||{})){if(!k.startsWith('hrs|'))continue;const m=/^(\d+):b:(\d{4}-\d{2}-\d{2})$/.exec(v||'');if(m&&+m[1]>0){const ws=sunStart(pd(m[2]));o[ws]=(o[ws]||0)+(+m[1])/60}}return o};
-function hrStrip(){if(!HRON)return '';const BY=beyondWk();const t0=sunStart(new Date());const cells=[0,1,2,3,4].map(k=>{const x=pd(t0);x.setDate(x.getDate()-7*k);const ws=ymd(x),h0=(HR.weeks||{})[ws],bx=BY[ws]||0,h=h0==null&&!bx?null:(h0||0)+bx;const lab=k===0?'This week':k===1?'Last week':'Week −'+k;return '<div class="hc'+(h>60?' red':'')+(h==null?' na':'')+'" title="Week of '+fmt(ws)+(h>60?' · over 60h':'')+(bx?' · includes '+fh(bx)+' beyond the 9–5':'')+'"><span>'+lab+'</span><b>'+(h==null?'—':fh(h))+'</b>'+(bx?'<small class="hbx">+'+fh(bx)+' beyond</small>':'')+'</div>'}).join('');const lc=[0,1,2,3,4].map(k=>{const x=pd(t0);x.setDate(x.getDate()-7*k);const ws=ymd(x),n=LMPS.filter(l=>l.at&&sunStart(new Date(l.at))===ws).length,lh=((HR.lmp||{})[ws]);return '<div class="hc lm'+(n?'':' na')+'" title="Running orders or feedback that came in under 3 weeks before the email"><span>LMPs</span><b>'+n+(lh!=null?' · '+fh(lh):'')+'</b></div>'}).join('');return '<div class="hstrip"><div class="hl">⏱ Staff hours · Coast<small>red over 60h</small><span class="lmptg"><button data-lmpon aria-pressed="'+LMPON+'" title="Turn LMP campaigns, emails and posts purple">⚡ LMPs</button></span></div>'+cells+(()=>{const T=TWS(),c30=ymd(new Date(Date.now()-30*864e5)),R=T.filter(t=>t.when>=c30),th=R.reduce((a,t)=>a+t.h,0);return '<button class="hc twc'+(S.twl?' on':'')+'" data-twl="1" title="Cards labelled additions/tweaks, last 30 days - click for the list"><span>🔧 Tweaks · 30 days</span><b>'+R.length+' · '+(th?fh(th):'0h')+'</b></button>'})()+'</div>'}
+function hrStrip(){if(!HRON)return {L:'',R:''};const BY=beyondWk();const t0=sunStart(new Date());
+/* Staff hours sit either side of the month buttons (Buzz, Dec 9): left = Week -4, -3, -2; right = Last week, This week, Tweaks. Same height as the month row, so turning it on never moves the calendar. */
+const cell=k=>{const x=pd(t0);x.setDate(x.getDate()-7*k);const ws=ymd(x),h0=(HR.weeks||{})[ws],bx=BY[ws]||0,h=h0==null&&!bx?null:(h0||0)+bx,n=LMPS.filter(l=>l.at&&sunStart(new Date(l.at))===ws).length;const lab=k===0?'This week':k===1?'Last week':'Week −'+k;return '<div class="hc'+(h>60?' red':'')+(h==null?' na':'')+(k===0?' now':'')+'" title="Week of '+fmt(ws)+(h>60?' · over 60h':'')+(bx?' · includes '+fh(bx)+' beyond the 9–5':'')+(n?' · '+n+' LMP'+(n>1?'s':''):'')+'"><span>'+lab+(n?' <i class="hl">⚡'+n+'</i>':'')+'</span><b>'+(h==null?'—':fh(h))+(bx?'<small class="hbx">+'+fh(bx)+'</small>':'')+'</b></div>'};
+const T=TWS(),c30=ymd(new Date(Date.now()-30*864e5)),R=T.filter(t=>t.when>=c30),th=R.reduce((a,t)=>a+t.h,0);
+const tw='<button class="hc twc'+(S.twl?' on':'')+'" data-twl="1" title="Cards labelled additions/tweaks, last 30 days - click for the list"><span>🔧 Tweaks</span><b>'+R.length+' · '+(th?fh(th):'0h')+'</b></button>';
+const lt='<button class="hlmp" data-lmpon aria-pressed="'+LMPON+'" title="Turn LMP campaigns, emails and posts purple">⚡</button>';
+return {L:[4,3,2].map(cell).join(''),R:cell(1)+cell(0)+tw+lt}}
 let VISON=false;try{VISON=localStorage.getItem('mp-vis')==='1'}catch(_){}
 let LMPON=false;try{LMPON=localStorage.getItem('mp-lmp')==='1'}catch(_){}
 const LMK=()=>new Set(SET.lmpMarks||[]);
@@ -509,7 +530,7 @@ document.addEventListener('click',async e=>{
 function cal(){
  pills();
  const m=S.m,y=m.getFullYear(),mo=m.getMonth();
- document.getElementById('hrs').innerHTML=hrStrip();document.getElementById('months').innerHTML=monthList().map(([yy,mm])=>'<button data-y="'+yy+'" data-m="'+mm+'" aria-pressed="'+(yy===y&&mm===mo)+'">'+new Date(yy,mm,1).toLocaleDateString('en-CA',{month:'short',year:'numeric'})+'</button>').join('');
+ {const H=hrStrip();document.getElementById('hrsL').innerHTML=H.L;document.getElementById('hrsR').innerHTML=H.R}document.getElementById('months').innerHTML=monthList().map(([yy,mm])=>'<button data-y="'+yy+'" data-m="'+mm+'" aria-pressed="'+(yy===y&&mm===mo)+'">'+new Date(yy,mm,1).toLocaleDateString('en-CA',{month:'short',year:'numeric'})+'</button>').join('');
  /* Needle movers (Buzz, Dec 9): emails + campaigns + any post that sells - tied to a campaign, marked needle, or a sale/offer/event caption. A stoke post that also sells stays in. */
  const SALE=/\b(sale|% ?off|deals?|black friday|cyber|boxing|gift ?cards?|gift guide|clearance|save|saving|promo|discount|offer|shop|register|sign ?up|book now|tickets?|last chance|ends|limited|giveaway|win)\b/i;
  const NDL=p=>{const v=(SET.themes||{})[pk(p)];if(v==='needle')return true;if(v==='none')return false;return !!p.c||SALE.test((p.cap||'')+' '+(p.t||''))};
