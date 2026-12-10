@@ -134,6 +134,47 @@ body:has(#side.B:not([hidden])) #offm{top:auto;bottom:calc(var(--bh,30vh) + 14px
 .months{display:flex;gap:6px;justify-content:center;margin:0 0 12px;flex-wrap:wrap}
 .mrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:6px;margin:0 0 12px}
 .mrow .months{margin:0}
+.mrow .months button{height:36px;min-height:0;padding:0 14px;box-sizing:border-box}
+.hside .hlmp{cursor:pointer;font:inherit}
+.hside .hlmp[aria-pressed=true]{background:#8E44AD;border-color:#8E44AD}
+.hside .hlmp[aria-pressed=true] span{color:#fff}
+.twd{position:fixed;right:16px;bottom:16px;z-index:9;display:flex;flex-direction:column-reverse;align-items:flex-end;gap:8px;max-width:360px}
+.twt{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.12);font:700 13px 'Open Sans';cursor:pointer}
+.twt b{background:#111;color:#fff;border-radius:999px;padding:2px 9px;font-size:11px}
+.twt.hot b{background:#dc2626}
+.twp{width:340px;max-height:70vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.12);padding:6px 14px 14px}
+.tws{padding:10px 0;border-bottom:1px solid var(--line)}
+.tws:last-child{border-bottom:0}
+.twh{font-weight:800;font-size:13px;display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
+.twh span{font-weight:600;font-size:11px;color:var(--mut)}
+.twi{display:block;padding:6px 8px;border-radius:8px;text-decoration:none;color:inherit}
+.twi:hover{background:#f3f4f6}
+.twi b{display:block;font-size:12px}
+.twi em{font-style:normal;font-size:11px;color:var(--mut)}
+.tw0{font-size:12px;color:var(--mut);margin:4px 0}
+.ovr{display:flex;justify-content:space-between;font-size:12px;padding:4px 0}
+.ovr em{font-style:normal;color:#dc2626;font-weight:800}
+.sgh{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);margin:10px 0 4px}
+.sit{padding:6px 0;border-top:1px dashed var(--line)}
+.sit1{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.sit2,.sit3{font-size:11px;color:var(--mut);margin-top:2px}
+.sit3{color:#b91c1c;font-weight:700}
+.sdis{color:#dc2626;letter-spacing:1px}
+.sdis i{font-style:normal;color:#e5e7eb}
+.sact button{border:0;background:none;cursor:pointer;color:var(--mut);font-size:13px;padding:0 3px}
+.sadd{margin-top:8px;border:1px dashed #bbb;background:#fff;border-radius:8px;padding:5px 10px;font:600 12px 'Open Sans';cursor:pointer}
+.sfm{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.sfm input,.sfm select{font:12px 'Open Sans';padding:5px 7px;border:1px solid #d9d9d9;border-radius:7px}
+.sfm label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:700;color:var(--mut)}
+.sfm label input,.sfm label select{width:110px}
+.sfb{display:flex;gap:6px}
+.sfb button{border:0;border-radius:8px;padding:6px 12px;font:700 12px 'Open Sans';cursor:pointer;background:#f3f4f6}
+.sfb button[data-sks]{background:#111;color:#fff}
+.stmsg{font-size:11px;color:#dc2626;margin:4px 0 0}
+.stot{margin-top:12px;background:#fef2f2;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.stot div{display:flex;justify-content:space-between;font-size:12px}
+.stot span{color:#7f1d1d}
+.stot b{color:#dc2626}
 .hside{display:flex;gap:6px;align-items:center;min-height:36px}
 .hside.l{justify-content:flex-end}
 .hside.r{justify-content:flex-start}
@@ -295,7 +336,7 @@ summary::after{content:"⌄";color:var(--mut)}details[open] summary::after{conte
 <div id="deps"></div>
 <section id="v-cal" hidden><div class="mrow"><div class="hside l" id="hrsL"></div><div class="months" id="months"></div><div class="hside r" id="hrsR"></div></div><div class="calw"><div id="offm" hidden></div><div class="grid" id="grid"></div></div></section>
 <div class="dscrim" id="dmod" hidden><div class="dcard" role="dialog" aria-modal="true" aria-label="Dependencies"></div></div><div class="scrim" id="scrim"><div class="pcard" id="pcard"></div></div>
-<div class="dock" id="dock"><button class="tg" id="tg" aria-expanded="false">☰ Campaigns</button><div class="ls" id="pills" hidden></div></div>
+<div class="twd" id="twd"></div><div class="dock" id="dock"><button class="tg" id="tg" aria-expanded="false">☰ Campaigns</button><div class="ls" id="pills" hidden></div></div>
 <aside class="side" id="side" hidden></aside><div class="ppbox" id="ppbox" hidden></div>
 <section id="v-plan" class="plan" hidden></section>
 <section id="v-camp" hidden><div class="cards" id="cards"></div></section>
@@ -460,8 +501,8 @@ function hrStrip(){if(!HRON)return {L:'',R:''};const BY=beyondWk();const t0=sunS
 const cell=k=>{const x=pd(t0);x.setDate(x.getDate()-7*k);const ws=ymd(x),h0=(HR.weeks||{})[ws],bx=BY[ws]||0,h=h0==null&&!bx?null:(h0||0)+bx,n=LMPS.filter(l=>l.at&&sunStart(new Date(l.at))===ws).length;const lab=k===0?'This week':k===1?'Last week':'Week −'+k;return '<div class="hc'+(h>60?' red':'')+(h==null?' na':'')+(k===0?' now':'')+'" title="Week of '+fmt(ws)+(h>60?' · over 60h':'')+(bx?' · includes '+fh(bx)+' beyond the 9–5':'')+(n?' · '+n+' LMP'+(n>1?'s':''):'')+'"><span>'+lab+'</span><b>'+(h==null?'—':fh(h))+(bx?'<small class="hbx">+'+fh(bx)+'</small>':'')+'</b></div>'};
 const T=TWS(),c30=ymd(new Date(Date.now()-30*864e5)),R=T.filter(t=>t.when>=c30),th=R.reduce((a,t)=>a+t.h,0);
 const tw='<button class="hc twc'+(S.twl?' on':'')+'" data-twl="1" title="Cards labelled additions/tweaks, last 30 days - click for the list"><span>🔧 Tweaks</span><b>'+R.length+' · '+(th?fh(th):'0h')+'</b></button>';
-const lt='<button class="hlmp" data-lmpon aria-pressed="'+LMPON+'" title="Turn LMP campaigns, emails and posts purple">⚡</button>';
-return {L:[4,3,2].map(cell).join(''),R:cell(1)+cell(0)+tw+lt}}
+const lt='<button class="hc hlmp" data-lmpon aria-pressed="'+LMPON+'" title="Turn LMP campaigns, emails and posts purple"><span>LMPs</span><b>⚡</b></button>';
+return {L:[4,3,2].map(cell).join(''),R:cell(1)+cell(0)+lt}}
 let VISON=false;try{VISON=localStorage.getItem('mp-vis')==='1'}catch(_){}
 let LMPON=false;try{LMPON=localStorage.getItem('mp-lmp')==='1'}catch(_){}
 const LMK=()=>new Set(SET.lmpMarks||[]);
@@ -530,7 +571,7 @@ document.addEventListener('click',async e=>{
 function cal(){
  pills();
  const m=S.m,y=m.getFullYear(),mo=m.getMonth();
- {const H=hrStrip();document.getElementById('hrsL').innerHTML=H.L;document.getElementById('hrsR').innerHTML=H.R}document.getElementById('months').innerHTML=monthList().map(([yy,mm])=>'<button data-y="'+yy+'" data-m="'+mm+'" aria-pressed="'+(yy===y&&mm===mo)+'">'+new Date(yy,mm,1).toLocaleDateString('en-CA',{month:'short',year:'numeric'})+'</button>').join('');
+ {const H=hrStrip();document.getElementById('hrsL').innerHTML=H.L;document.getElementById('hrsR').innerHTML=H.R}twDock();document.getElementById('months').innerHTML=monthList().map(([yy,mm])=>'<button data-y="'+yy+'" data-m="'+mm+'" aria-pressed="'+(yy===y&&mm===mo)+'">'+new Date(yy,mm,1).toLocaleDateString('en-CA',{month:'short',year:'numeric'})+'</button>').join('');
  /* Needle movers (Buzz, Dec 9): emails + campaigns + any post that sells - tied to a campaign, marked needle, or a sale/offer/event caption. A stoke post that also sells stays in. */
  const SALE=/\b(sale|% ?off|deals?|black friday|cyber|boxing|gift ?cards?|gift guide|clearance|save|saving|promo|discount|offer|shop|register|sign ?up|book now|tickets?|last chance|ends|limited|giveaway|win)\b/i;
  const NDL=p=>{const v=(SET.themes||{})[pk(p)];if(v==='needle')return true;if(v==='none')return false;return !!p.c||SALE.test((p.cap||'')+' '+(p.t||''))};
@@ -612,6 +653,39 @@ function cards(){
  if(lo.length)h+='<div class="card" style="--c:#111"><h3>🧩 Loose cards</h3><div class="sub">Not linked to a campaign yet · Everything view only</div>'+lo.map(i=>'<div class="it"><span class="tk"></span><span><a style="all:unset;cursor:pointer;text-decoration:underline" href="'+T+esc(i.u)+'" target="_blank" rel="noopener">'+esc(i.t)+'</a>'+(i.d?' – '+fmt(i.d):'')+(i.dep?' · waiting on: '+esc(i.dep):'')+'</span></div>').join('')+'</div>';
  document.getElementById('cards').innerHTML=h;
 }
+/* Tweaks & what's at stake (Buzz, Dec 9): floating box bottom right, on both links. Tweaks = Trello cards labelled additions/tweaks (last 30 days).
+   At stake = Buzz's own list (settings.stakes, typed on his admin link): needle movers parked, departments waiting (disappointment 0-3), costs we're carrying, with $ per month. Totals at the bottom. Weeks over 60h show as overages. */
+let TWO=false,STK_ED=null;
+const STK=()=>Array.isArray(SET.stakes)?SET.stakes:[];
+const STY={needle:'⭐ Needle mover parked',dept:'🤝 Department waiting',cost:'💸 Cost we’re carrying'};
+const money=v=>'$'+Math.round(+v||0).toLocaleString('en-CA');
+const dis=n=>{n=+n||0;return n?'<span class="sdis" title="Disappointment '+n+' of 3">'+'●'.repeat(n)+'<i>'+'●'.repeat(3-n)+'</i></span>':''};
+async function stkSave(list){const prev=SET.stakes;SET.stakes=list;twDock();try{const r=await fetch(location.pathname.replace(/\/+$/,'')+'/settings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({stakes:list})});if(!r.ok)throw 0;const j=await r.json();if(j.settings&&Array.isArray(j.settings.stakes))SET.stakes=j.settings.stakes}catch(x){SET.stakes=prev;alertBox('Could not save, try again')}twDock()}
+function alertBox(m){const el=document.getElementById('twd');const n=el&&el.querySelector('.stmsg');if(n)n.textContent=m}
+function twDock(){const el=document.getElementById('twd');if(!el)return;el.hidden=S.tab!=='cal'||!!S.camp;if(el.hidden)return;
+ const T=TWS(),c30=ymd(new Date(Date.now()-30*864e5)),R=T.filter(t=>t.when>=c30),th=R.reduce((a,t)=>a+t.h,0);
+ const BY=beyondWk(),t0=sunStart(new Date()),OV=[0,1,2,3,4].map(k=>{const x=pd(t0);x.setDate(x.getDate()-7*k);const ws=ymd(x),h0=(HR.weeks||{})[ws],bx=BY[ws]||0;const h=h0==null&&!bx?0:(h0||0)+bx;return {ws,k,h,over:Math.max(0,h-60)}}).filter(o=>o.over>0);
+ const L=STK(),tc=L.reduce((a,i)=>a+(+i.cost||0),0),tl=L.reduce((a,i)=>a+(+i.lossC||0),0),to=L.reduce((a,i)=>a+(+i.lossO||0),0);
+ const alarm=OV.length||L.length;
+ let h='<button class="twt'+(alarm?' hot':'')+'" data-twd aria-expanded="'+TWO+'"><span>🔧 Tweaks &amp; overages</span><b>'+R.length+' · '+(th?fh(th):'0h')+'</b></button>';
+ if(TWO){h+='<div class="twp">';
+  h+='<div class="tws"><div class="twh">🔧 Tweaks · last 30 days<span>'+R.length+' cards · '+(th?fh(th):'0h')+'</span></div>'+(R.length?R.map(t=>'<a class="twi" href="https://trello.com/c/'+esc(t.u)+'" target="_blank" rel="noopener"><b>'+esc(t.t)+'</b><em>'+(t.when?esc(day(t.when)):'No date')+' · '+(t.h?fh(t.h):'no hours yet')+'</em></a>').join(''):'<p class="tw0">No tweak cards in the last 30 days</p>')+'</div>';
+  h+='<div class="tws"><div class="twh">⏱ Overages<span>over 60h a week</span></div>'+(OV.length?OV.map(o=>'<div class="ovr"><b>'+(o.k===0?'This week':o.k===1?'Last week':'Week −'+o.k)+'</b><span>'+fh(o.h)+' · <em>'+fh(o.over)+' over</em></span></div>').join(''):'<p class="tw0">No weeks over 60h</p>')+'</div>';
+  h+='<div class="tws stk"><div class="twh">⚠️ What’s at stake</div>';
+  for(const ty of ['needle','dept','cost']){const G=L.map((i,ix)=>({...i,ix})).filter(i=>(i.ty||'needle')===ty);if(!G.length)continue;h+='<div class="sgh">'+STY[ty]+'</div>'+G.map(i=>'<div class="sit"><div class="sit1"><b>'+esc(i.t||'')+'</b>'+(MODE==='buzz'?'<span class="sact"><button data-ske="'+i.ix+'" title="Edit">✎</button><button data-skd="'+i.ix+'" title="Remove">×</button></span>':'')+'</div>'+((i.who||+i.dis)?'<div class="sit2">'+(i.who?esc(i.who)+' ':'')+dis(i.dis)+'</div>':'')+((+i.cost||+i.lossC||+i.lossO)?'<div class="sit3">'+[+i.cost?'Cost '+money(i.cost)+'/mo':'',+i.lossC?'Coast loses '+money(i.lossC)+'/mo':'',+i.lossO?'Outside Coast '+money(i.lossO)+'/mo':''].filter(Boolean).join(' · ')+'</div>':'')+'</div>').join('')}
+  if(!L.length)h+='<p class="tw0">Nothing listed yet</p>';
+  if(MODE==='buzz'){const e=STK_ED!=null&&STK_ED>=0?L[STK_ED]||{}:{};h+=STK_ED==null?'<button class="sadd" data-ska>+ Add</button>':'<div class="sfm"><input id="sk-t" maxlength="120" placeholder="What’s at stake" value="'+esc(e.t||'')+'"><select id="sk-ty">'+Object.entries(STY).map(([k,v])=>'<option value="'+k+'"'+((e.ty||'needle')===k?' selected':'')+'>'+v+'</option>').join('')+'</select><input id="sk-who" maxlength="60" placeholder="Who’s waiting (optional)" value="'+esc(e.who||'')+'"><label>Disappointment<select id="sk-dis">'+[0,1,2,3].map(n=>'<option value="'+n+'"'+((+e.dis||0)===n?' selected':'')+'>'+(n?'●'.repeat(n):'None')+'</option>').join('')+'</select></label><label>Cost $/mo<input id="sk-c" type="number" min="0" step="10" value="'+(e.cost||'')+'"></label><label>Coast loses $/mo<input id="sk-lc" type="number" min="0" step="10" value="'+(e.lossC||'')+'"></label><label>Outside Coast $/mo<input id="sk-lo" type="number" min="0" step="10" value="'+(e.lossO||'')+'"></label><div class="sfb"><button data-sks>Save</button><button data-skx>Cancel</button></div></div>';h+='<p class="stmsg"></p>'}
+  h+='<div class="stot"><div><span>Est. cost</span><b>'+money(tc)+'/mo</b></div><div><span>Est. lost revenue · Coast</span><b>'+money(tl)+'/mo</b></div><div><span>Est. lost revenue · outside Coast</span><b>'+money(to)+'/mo</b></div></div></div>';
+  h+='</div>'}
+ el.innerHTML=h}
+document.addEventListener('click',e=>{const el=e.target.closest('#twd');if(!el)return;
+ if(e.target.closest('[data-twd]')){TWO=!TWO;STK_ED=null;twDock();return}
+ if(e.target.closest('[data-ska]')){STK_ED=-1;twDock();return}
+ if(e.target.closest('[data-skx]')){STK_ED=null;twDock();return}
+ const ed=e.target.closest('[data-ske]');if(ed){STK_ED=+ed.dataset.ske;twDock();return}
+ const dl=e.target.closest('[data-skd]');if(dl){const L=STK().slice();L.splice(+dl.dataset.skd,1);stkSave(L);return}
+ if(e.target.closest('[data-sks]')){const v=id=>document.getElementById(id).value;const it={t:v('sk-t').trim(),ty:v('sk-ty'),who:v('sk-who').trim(),dis:+v('sk-dis')||0,cost:+v('sk-c')||0,lossC:+v('sk-lc')||0,lossO:+v('sk-lo')||0};if(!it.t){alertBox('Add what’s at stake first');return}const L=STK().slice();if(STK_ED>=0)L[STK_ED]=it;else L.push(it);STK_ED=null;stkSave(L);return}
+});
 function render(){
  for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',b.dataset.t===S.tab);
  for(const b of document.querySelectorAll('#brands button'))b.setAttribute('aria-pressed',b.dataset.b===S.brand);
