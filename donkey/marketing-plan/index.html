@@ -134,6 +134,15 @@ body:has(#side.B:not([hidden])) #offm{top:auto;bottom:calc(var(--bh,30vh) + 14px
 .months{display:flex;gap:6px;justify-content:center;margin:0 0 12px;flex-wrap:wrap}
 .mrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:6px;margin:0 0 12px}
 .mrow .months{margin:0}
+.rt{position:relative}
+.ndb{position:absolute;right:0;top:calc(100% + 6px);border:1px solid #E3B505;background:#fffbea;color:#111;border-radius:999px;padding:4px 12px;font:700 12px 'Open Sans';cursor:pointer;white-space:nowrap}
+.ndb[hidden]{display:none}
+.ndp{position:fixed;top:0;right:0;height:100vh;width:320px;max-width:90vw;background:#fff;border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.12);padding:24px 22px;box-sizing:border-box;z-index:20;transform:translateX(105%);transition:transform .25s ease}
+.ndp.show{transform:none}
+.ndp h3{margin:0 0 14px;font:800 17px 'Open Sans'}
+.ndp ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.ndp li{font-size:14px;line-height:1.4;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.ndx{position:absolute;top:12px;right:14px;border:0;background:none;font-size:22px;cursor:pointer;color:#666}
 .mrow .months button{height:36px;min-height:0;padding:0 14px;box-sizing:border-box}
 .hside .hlmp{cursor:pointer;font:inherit}
 .hside .hc.hlmp{height:20px;width:20px;min-width:0;padding:0;border-radius:999px;display:flex;align-items:center;justify-content:center;line-height:1;align-self:center}
@@ -333,12 +342,12 @@ summary::after{content:"⌄";color:var(--mut)}details[open] summary::after{conte
 <div class="top">
   <div class="seg" id="tabs"><button data-t="cal">Calendar</button><button data-t="plan">Plan</button><button data-t="camp">Campaigns</button></div>
   <div class="rt"><div class="seg" id="brands"><button data-b="all">Both</button><button data-b="coast">Coast Outdoors</button><button data-b="dck">Deep Cove Kayak</button></div>
-  <div class="seg" id="types"><button data-y="emails">✉️ Emails</button><button data-y="posts">📱 Posts</button><button data-ppc="1">💰 PPC</button><button data-hrs="1">⏱ Staff hours</button><button data-vis="1" title="Show the planned emails for the long-term plan">🔭 Long-term vision</button></div></div>
+  <div class="seg" id="types"><button data-y="emails">✉️ Emails</button><button data-y="posts">📱 Posts</button><button data-ppc="1">💰 PPC</button><button data-hrs="1">⏱ Staff hours</button><button data-vis="1" title="Show the planned emails for the long-term plan">🔭 Long-term vision</button></div><button class="ndb" id="ndb" hidden>⭐ Needle mover definition</button></div>
 </div>
 <div id="deps"></div>
 <section id="v-cal" hidden><div class="mrow"><div class="hside l" id="hrsL"></div><div class="months" id="months"></div><div class="hside r" id="hrsR"></div></div><div class="calw"><div id="offm" hidden></div><div class="grid" id="grid"></div></div></section>
 <div class="dscrim" id="dmod" hidden><div class="dcard" role="dialog" aria-modal="true" aria-label="Dependencies"></div></div><div class="scrim" id="scrim"><div class="pcard" id="pcard"></div></div>
-<div class="twd" id="twd"></div><div class="dock" id="dock"><button class="tg" id="tg" aria-expanded="false">☰ Campaigns</button><div class="ls" id="pills" hidden></div></div>
+<div class="ndp" id="ndp"></div><div class="twd" id="twd"></div><div class="dock" id="dock"><button class="tg" id="tg" aria-expanded="false">☰ Campaigns</button><div class="ls" id="pills" hidden></div></div>
 <aside class="side" id="side" hidden></aside><div class="ppbox" id="ppbox" hidden></div>
 <section id="v-plan" class="plan" hidden></section>
 <section id="v-camp" hidden><div class="cards" id="cards"></div></section>
@@ -577,11 +586,11 @@ document.addEventListener('click',async e=>{
 function cal(){
  pills();
  const m=S.m,y=m.getFullYear(),mo=m.getMonth();
- {const H=hrStrip();document.getElementById('hrsL').innerHTML=H.L;document.getElementById('hrsR').innerHTML=H.R}twDock();document.getElementById('months').innerHTML=monthList().map(([yy,mm])=>'<button data-y="'+yy+'" data-m="'+mm+'" aria-pressed="'+(yy===y&&mm===mo)+'">'+new Date(yy,mm,1).toLocaleDateString('en-CA',{month:'short',year:'numeric'})+'</button>').join('');
+ {const H=hrStrip();document.getElementById('hrsL').innerHTML=H.L;document.getElementById('hrsR').innerHTML=H.R}twDock();ndPanel();document.getElementById('months').innerHTML=monthList().map(([yy,mm])=>'<button data-y="'+yy+'" data-m="'+mm+'" aria-pressed="'+(yy===y&&mm===mo)+'">'+new Date(yy,mm,1).toLocaleDateString('en-CA',{month:'short',year:'numeric'})+'</button>').join('');
  /* Needle movers (Buzz, Dec 9): emails + campaigns + any post that sells - tied to a campaign, marked needle, or a sale/offer/event caption. A stoke post that also sells stays in. */
  const SALE=/\b(sale|% ?off|deals?|black friday|cyber|boxing|gift ?cards?|gift guide|clearance|save|saving|promo|discount|offer|shop|register|sign ?up|book now|tickets?|last chance|ends|limited|giveaway|win)\b/i;
  /* Needle mover (Buzz, Dec 9): judged on output, not on the campaign. A post counts when it gets 80+ likes, comments and shares combined, or 5+ clicks on its link (Bitly). Emails always count. Campaign bars never show in this view. The ⭐/none setting on a post still wins. */
- const NM_ENG=80,NM_CLK=5;let NMC=false;const engOf=p=>Object.values(p.ins||{}).reduce((a,x)=>a+(+x.l||0)+(+x.c||0)+(+x.s||0),0);
+ const NM_ENG=NMDEF.eng,NM_CLK=NMDEF.clk;let NMC=false;const engOf=p=>Object.values(p.ins||{}).reduce((a,x)=>a+(+x.l||0)+(+x.c||0)+(+x.s||0),0);
  const NDL=p=>{const v=(SET.themes||{})[pk(p)];if(v==='needle')return true;if(v==='none')return false;if(p.plan)return false;if(!NMC){claimAll();NMC=true}return engOf(p)>=NM_ENG||clicksOf(p)>=NM_CLK};
  const BUILD=CAMP=>{ let ev=[];const PICK=C.some(x=>x.id===CAMP),TH=String(CAMP||'').startsWith('th:'),NEED=CAMP==='th:needle';
  const SKI=/\b(ski|skis|skiing|skier|nordic|xc|wax\w*|glide|snow|cypress|season pass|stone grind|tnr|telemark|backcountry)\b/i,PAD=/\b(paddl\w*|kayak\w*|sup|surfski\w*|canoe\w*|rentals?|cove|tours?|ocean)\b/i;
@@ -663,6 +672,11 @@ function cards(){
 }
 /* Tweaks & what's at stake (Buzz, Dec 9): floating box bottom right, on both links. Tweaks = Trello cards labelled additions/tweaks (last 30 days).
    At stake = Buzz's own list (settings.stakes, typed on his admin link): needle movers parked, departments waiting (disappointment 0-3), costs we're carrying, with $ per month. Totals at the bottom. Weeks over 60h show as overages. */
+const NMDEF={eng:80,clk:5};/* Needle mover rule (Buzz, Dec 9) - the definition panel reads these too */
+let NDO=false;
+function ndPanel(){const b=document.getElementById('ndb'),pn=document.getElementById('ndp');if(!b||!pn)return;const on=S.tab==='cal'&&S.camp==='th:needle';b.hidden=!on;if(!on)NDO=false;pn.classList.toggle('show',NDO);
+ pn.innerHTML='<button class="ndx" data-ndx aria-label="Close">×</button><h3>⭐ What counts as a needle mover</h3><ul><li><b>Emails</b> – every send counts</li><li><b>Social posts</b> – '+NMDEF.eng+'+ likes, comments and shares combined</li><li><b>or</b> – '+NMDEF.clk+'+ clicks on the post’s own link</li><li><b>Stoke content</b> – only when it hits those numbers</li><li><b>Campaign names</b> – don’t count. Only what goes out does</li></ul>'}
+document.addEventListener('click',e=>{if(e.target.closest('#ndb')){NDO=!NDO;ndPanel();return}if(e.target.closest('[data-ndx]')){NDO=false;ndPanel()}});
 let TWO=false,STK_ED=null;
 const STK=()=>Array.isArray(SET.stakes)?SET.stakes:[];
 const STY={needle:'⭐ Needle mover parked',dept:'🤝 Department waiting',cost:'💸 Cost we’re carrying'};
