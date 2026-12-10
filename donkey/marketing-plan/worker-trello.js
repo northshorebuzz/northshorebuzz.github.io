@@ -22,7 +22,9 @@
      any card that attaches a link to the campaign card (Ash's spin-offs).
    - Loose = open cards in Inbox / Doing with the Coast Outdoors or DCK label
      that aren't part of a campaign. Plus Done cards with that label AND a due
-     date in the last 30 days (shown ticked on the due date; Buzz's filter, Dec 9). LS/GEN email cards are skipped (emails
+     date in the last 30 days (shown ticked on the due date; Buzz's filter, Dec 9).
+     Cards with the "additions/tweaks" label get tw:1 (+ la = last activity day); done tweak
+     cards stay for 60 days even without a due date, for the Staff hours tweaks list. LS/GEN email cards are skipped (emails
      come live from Mailchimp). Cards starting RE:/RH:/GB: are revisions: skipped.
    - LMP label on a campaign card -> c.lmp = true.
    ============================================================ */
@@ -144,11 +146,14 @@ function trBuild(cards, reg, extra = [], now = Date.now()) {
   for (const c of cards) {
     if (!['Inbox', 'Doing', 'Done'].includes(c.list) || used.has(c.shortLink)) continue;
     // Done cards only count with a due date in the last 30 days (Buzz's filter: due date = it lands on the calendar)
-    if (c.list === 'Done') { const dd = c.due && Date.parse(c.due); if (!dd || dd < now - 30 * 864e5 || (!c.dueComplete && dd > now + 864e5)) continue; }
-    const b = trBrands(c), t = trClean(c.name);
+    const tw = (c.labels || []).some(l => /addition|tweak/i.test(l.name || ''));
+    if (c.list === 'Done') { const dd = c.due && Date.parse(c.due), la = Date.parse(c.dateLastActivity || 0); const okDue = dd && dd >= now - 30 * 864e5 && (c.dueComplete || dd <= now + 864e5); if (!okDue && !(tw && la >= now - 60 * 864e5)) continue; }
+    let b = trBrands(c); const t = trClean(c.name);
+    if (!b.length && tw) b = ['coast'];
     if (!b.length || /^(RE|RH|GB):/i.test(t) || /^(LS|LSN|GEN)\b/i.test(t)) continue;
     const { deps } = trGroups(c, now);
     const o = { d: trPtDay(c.due) || trTextDate(t, now), k: trKind(t), t, x: (c.dueComplete || c.list === 'Done') ? 1 : 0, b, u: c.shortLink, dd: c.due ? 1 : 0 };
+    if (tw) { o.tw = 1; o.la = trPtDay(c.dateLastActivity); }
     const dep = deps.find(x => !x.x);
     if (dep) o.dep = dep.w ? dep.w + ': ' + dep.t : dep.t;
     loose.push(o);
@@ -161,19 +166,19 @@ function trBuild(cards, reg, extra = [], now = Date.now()) {
 async function liveData(env) {
   const base = JSON.parse(await fromGitHub('data.json'));
   try {
-    const cache = caches.default, key = new Request('https://mp-cache.local/trello-v4');
+    const cache = caches.default, key = new Request('https://mp-cache.local/trello-v5');
     let live, hit = await cache.match(key);
     if (hit) live = await hit.json();
     else {
       const reg = (JSON.parse(await fromGitHub('campaigns.json')).campaigns) || {};
       const T = `key=${env.TRELLO_KEY}&token=${env.TRELLO_TOKEN}`;
-      const F = 'fields=name,desc,shortLink,due,dueComplete,idList,labels,pos&checklists=all&checklist_fields=name,pos&attachments=true&attachment_fields=url';
+      const F = 'fields=name,desc,shortLink,due,dueComplete,idList,labels,pos,dateLastActivity&checklists=all&checklist_fields=name,pos&attachments=true&attachment_fields=url';
       const lists = await (await fetch(`https://api.trello.com/1/boards/${TR_INBOX}/lists?filter=open&fields=name&${T}`)).json();
       const per = await Promise.all(lists.filter(l => TR_LISTS.includes(l.name)).map(l =>
         fetch(`https://api.trello.com/1/lists/${l.id}/cards?${F}&${T}`).then(r => r.json()).then(cs => cs.map(c => ({ ...c, list: l.name })))));
       // Done list: light fields only (it's big); trBuild keeps labelled cards with a due date in the last 30 days
       const dl = lists.find(l => l.name === 'Done');
-      const done = dl ? await fetch(`https://api.trello.com/1/lists/${dl.id}/cards?fields=name,shortLink,due,dueComplete,labels&${T}`)
+      const done = dl ? await fetch(`https://api.trello.com/1/lists/${dl.id}/cards?fields=name,shortLink,due,dueComplete,labels,dateLastActivity&${T}`)
         .then(r => r.ok ? r.json() : []).then(cs => cs.filter(c => c.due).map(c => ({ ...c, list: 'Done' }))).catch(() => []) : [];
       const have = new Set(per.flat().map(c => c.shortLink)), cards = per.flat().concat(done.filter(c => !have.has(c.shortLink)));
       const need = [...new Set(Object.values(reg).flatMap(r => r.cards || []))].filter(s => !have.has(s)).slice(0, 30);
