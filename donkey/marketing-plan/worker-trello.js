@@ -276,3 +276,17 @@ async function livePosts(env, camps, reg) {
 }
 
 if (typeof module !== 'undefined') module.exports = { trBuild, trTextDate, trKind, trNear };
+
+/* Team ping (Buzz, Dec 11, 2026), live in the "marketing-plan" Worker just before the read-only GET guard.
+   Scheduled runs (e.g. Coast Tag Curation) post one line to the team Slack through the same SLACK_WEBHOOK
+   the calendar's comment / dependency pings use, so nothing doubles up with Trello's own Slack alerts.
+   Admin link only. Cache keys bumped to trello-v7, ghl-posts-v5.
+if (req.method === 'POST' && env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/ping`) {
+  if (!env.SLACK_WEBHOOK) return json({ error: 'SLACK_WEBHOOK not set' }, 503, 'no-store');
+  let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad body' }, 400, 'no-store'); }
+  const text = String((b && b.text) || '').trim().slice(0, 1500);
+  if (!text) return json({ error: 'no text' }, 400, 'no-store');
+  const sr = await fetch(env.SLACK_WEBHOOK, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) });
+  return json({ ok: sr.ok, slack: sr.status }, sr.ok ? 200 : 502, 'no-store');
+}
+*/
