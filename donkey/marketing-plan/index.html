@@ -361,6 +361,12 @@ summary::after{content:"⌄";color:var(--mut)}details[open] summary::after{conte
 #offm .dpp{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}#offm .dpp button{width:auto;border:1px solid #C4B5FD;background:#fff;color:#4C1D95;border-radius:999px;padding:3px 9px;font:700 11px 'Open Sans';cursor:pointer}#offm .dpp button[aria-pressed=true]{background:#7C3AED;border-color:#7C3AED;color:#fff}
 #offm .dph{display:flex;justify-content:space-between;gap:6px;align-items:baseline}#offm .dpg em{display:block;margin:0 0 4px}#offm .dpr{display:flex;gap:6px;align-items:flex-start;font-size:12px;padding:3px 0;border-top:1px dashed #EDE9FE}#offm .dpr>span:nth-child(2){flex:1}#offm .dpr i{flex:none;font:700 10px 'Open Sans';font-style:normal;border-radius:999px;padding:1px 7px;white-space:nowrap}#offm .dpo{background:#FEE2E2;color:#B91C1C}#offm .dpdu{background:#F3F4F6;color:#374151}#offm .dpdu.soon{background:#FEF3C7;color:#92400E}#offm .dpi{cursor:pointer;border-color:#DDD6FE}#offm .dpi:hover{background:#F5F3FF}#offm .dpd{flex:none;width:9px;height:9px;border-radius:50%;background:#7C3AED;margin-top:4px}
 #types button[data-dpl][aria-pressed=true]{background:#7C3AED;color:#fff}
+/* Hide done tasks (Buzz, Dec 13): small tick left of LMP in the campaign sheet; done items fold away. */
+.bd-ft{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 2px}.bd-ft .lmpw{margin:0}
+.hdt{display:inline-flex;align-items:center;gap:5px;font:600 11px 'Open Sans';color:#666;cursor:pointer;user-select:none}.hdt input{margin:0;cursor:pointer;accent-color:#111}
+#side .it{max-height:240px;transition:max-height .28s ease,opacity .2s ease,padding .28s ease}
+body.hd #side .it.done{max-height:0;opacity:0;overflow:hidden;padding-top:0;padding-bottom:0;margin:0}
+body.hd #side .bd-b:not(:has(.it:not(.done))) .grp{display:none}
 </style></head><body><div class="wrap">
 <h1>Marketing Plan</h1><div class="sub">Coast Outdoors &amp; Deep Cove Kayak · <span class="note" id="upd"></span><span id="evtag"></span></div>
 <div class="top">
@@ -543,6 +549,7 @@ const tw='<button class="hc twc'+(S.twl?' on':'')+'" data-twl="1" title="Cards l
 const lt='<button class="hc hlmp" data-lmpon aria-pressed="'+LMPON+'" title="Turn LMP campaigns, emails and posts purple"><b>⚡</b></button>';
 return {L:[4,3,2].map(cell).join(''),R:cell(1)+cell(0)+lt}}
 let VISON=false;try{VISON=localStorage.getItem('mp-vis')==='1'}catch(_){}
+let HD=false;try{HD=localStorage.getItem('mp-hd')==='1'}catch(_){};document.body.classList.toggle('hd',HD);document.addEventListener('change',e=>{if(!e.target.matches('[data-hd]'))return;HD=e.target.checked;document.body.classList.toggle('hd',HD);try{localStorage.setItem('mp-hd',HD?'1':'0')}catch(_){}});
 let LMPON=false;try{LMPON=localStorage.getItem('mp-lmp')==='1'}catch(_){}
 const LMK=()=>new Set(SET.lmpMarks||[]);
 const evKey=e=>e.cid?'c:'+e.cid:e.em!=null?ek(EM[e.em]):e.post!=null?pk(P[e.post]):e.ghost?'g:'+e.rk+':'+e.ghost:'i:'+e.d+':'+String(e.t||'').slice(0,40);
@@ -820,7 +827,7 @@ document.getElementById('side').onclick=async e=>{{const mb=e.target.closest('.b
   sd.innerHTML='<div class="bd-grab" title="Drag up or down" aria-label="Drag to resize"></div><div class="bd-top"><div class="bd-h" style="--c:'+col(sc.b)+'"><div><h2 class="bdn"><span>⭐</span><span>'+esc(sc.n)+'</span></h2><div class="sub">'+(rn.s&&rn.e&&rn.s!==rn.e?'Runs '+fmt(rn.s)+' – '+fmt(rn.e):sc.a?fmt(sc.a):'No date')+'</div></div><div class="bd-a"><a class="ot" href="'+T+esc(sc.u)+'" target="_blank" rel="noopener">Open in Trello</a><button class="sx" aria-label="Close and show everything">×</button></div></div>'
    +'<div class="bd-p"><div class="bd-bar"><i style="width:'+pp+'%"></i></div><div class="bd-pt"><b>'+pp+'% done</b>'+(st.length?' · '+sdn+' of '+st.length+' to-dos':'')+'</div></div>'+'</div>'
    +'<div class="bd-g"><section class="bd-b bd-ds"><h4>📝 Description</h4>'+(sc.desc&&sc.desc.trim()?'<div class="nb">'+md(sc.desc.trim())+'</div><button class="bd-more" type="button">Show all</button>':'<div class="bd-e">No description on the Trello card yet</div>')+'</section><section class="bd-b"><h4>✅ To-dos</h4>'+todo+'</section>'+(cm?'<section class="bd-b bd-c">'+cm+'</section>':'')+'<div class="bd-r"><section class="bd-b bd-d'+(odp.length?' on':'')+'"><h4>⚠️ Dependencies</h4>'+dpx+'</section>'+rgx+(HRON?tmx:'')+'</div></div>'
-   +moW+lmpBtn('c:'+sc.id,sc.card||sc.u||'',!!sc.lmp)}
+   +moW+(MODE==='buzz'?'<div class="bd-ft"><label class="hdt"><input type="checkbox" data-hd'+(HD?' checked':'')+'> Hide done tasks</label>'+lmpBtn('c:'+sc.id,sc.card||sc.u||'',!!sc.lmp)+'</div>':'')}
  PANEL=false;
 }
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;render()}});
