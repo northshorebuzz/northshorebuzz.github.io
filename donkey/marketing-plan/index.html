@@ -368,6 +368,42 @@ summary::after{content:"⌄";color:var(--mut)}details[open] summary::after{conte
 #side .it a.tdl{color:#17B9ED;text-decoration:underline;word-break:break-all}
 body.hd #side .it.done{max-height:0;opacity:0;overflow:hidden;padding-top:0;padding-bottom:0;margin:0}
 body.hd #side .bd-b:not(:has(.it:not(.done))) .grp{display:none}
+/* Last year, but better (Dec 13, 2026) */
+.lyg{display:block;width:100%;text-align:left;margin:2px 0;padding:2px 6px;border:1px dashed #9ca3af;border-radius:6px;background:#f9fafb;color:#6b7280;font:inherit;font-size:11px;line-height:1.3;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lyg.h{border-color:#32B44A;color:#1f7a30;font-weight:700;background:#f3fbf4}.lyg.g{border-color:#17B9ED}
+.lyg:hover{background:#fff;color:#111}
+#lyfb{position:fixed;right:16px;top:16px;z-index:60;padding:8px 14px;border-radius:999px;border:1px solid #32B44A;background:#fff;color:#111;font:inherit;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.12);cursor:pointer}
+.lyscrim{position:fixed;inset:0;background:rgba(17,17,17,.35);z-index:200;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}
+.lyscrim[hidden]{display:none}
+.lybox{position:relative;background:#fff;color:#111;border-radius:16px;max-width:1080px;width:100%;padding:22px 24px;font-family:'Open Sans',system-ui,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.lybox h2{margin:0 0 10px;font-size:22px}.lybox h3{margin:0 0 10px;font-size:16px}
+.lyx{position:absolute;right:14px;top:10px;border:0;background:none;font-size:26px;cursor:pointer;color:#6b7280}
+.lyyrs{display:inline-flex;gap:4px;border:1px solid #e5e7eb;border-radius:999px;padding:3px;margin-bottom:10px}
+.lyyrs button{border:0;background:none;padding:5px 14px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;color:#6b7280}
+.lyyrs button[aria-pressed=true]{background:#32B44A;color:#fff}
+.lyvs{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;background:#f6f7f8;border-radius:10px;padding:8px 12px;margin-bottom:14px}
+.lycols{display:grid;grid-template-columns:1.1fr 1fr;gap:22px}@media(max-width:820px){.lycols{grid-template-columns:1fr}}
+.lysale{font-size:13px;margin-bottom:10px}.lysale b{color:#32B44A}
+.lysec{border-top:1px solid #e5e7eb;padding:10px 0}.lysec h4{margin:0 0 6px;font-size:14px}
+.lyr{display:flex;gap:8px;align-items:baseline;font-size:13px;padding:3px 0}
+.lyr .lyd{flex:0 0 96px}.lyr .lyt{flex:1 1 auto;min-width:0}.lyr .lyv{flex:0 0 auto;max-width:42%}.lyr .lyk{flex:0 0 auto}
+.lyr.lystar .lyt{font-weight:700}.lyr.lystar .lyd::before{content:'⭐ '}
+.lyd{color:#6b7280;font-size:12px}.lyv{color:#6b7280;font-size:12px;text-align:right}
+.lyk{font-size:11px;font-weight:700;color:#1f7a30;background:#eaf7ec;border-radius:4px;padding:1px 5px}.lyk.g{color:#0b6f93;background:#e6f7fd}
+.lyt a{color:#111;text-decoration:underline;text-decoration-color:#17B9ED}
+.lytot{font-weight:700;font-size:13px;margin-bottom:4px}.lyn{color:#6b7280;font-size:12px;margin-top:4px}
+.lymatch{width:100%;padding:12px;border:0;border-radius:10px;background:#32B44A;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.lybeat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+.lybeat button{text-align:left;border:1px solid #e5e7eb;border-radius:10px;background:#fff;padding:8px 10px;font:inherit;cursor:pointer}
+.lybeat button b{display:block;font-size:13px}.lybeat button span{font-size:12px;color:#6b7280}
+.lybeat button[aria-pressed=true]{border-color:#17B9ED;background:#e6f7fd}.lybeat button[aria-pressed=true] b::before{content:'✓ ';color:#17B9ED}
+.lymsg{min-height:18px;font-size:12px;color:#1f7a30;margin:4px 0}
+.lyprev{border:1px solid #e5e7eb;border-radius:12px;padding:12px;background:#fafafa}
+.lyph{display:flex;justify-content:space-between;align-items:center;gap:8px}.lylab{background:#32B44A;color:#fff;font-size:11px;font-weight:700;border-radius:4px;padding:2px 8px}
+.lypm{font-size:12px;color:#6b7280;margin:4px 0 8px}.lypm a{color:#111}
+.lydesc{white-space:pre-wrap;font:12px/1.45 'Open Sans',system-ui,sans-serif;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px;margin:0 0 8px}
+.lycl h5{margin:8px 0 3px;font-size:13px}.lyci{font-size:12px;padding:1px 0 1px 6px}.lyci.plus{color:#0b6f93;font-weight:700}.lyci.plus::after{content:'  Beat it';font-size:10px;color:#17B9ED}
+.lysrc{margin-top:14px;font-size:12px;color:#6b7280}.lysrc summary{cursor:pointer;font-weight:700}.lysrc ul{margin:6px 0 0;padding-left:18px}
 </style></head><body><div class="wrap">
 <h1>Marketing Plan</h1><div class="sub">Coast Outdoors &amp; Deep Cove Kayak · <span class="note" id="upd"></span><span id="evtag"></span></div>
 <div class="top">
@@ -693,7 +729,7 @@ function cal(){
   const pl=(PPCON||NEED)&&(!TH||NEED)?['m','g'].filter(pf=>PPC.some(c=>c.p===pf&&inB([c.b])&&ppOn(c,s))):[],plK=pf=>!PICK||PPC.some(c=>c.p===pf&&inB([c.b])&&ppOn(c,s)&&c.c===S.camp);
   const ppH=pl.length?'<div class="ppc">'+pl.map(pf=>{const prev=new Date(d);prev.setDate(d.getDate()-1);const ps=ymd(prev),cont=PPC.some(c=>c.p===pf&&inB([c.b])&&ppOn(c,ps)),lab=!cont||d.getDay()===1;const chg=(SET.ppcChanges||{})[pf+'|'+s];return '<button class="pl '+pf+(chg?' chg':'')+(plK(pf)?'':' gone')+(cont?' cont':'')+'" data-pp="'+pf+'" data-d="'+s+'"'+(chg?' title="'+esc(chg)+'"':'')+'>'+(chg?'(Strategy change)':lab?(pf==='g'?'Google Ads':'Meta Ads'):'')+'</button>'}).join('')+'</div>':'';
   const stH=sts.length?'<div class="sty">'+sh.map(([x,n])=>'<button class="st '+BR[x.b].k+(PICK?' gone':'')+(stIni(x)!=='S'?' str':'')+'" data-st="'+n+'" title="'+esc((x.re?'Story · reshared from @'+x.re.user:'Story')+(x.g?' · '+x.g:''))+'">'+esc(stIni(x))+'</button>').join('')+(sts.length>sh.length?'<button class="st stm'+(PICK?' gone':'')+'" data-st="'+sts[sh.length][1]+'">+'+(sts.length-sh.length)+'</button>':'')+'</div>':'';
-  h+='<div class="'+(d.getMonth()!==mo?'out ':'')+(s===TODAY?'today':'')+'"'+((sts.length||pl.length)?' style="padding-bottom:'+(8+(sts.length?28:0)+pl.length*15)+'px'+(pl.length?';--ppb:'+(pl.length*15+4)+'px':'')+'"':'')+'><span class="dn">'+d.getDate()+'</span>'+(()=>{const F=e=>{EV.push(e);if(e.kind)return '<button class="tag '+e.k+' '+e.kind+(e.pos||'')+(S.dpl&&e.cid&&DPS.has(e.cid)?' dpo':'')+(e.pk?' pk':'')+(e.gone?' gone':'')+(LMPON&&isL(e)?' lmp':'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.lab)+'">'+(()=>{const m=/^(\S+)\s+([\s\S]*)$/u.exec(e.lab||'');return m&&/^\p{Extended_Pictographic}/u.test(m[1])?'<span class="tgi">'+esc(m[1])+'</span><span class="tgt">'+esc(m[2])+'</span>':esc(e.lab)})()+(e.hb?'<span class="hb" title="Staff hours">⏱ '+e.hb+'</span>':'')+(e.bu?'<span class="bu">(build up)</span>':'')+'</button>';return '<button class="ico '+e.k+(e.cog?' cog':'')+(e.gone?' gone':'')+(e.plan?' plan':'')+(LMPON&&isL(e)?' lmp':'')+(e.em!=null?' em':'')+(e.sm?' sm':'')+(e.post!=null&&e.img?' post':'')+(e.anchor?' anchor':'')+(e.x?' done':'')+(e.sch?' sch':'')+(e.ly?' ly':'')+(e.ro?' ro'+(e.ghost?'':' roo'):'')+(e.ro&&ROSUB[e.rk+':'+wkStart(pd(e.ghost||e.d))]?' rosent ro-'+ROST(e.rk+':'+wkStart(pd(e.ghost||e.d))):'')+(e.ghost?' ghost':'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.t)+'" aria-label="'+esc(e.t)+'">'+(e.cog?'<svg class="cogs" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>':e.post!=null&&e.img?'<span class="th"'+(/\.(mp4|mov|webm)(\?|$)/i.test(e.img)?'><video src="'+esc(e.img)+'#t=0.5" muted playsinline preload="metadata"></video>':' style="background-image:url(\''+esc(e.img)+'\')">')+'</span><span class="lbl">S/M</span>':esc(e.ic))+(()=>{/* one black hours badge under the icon, only with ⏱ Staff hours on: Planyway hours + hours added in the pop-up */const h=HRON&&!e.kind&&MH(evKey(e)),pm=x=>{const a=/^(\d+)h(\d*)$/.exec(x||''),b=/^(\d+)m$/.exec(x||'');return a?+a[1]*60+(+a[2]||0):b?+b[1]:null},p0=e.phb?pm(e.phb):0;/* Buzz, Dec 13: one total (2h15), never '15m · 2h' */if(!e.phb&&!h)return '';if(p0==null)return '<span class="phb" title="Staff hours">'+[e.phb,h?(h.t==='b'?'+':'')+fmtM(h.m):''].filter(Boolean).join(' + ')+'</span>';const tot=p0+(h?h.m:0),bo=h&&h.t==='b';return '<span class="phb" title="Staff hours'+(bo?' · includes '+fmtM(h.m)+' beyond the 9–5':'')+'">'+(bo&&!p0?'+':'')+fmtM(tot)+'</span>'})()+(e.ro?'<span class="rob" aria-hidden="true">'+(ROSUB[e.rk+':'+wkStart(pd(e.ghost||e.d))]?(ROST(e.rk+':'+wkStart(pd(e.ghost||e.d)))==='test'?'T':'✓'):'!')+'</span>':'')+'</button>'};const isE=e=>!e.kind&&(e.em!=null||e.rk||(e.plan&&/email|LS|GEN/.test(e.t||'')));const X=es.filter(e=>e.xtra&&!e.kind),T=es.filter(e=>e.kind),E=es.filter(e=>!e.kind&&!e.xtra&&isE(e)),O=es.filter(e=>!e.kind&&!e.xtra&&!isE(e)&&!e.cog),G=es.filter(e=>!e.kind&&!e.xtra&&e.cog);return (T.length?'<div class="lane lt">'+T.map(F).join('')+'</div>':'')+'<div class="lane lp">'+O.map(F).join('')+'</div><div class="lane le">'+(E.length?E:G).map(F).join('')+'</div>'+(E.length&&G.length?'<div class="lane lg">'+G.map(F).join('')+'</div>':'')+(X.length?'<div class="lane lx">'+X.map(F).join('')+'</div>':'')})()+stH+ppH+'</div>'}
+  h+='<div data-day="'+s+'" class="'+(d.getMonth()!==mo?'out ':'')+(s===TODAY?'today':'')+'"'+((sts.length||pl.length)?' style="padding-bottom:'+(8+(sts.length?28:0)+pl.length*15)+'px'+(pl.length?';--ppb:'+(pl.length*15+4)+'px':'')+'"':'')+'><span class="dn">'+d.getDate()+'</span>'+(()=>{const F=e=>{EV.push(e);if(e.kind)return '<button class="tag '+e.k+' '+e.kind+(e.pos||'')+(S.dpl&&e.cid&&DPS.has(e.cid)?' dpo':'')+(e.pk?' pk':'')+(e.gone?' gone':'')+(LMPON&&isL(e)?' lmp':'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.lab)+'">'+(()=>{const m=/^(\S+)\s+([\s\S]*)$/u.exec(e.lab||'');return m&&/^\p{Extended_Pictographic}/u.test(m[1])?'<span class="tgi">'+esc(m[1])+'</span><span class="tgt">'+esc(m[2])+'</span>':esc(e.lab)})()+(e.hb?'<span class="hb" title="Staff hours">⏱ '+e.hb+'</span>':'')+(e.bu?'<span class="bu">(build up)</span>':'')+'</button>';return '<button class="ico '+e.k+(e.cog?' cog':'')+(e.gone?' gone':'')+(e.plan?' plan':'')+(LMPON&&isL(e)?' lmp':'')+(e.em!=null?' em':'')+(e.sm?' sm':'')+(e.post!=null&&e.img?' post':'')+(e.anchor?' anchor':'')+(e.x?' done':'')+(e.sch?' sch':'')+(e.ly?' ly':'')+(e.ro?' ro'+(e.ghost?'':' roo'):'')+(e.ro&&ROSUB[e.rk+':'+wkStart(pd(e.ghost||e.d))]?' rosent ro-'+ROST(e.rk+':'+wkStart(pd(e.ghost||e.d))):'')+(e.ghost?' ghost':'')+'" data-e="'+(EV.length-1)+'" title="'+esc(e.t)+'" aria-label="'+esc(e.t)+'">'+(e.cog?'<svg class="cogs" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>':e.post!=null&&e.img?'<span class="th"'+(/\.(mp4|mov|webm)(\?|$)/i.test(e.img)?'><video src="'+esc(e.img)+'#t=0.5" muted playsinline preload="metadata"></video>':' style="background-image:url(\''+esc(e.img)+'\')">')+'</span><span class="lbl">S/M</span>':esc(e.ic))+(()=>{/* one black hours badge under the icon, only with ⏱ Staff hours on: Planyway hours + hours added in the pop-up */const h=HRON&&!e.kind&&MH(evKey(e)),pm=x=>{const a=/^(\d+)h(\d*)$/.exec(x||''),b=/^(\d+)m$/.exec(x||'');return a?+a[1]*60+(+a[2]||0):b?+b[1]:null},p0=e.phb?pm(e.phb):0;/* Buzz, Dec 13: one total (2h15), never '15m · 2h' */if(!e.phb&&!h)return '';if(p0==null)return '<span class="phb" title="Staff hours">'+[e.phb,h?(h.t==='b'?'+':'')+fmtM(h.m):''].filter(Boolean).join(' + ')+'</span>';const tot=p0+(h?h.m:0),bo=h&&h.t==='b';return '<span class="phb" title="Staff hours'+(bo?' · includes '+fmtM(h.m)+' beyond the 9–5':'')+'">'+(bo&&!p0?'+':'')+fmtM(tot)+'</span>'})()+(e.ro?'<span class="rob" aria-hidden="true">'+(ROSUB[e.rk+':'+wkStart(pd(e.ghost||e.d))]?(ROST(e.rk+':'+wkStart(pd(e.ghost||e.d)))==='test'?'T':'✓'):'!')+'</span>':'')+'</button>'};const isE=e=>!e.kind&&(e.em!=null||e.rk||(e.plan&&/email|LS|GEN/.test(e.t||'')));const X=es.filter(e=>e.xtra&&!e.kind),T=es.filter(e=>e.kind),E=es.filter(e=>!e.kind&&!e.xtra&&isE(e)),O=es.filter(e=>!e.kind&&!e.xtra&&!isE(e)&&!e.cog),G=es.filter(e=>!e.kind&&!e.xtra&&e.cog);return (T.length?'<div class="lane lt">'+T.map(F).join('')+'</div>':'')+'<div class="lane lp">'+O.map(F).join('')+'</div><div class="lane le">'+(E.length?E:G).map(F).join('')+'</div>'+(E.length&&G.length?'<div class="lane lg">'+G.map(F).join('')+'</div>':'')+(X.length?'<div class="lane lx">'+X.map(F).join('')+'</div>':'')})()+stH+ppH+'</div>'}
  document.getElementById('grid').innerHTML=h;document.getElementById('grid').classList.toggle('dpl',!!S.dpl);document.getElementById('grid').dataset.mk=ymd(new Date(y,mo,1));
  /* Same height for every week (Buzz, Dec 9): the tallest day sets the height for all, so rows don't jump. */
  eqRows();
@@ -918,6 +954,100 @@ const svb=e.target.closest('[data-save]');
   catch(err){svb.disabled=false;svb.textContent='Couldn’t save. Try again'}return}
  const sh=e.target.closest('[data-show]');if(sh){e.preventDefault();S.camp=S.camp===sh.dataset.show?null:sh.dataset.show;const c=C.find(x=>x.id===S.camp);if(c&&c.a){const d=pd(c.a);S.m=new Date(d.getFullYear(),d.getMonth(),1)}scrim.classList.remove('show');render();return}if(e.target===scrim||e.target.closest('.x')){scrim.classList.remove('show');const vd=scrim.querySelector('video');if(vd)vd.pause()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')scrim.classList.remove('show')});
+/* ===== Last year, but better (Buzz, Dec 13, 2026) =====
+   Admin link only (the team link has no toggles). 📜 Last year paints last year's items on this year's dates; clicking one, or picking a campaign that has history, opens the Last year panel.
+   Match it / Beat it are look-only: nothing is written to Trello until Buzz signs off on the design.
+   Data in LYD is a one-off pull, Dec 13, 2026: emails = Drive Email Archive month docs; social + Meta = Social Media Report artifact (posts + periods); Google Ads = Google Ads connection on Buzz's computer (Coast account). Nothing refreshes by itself. */
+const LYARC={'2024-12':'https://docs.google.com/document/d/1UidF2V-SWUNql7YIlXwSv_Dd2BiP79z-Cf6Vhmr0n_w/edit','2025-12':'https://docs.google.com/document/d/1-gbmF0--3pq1tWxFW-y3tAQ8jYn_ptX4yKAdBUwQ4nc/edit'};
+const LYD={box:{n:'Boxing Week',b:'coast',m:/boxing/i,ty:{start:'2026-12-26',end:'2027-01-03'},years:{
+ 2025:{sale:'Boxing Week Sale, Dec 24 to 31, up to 50% off',start:'2025-12-24',end:'2025-12-31',win:'Dec 15 to Jan 12',
+  emails:[
+   {d:'2025-12-18',k:'LS',t:"Snow's Arrived and Poles Make a Big Difference!",r:'48.0% open · 2.6% click'},
+   {d:'2025-12-22',k:'LS',t:'SNOW HAS ARRIVED',r:'44.6% open · 0.8% click'},
+   {d:'2025-12-23',k:'TNR',t:'RACERS: Time To Register For XC TNR (Boxing Week teaser)',r:'54.9% open · 4.5% click · 380 sent',s:1,role:'teaser'},
+   {d:'2025-12-24',k:'LS',t:'Boxing Week Sale Starts NOW!',r:'47.0% open · 3.7% click',s:1,role:'launch'},
+   {d:'2025-12-27',k:'LS',t:'5 Days Left - BOXING WEEK SALE',r:'45.8% open · 2.9% click',s:1,role:'remind'},
+   {d:'2025-12-27',k:'GEN',t:'Coast Boxing Week slot in the DCK newsletter',r:'about 30,500 subscribers',s:1,role:'genremind'},
+   {d:'2025-12-31',k:'LS',t:'Just a Few Hours Left — Boxing Week Sale',r:'45.4% open · 1.3% click',s:1,role:'last'},
+   {d:'2025-12-31',k:'GEN',t:'Coast Boxing Week slot in the DCK newsletter',r:'about 30,500 subscribers',s:1,role:'genlast'},
+   {d:'2026-01-06',k:'LS',t:'TODAY! Week 1 of XC TNR',r:'47.9% open · 2.1% click'}],
+  social:[
+   {d:'2025-12-24',t:'Holiday hours',r:'',u:'https://www.instagram.com/p/DSp95PpAcrU/',role:'hours'},
+   {d:'2025-12-24',t:'Boxing Week deals are here until Dec. 31! (FB + IG)',r:'FB 393 views · IG 319 views · 5 likes',u:'https://www.instagram.com/p/DSqfK8vCBXn/',s:1,role:'deals'},
+   {d:'2026-01-07',t:'XC TNR week 1 carousel (biggest reach)',r:'10,397 IG views',u:'https://www.instagram.com/p/DTOoskXFAOA/'}],
+  posts:'11 posts in the window, 1 about Boxing Week',
+  meta:{sp:57.35,rv:1366.80,pu:3,ads:[{n:'IMG 1',u:'https://www.facebook.com/243413074748_1339636381509906',d:'Dec 22 to Jan 4'}],wk:[['Dec 22 to 28',31.11,0],['Dec 29 to Jan 4',26.24,1366.80]]},
+  google:{sp:1301.62,rv:40073.45,cs:[['LOCAL Winter Products Pmax',1217.23,33928.73],['Competition Outbidding',84.38,6144.72]]}},
+ 2024:{sale:'No named sale. Holiday deals "until stock lasts" through Boxing Day',start:'2024-12-26',end:'2024-12-26',win:'Dec 15 to Jan 12',
+  emails:[
+   {d:'2024-12-20',k:'LS',t:'Last Minute Gift Ideas for An Outdoor Adventurer',r:'48.6% open · 3.9% click'},
+   {d:'2024-12-23',k:'LS',t:'Holiday Deals Are Already Here!',r:'49.7% open · 5.8% click',s:1},
+   {d:'2024-12-26',k:'LS',t:'Deals... Continued through Boxing Day!',r:'49.5% open · 5.1% click',s:1},
+   {d:'2025-01-03',k:'LS',t:'Exciting Upcoming Community Events',r:'51.5% open · 2.1% click'}],
+  social:[
+   {d:'2024-12-21',t:'Holiday hours',r:'',u:'https://www.instagram.com/p/DD3BfzCC3YZ/'},
+   {d:'2024-12-23',t:'Manning Park collab reel (biggest reach)',r:'7,100 views',u:'https://www.instagram.com/reel/DD7T8sEIHfY/'}],
+  posts:'13 posts in the window, none about Boxing Week',
+  meta:{sp:863.91,rv:2179.42,pu:7,ads:[],wk:[['Dec 9 to 15',89.08,100],['Dec 16 to 22',425.13,1699.95],['Dec 23 to 29',349.70,379.47]]},
+  google:{sp:3021.27,rv:15003.63,cs:[['Perennial Products, Shopping',579.79,4419.63],['Catch All, PMax',576.49,2811.78],['Competition Outbidding',82.67,2544.43],['Remaining Products, PMax',581.86,2242.17],['DSA General Products',278.32,1627.71],['Skate Skis, Shopping',374.49,958.91],['Perennial Products, Search',547.65,399]]}}}}};
+let LYON=false;try{LYON=localStorage.getItem('mp-ly')==='1'}catch(_){}
+const LYS={c:null,y:null,beat:{}};
+const LYE=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LYM=n=>'$'+Math.round(n).toLocaleString('en-CA');
+const LYP=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const LYF=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const LYA=(s,n)=>{const d=LYP(s);d.setDate(d.getDate()+n);return LYF(d)};
+const LYCODE=s=>{const d=LYP(s);return 'JFMAMJJASOND'[d.getMonth()]+d.getDate()};
+const LYDAY=s=>LYP(s).toLocaleDateString('en-CA',{month:'short',day:'numeric'});
+const LYNEXT=s=>{const d=LYP(s);d.setFullYear(d.getFullYear()+1);return LYF(d)};
+const LYLAST=k=>Math.max(...Object.keys(LYD[k].years).map(Number));
+const LYTY=k=>{const c=(typeof C!=='undefined'&&C||[]).find(x=>x.id===k);return {start:(c&&c.start)||LYD[k].ty.start,end:(c&&c.end)||LYD[k].ty.end,card:c&&c.card}};
+function lyCard(k){const L=LYD[k],y=LYLAST(k),Y=L.years[y],T=LYTY(k),st=T.start,en=T.end,B=LYS.beat,yr=LYP(st).getFullYear();
+ const ls=[['teaser',st,-1,'Boxing Week teaser in the TNR email'],['launch',st,0,'"Sale Starts NOW!": category % slots, e-gift cards, holiday hours'],['remind',st,3,'"X Days Left" reminder: up to 50% off, more in store, TNR, Penguin Plunge'],['last',en,0,'"Ends Midnight" last call']];
+ const em=ls.map(([r,b,o,t])=>({x:'LS '+LYCODE(LYA(b,o))+' – '+t}));if(B.email)em.splice(3,0,{x:'LS '+LYCODE(LYA(st,5))+' – extra mid-sale email',p:1});
+ const gen=[{x:'GEN '+LYCODE(LYA(st,3))+' – Coast Boxing Week slot'},{x:'GEN '+LYCODE(en)+' – Coast Boxing Week last-call slot'}];
+ const so=[{x:'Holiday hours post ('+LYCODE(LYA(st,-5))+' to '+LYCODE(LYA(st,-2))+')'},{x:'Boxing Week deals post, FB + IG – '+LYCODE(st)}];if(B.social){so.push({x:'Mid-sale reminder post – '+LYCODE(LYA(st,3)),p:1},{x:'Last call post – '+LYCODE(en),p:1})}
+ const ms=Y.meta.sp*(B.spend?1.25:1);const me=[{x:'Boxing Week image ad, '+LYCODE(LYA(st,-2))+' to '+LYCODE(LYA(en,1))+', about '+LYM(ms)+(B.spend?' (+25%)':'')}];if(B.ad)me.push({x:'1 more Meta image ad (sale dates)',p:1});
+ const gs=Y.google.sp*(B.spend?1.25:1);const go=[{x:'Winter PMax + Competition Outbidding on through the sale, about '+LYM(gs)+' over the window'+(B.spend?' (+25%)':'')}];
+ const dp=[{x:'Bram - sale categories + % off - '+LYCODE(LYA(st,-14))}];
+ const name=L.n+' '+yr;
+ const desc='Last year, but better: '+L.n+' '+yr+'\nSale: '+LYDAY(st)+' to '+LYDAY(en)+'\nLanding page: \n\nSocial posts\n'+so.map(i=>'- '+i.x).join('\n')+'\n\nEmails\n'+em.concat(gen).map(i=>'- '+i.x).join('\n')+'\n\nMeta ads\n'+me.map(i=>'- '+i.x).join('\n')+'\n\nGoogle ads\n'+go.map(i=>'- '+i.x).join('\n')+'\n\nLast year ('+y+'): '+Y.emails.filter(e=>e.s&&e.k==='LS').length+' sale emails · '+Y.social.filter(s=>s.s).length+' sale post · Meta '+LYM(Y.meta.sp)+' → '+LYM(Y.meta.rv)+' · Google '+LYM(Y.google.sp)+' → '+LYM(Y.google.rv);
+ return {name,desc,card:T.card,lists:[['LS emails',em],['GEN emails',gen],['Social',so],['Meta ads',me],['Google ads',go],['Dependencies',dp]]}}
+function lyYear(Y,y){const sec=(ic,h,rows)=>'<div class="lysec"><h4>'+ic+' '+h+'</h4>'+rows+'</div>';
+ const em=Y.emails.map(e=>{const a=LYARC[e.d.slice(0,7)];return '<div class="lyr'+(e.s?' lystar':'')+'"><span class="lyd">'+LYDAY(e.d)+'</span><span class="lyk '+(e.k==='GEN'?'g':'')+'">'+LYE(e.k==='LS'?'LS '+LYCODE(e.d):e.k)+'</span><span class="lyt">'+(a?'<a href="'+a+'" target="_blank" rel="noopener">'+LYE(e.t)+'</a>':LYE(e.t))+'</span><span class="lyv">'+LYE(e.r)+'</span></div>'}).join('');
+ const so=Y.social.map(s=>'<div class="lyr'+(s.s?' lystar':'')+'"><span class="lyd">'+LYDAY(s.d)+'</span><span class="lyt"><a href="'+s.u+'" target="_blank" rel="noopener">'+LYE(s.t)+'</a></span><span class="lyv">'+LYE(s.r)+'</span></div>').join('')+'<div class="lyn">'+LYE(Y.posts)+'</div>';
+ const M=Y.meta,G=Y.google,ro=(a,b)=>b?' · ROAS '+(b/a).toFixed(1):'';
+ const me='<div class="lytot">'+LYM(M.sp)+' spent → '+LYM(M.rv)+' made · '+M.pu+' purchases'+ro(M.sp,M.rv)+'</div>'+M.ads.map(a=>'<div class="lyr"><span class="lyd">'+LYE(a.d)+'</span><span class="lyt"><a href="'+a.u+'" target="_blank" rel="noopener">'+LYE(a.n)+'</a></span></div>').join('')+M.wk.map(w=>'<div class="lyr"><span class="lyd">'+w[0]+'</span><span class="lyv">'+LYM(w[1])+' → '+LYM(w[2])+'</span></div>').join('');
+ const go='<div class="lytot">'+LYM(G.sp)+' spent → '+LYM(G.rv)+' conv. value'+ro(G.sp,G.rv)+'</div>'+G.cs.map(c=>'<div class="lyr"><span class="lyt">'+LYE(c[0])+'</span><span class="lyv">'+LYM(c[1])+' → '+LYM(c[2])+'</span></div>').join('');
+ return '<div class="lysale"><b>'+y+'</b> · '+LYE(Y.sale)+'</div>'+sec('📧','Emails',em)+sec('📱','Social posts',so)+sec('💰','Meta ads',me)+sec('🔎','Google ads',go)}
+function lyPanel(){let p=document.getElementById('lyp');if(!p){p=document.createElement('div');p.id='lyp';p.className='lyscrim';document.body.appendChild(p);
+  p.addEventListener('click',e=>{if(e.target===p||e.target.closest('.lyx')){LYS.c=null;p.hidden=true;return}const yb=e.target.closest('[data-lyy]');if(yb){LYS.y=+yb.dataset.lyy;lyPanel();return}
+   const bt=e.target.closest('[data-lyb]');if(bt){const k=bt.dataset.lyb;LYS.beat[k]=!LYS.beat[k];lyPanel();return}
+   if(e.target.closest('[data-lymatch]')){const m=p.querySelector('.lymsg');if(m)m.textContent='Preview only. Match it goes live once you sign off on the design.';return}})}
+ const k=LYS.c;if(!k||!LYD[k]){p.hidden=true;return}const L=LYD[k],ys=Object.keys(L.years).map(Number).sort((a,b)=>b-a),y=LYS.y&&L.years[LYS.y]?LYS.y:ys[0],Y=L.years[y];
+ const a=L.years[ys[0]],b=L.years[ys[1]],dv=(x,z)=>(x-z>=0?'+':'−')+LYM(Math.abs(x-z));
+ const vs=b?'<div class="lyvs"><b>'+ys[0]+' vs '+ys[1]+'</b><span>Meta spend '+dv(a.meta.sp,b.meta.sp)+' · made '+dv(a.meta.rv,b.meta.rv)+'</span><span>Google spend '+dv(a.google.sp,b.google.sp)+' · value '+dv(a.google.rv,b.google.rv)+'</span></div>':'';
+ const cd=lyCard(k),BT=[['social','More organic social','+2 posts'],['email','More emails','+1 email'],['ad','Add a paid ad','+1 Meta image ad'],['spend','Bigger ad spend','+25%']];
+ const prev='<div class="lyprev"><div class="lyph"><b>'+LYE(cd.name)+'</b><span class="lylab">Coast Outdoors</span></div><div class="lypm">Trello › Inbox - Marketing Team / Requests › Workblocks (top)'+(cd.card?' · this year already has a card: <a href="https://trello.com/c/'+LYE(cd.card)+'" target="_blank" rel="noopener">open it</a>':'')+'</div><pre class="lydesc">'+LYE(cd.desc)+'</pre>'+cd.lists.map(([h,it])=>'<div class="lycl"><h5>☑ '+h+'</h5>'+it.map(i=>'<div class="lyci'+(i.p?' plus':'')+'">☐ '+LYE(i.x)+'</div>').join('')+'</div>').join('')+'</div>';
+ p.innerHTML='<div class="lybox" role="dialog" aria-modal="true" aria-label="Last year"><button class="lyx" aria-label="Close">×</button><h2>📜 '+LYE(L.n)+'</h2><div class="lyyrs">'+ys.map(v=>'<button data-lyy="'+v+'" aria-pressed="'+(v===y)+'">'+v+'</button>').join('')+'</div>'+vs+'<div class="lycols"><div class="lyleft">'+lyYear(Y,y)+'</div><div class="lyright"><h3>This year</h3><button class="lymatch" data-lymatch>Match it</button><div class="lybeat">'+BT.map(([kk,t,s])=>'<button data-lyb="'+kk+'" aria-pressed="'+!!LYS.beat[kk]+'"><b>'+t+'</b><span>'+s+'</span></button>').join('')+'</div><p class="lymsg"></p>'+prev+'</div></div><details class="lysrc"><summary>Where the data comes from</summary><ul><li>Emails: Drive Email Archive month docs (Coast Outdoors Newsletter Voice &amp; Research). Opens and clicks only.</li><li>Social + Meta: Social Media Report artifact (posts and weekly periods), to Nov 12, 2026. Newer posts: this calendar\'s CRM Social Planner feed.</li><li>Google Ads: Google Ads connection on Buzz\'s computer, Coast account, Google\'s own conversion value.</li><li>One-off pull Dec 13, 2026. Nothing refreshes by itself.</li></ul></details></div>';
+ p.hidden=false}
+function lyPaint(){document.querySelectorAll('.lyg').forEach(x=>x.remove());const fb=document.getElementById('lyfb');
+ const tb=document.querySelector('#types [data-ly]');if(tb)tb.setAttribute('aria-pressed',LYON);
+ if(MODE!=='buzz'){if(fb)fb.hidden=true;return}
+ const pk=S.camp&&LYD[S.camp]?S.camp:null;
+ if(fb){fb.hidden=!pk||S.tab!=='cal';if(pk)fb.textContent='📜 Last year: '+LYD[pk].n;fb.dataset.lyc=pk||''}
+ if(!LYON||S.tab!=='cal')return;
+ for(const [k,L] of Object.entries(LYD)){if(S.brand!=='all'&&S.brand!==L.b)continue;if(S.camp&&S.camp!==k)continue;const y=LYLAST(k),Y=L.years[y];
+  const add=(d,txt,cls)=>{const cell=document.querySelector('#grid [data-day="'+LYNEXT(d)+'"]');if(!cell)return;const b=document.createElement('button');b.className='lyg '+(cls||'');b.dataset.lyc=k;b.textContent=txt;b.title='Last year ('+y+'): '+txt;cell.appendChild(b)};
+  add(Y.start,'📜 '+L.n+" '"+String(y).slice(2),'h');
+  Y.emails.filter(e=>e.s).forEach(e=>add(e.d,'📜 '+(e.k==='LS'?'LS '+LYCODE(e.d):e.k)+' · '+e.t,e.k==='GEN'?'g':''));
+  Y.social.filter(s=>s.s).forEach(s=>add(s.d,'📜 Post · '+s.t));}}
+if(MODE==='buzz'){const tb=document.getElementById('types'),b=document.createElement('button');b.dataset.ly='1';b.textContent='📜 Last year';b.title='Show last year\'s campaigns beside this year\'s';tb.insertBefore(b,tb.querySelector('[data-vis]'));
+ b.addEventListener('click',e=>{e.stopPropagation();LYON=!LYON;try{localStorage.setItem('mp-ly',LYON?'1':'0')}catch(_){}render()});
+ const fb=document.createElement('button');fb.id='lyfb';fb.hidden=true;document.body.appendChild(fb);
+ document.addEventListener('click',e=>{const g=e.target.closest('.lyg,#lyfb');if(!g||!g.dataset.lyc)return;e.stopPropagation();LYS.c=g.dataset.lyc;LYS.y=null;lyPanel()},true);}
+{const _r=render;render=function(){_r.apply(this,arguments);lyPaint()}}
+
 render();
 })();
 </script></body></html>
