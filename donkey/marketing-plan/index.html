@@ -373,7 +373,7 @@ body.hd #side .bd-b:not(:has(.it:not(.done))) .grp{display:none}
 <div class="top">
   <div class="seg" id="tabs"><button data-t="cal">Calendar</button><button data-t="plan">Plan</button><button data-t="camp">Campaigns</button></div>
   <div class="rt"><div class="seg" id="brands"><button data-b="all">Both</button><button data-b="coast">Coast Outdoors</button><button data-b="dck">Deep Cove Kayak</button></div>
-  <div class="seg" id="types"><button data-y="emails">✉️ Emails</button><button data-y="posts">📱 Posts</button><button data-ppc="1">💰 PPC</button><button data-hrs="1">⏱ Staff hours</button><button data-dpl="1" title="Every open dependency, across all campaigns">⚠️ Dependencies</button></div><button class="ndb" id="ndb" hidden>⭐ Needle mover definition</button></div>
+  <div class="seg" id="types"><button data-y="emails">✉️ Emails</button><button data-y="posts">📱 Posts</button><button data-ppc="1">💰 PPC</button><button data-hrs="1">⏱ Staff hours</button><button data-vis="1" title="Show the planned emails for the long-term plan">🔭 Long-term vision</button><button data-dpl="1" title="Every open dependency, across all campaigns">⚠️ Dependencies</button></div><button class="ndb" id="ndb" hidden>⭐ Needle mover definition</button></div>
 </div>
 <div id="deps"></div>
 <section id="v-cal" hidden><div class="mrow"><div class="hside l" id="hrsL"></div><div class="months" id="months"></div><div class="hside r" id="hrsR"></div></div><div class="calw"><div id="offm" hidden></div><div class="grid" id="grid"></div></div></section>
@@ -551,7 +551,7 @@ const T=TWS(),c30=ymd(new Date(Date.now()-30*864e5)),R=T.filter(t=>t.when>=c30),
 const tw='<button class="hc twc'+(S.twl?' on':'')+'" data-twl="1" title="Cards labelled additions/tweaks, last 30 days - click for the list"><span>🔧 Tweaks</span><b>'+R.length+' · '+(th?fh(th):'0h')+'</b></button>';
 const lt='<button class="hc hlmp" data-lmpon aria-pressed="'+LMPON+'" title="Turn LMP campaigns, emails and posts purple"><b>⚡</b></button>';
 return {L:[4,3,2].map(cell).join(''),R:cell(1)+cell(0)+lt}}
-let VISON=false;/* Long-term vision button removed (Buzz, Dec 13); always off */try{VISON=false&&localStorage.getItem('mp-vis')==='1'}catch(_){}
+let VISON=false;try{VISON=localStorage.getItem('mp-vis')==='1'}catch(_){}
 let HD=false;try{HD=localStorage.getItem('mp-hd')==='1'}catch(_){};document.body.classList.toggle('hd',HD);document.addEventListener('change',e=>{if(!e.target.matches('[data-hd]'))return;HD=e.target.checked;document.body.classList.toggle('hd',HD);try{localStorage.setItem('mp-hd',HD?'1':'0')}catch(_){}});
 let LMPON=false;try{LMPON=localStorage.getItem('mp-lmp')==='1'}catch(_){}
 const LMK=()=>new Set(SET.lmpMarks||[]);
