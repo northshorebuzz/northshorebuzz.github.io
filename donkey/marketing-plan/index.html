@@ -490,7 +490,7 @@ let LIVEEM=null;try{const nz=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g
    const k=nz(n),c=[...new Set(AL.filter(a=>k.includes(a[0])).map(a=>a[1]))];
    out.push({d,b,kind,code,n,st,pub:x.preview||'',u:'https://us18.admin.mailchimp.com/campaigns/show?id='+x.web_id,c})}}
  /* Other audiences (Buzz, Dec 9): Season Pass holders, Racers (TNR), XC TNR Racers, WOW. Their names don't use the [code] format, so: a leading "D24 -" style code if there is one, else the send date. A list that fails is just skipped. */
- for(const [list,kind,b] of [['Deep Cove Kayak Seasons Pass holders (super and ultimate)','SP','dck'],['Racers','TNR','dck'],['XC TNR Racers','XC','coast'],['WOW Official','WOW','dck']]){try{const r=await fetch('/mailchimp/campaigns?list='+encodeURIComponent(list)+'&since='+since,{cache:'no-store'});if(!r.ok)continue;const j=await r.json();if(!Array.isArray(j))continue;
+ for(const [list,kind,b] of [['Deep Cove Kayak Seasons Pass holders (super and ultimate)','SP','dck'],['Racers','TNR','coast'],['XC TNR Racers','XC','coast'],['WOW Official','WOW','dck']]){try{const r=await fetch('/mailchimp/campaigns?list='+encodeURIComponent(list)+'&since='+since,{cache:'no-store'});if(!r.ok)continue;const j=await r.json();if(!Array.isArray(j))continue;
   for(const x of j){let n=String(x.name||'').replace(/^[^A-Za-z0-9\[]+/,'').trim();if(/don.?t send|test email|\(copy/i.test(n))continue;
    n=n.replace(/^(?:XC\s+)?TNR\s*[-–—]\s*/i,'').replace(/^WOW\s*(?:\[[^\]]*\])?\s*[-–—]\s*/i,'');let code='';const cm=/^([A-Za-z]{1,4}\.?\s*\d{1,2})\s*[-–—]\s*/.exec(n);if(cm){code=cm[1].replace(/\s+/g,'');n=n.slice(cm[0].length)}
    const sent=x.sent?ptDay(x.sent):null;const d=sent||(code&&codeDay(code))||ptDay(x.created);if(!d)continue;
