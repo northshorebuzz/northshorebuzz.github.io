@@ -87,6 +87,7 @@ function trGroups(card, now) {
     g[cl.name] = its.map(it => {
       const t = trClean(it.name), k = trKind(t, cl.name);
       const o = { d: trPtDay(it.due) || trTextDate(t, now), k, t, x: trDone(it) ? 1 : 0, ci: [it.id] };
+      if (/\]\(https?:/.test(it.name || '')) o.h = String(it.name).replace(/\s+/g, ' ').trim(); /* Buzz, Dec 13: keep Trello [text](url) links for the page */
       if (/week of/i.test(t)) o.wk = 1;
       if (k === 'LS') o.b = ['coast'];
       if (k === 'GEN') o.b = ['dck'];
@@ -280,7 +281,7 @@ if (typeof module !== 'undefined') module.exports = { trBuild, trTextDate, trKin
 /* Team ping (Buzz, Dec 11, 2026), live in the "marketing-plan" Worker just before the read-only GET guard.
    Scheduled runs (e.g. Coast Tag Curation) post one line to the team Slack through the same SLACK_WEBHOOK
    the calendar's comment / dependency pings use, so nothing doubles up with Trello's own Slack alerts.
-   Admin link only. Cache keys bumped to trello-v7, ghl-posts-v5.
+   Admin link only. Cache keys bumped to trello-v8, ghl-posts-v5.
 if (req.method === 'POST' && env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/ping`) {
   if (!env.SLACK_WEBHOOK) return json({ error: 'SLACK_WEBHOOK not set' }, 503, 'no-store');
   let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad body' }, 400, 'no-store'); }
