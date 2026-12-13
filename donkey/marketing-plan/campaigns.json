@@ -112,6 +112,22 @@
     "NFirGyKj"
    ],
    "set_by": "Claude, Dec 9 (email matching aliases only)"
+  },
+  "tnr": {
+   "start": "2026-12-22",
+   "goal_day": "2027-01-05",
+   "end": "2027-03-09",
+   "goal": "XC TNR week 1 on Tue Jan 5, then weekly to the week 10 finale",
+   "aliases": [
+    "XC TNR",
+    "TNR",
+    "Tuesday Night Races",
+    "Racers"
+   ],
+   "cards": [
+    "v7LcNvW8"
+   ],
+   "set_by": "Buzz, Dec 13, 2026"
   }
  },
  "team": [
