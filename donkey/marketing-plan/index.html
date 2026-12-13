@@ -491,11 +491,11 @@ const col=b=>BR[(S.brand!=='all'?S.brand:b[0])].c;
 const items=c=>Object.entries(c.g).flatMap(([g,a])=>a.map(i=>({...i,g,b:i.b||c.b,c})));
 const prog=c=>{const a=items(c);const d=a.filter(i=>i.x).length;return a.length?Math.round(d/a.length*100):0};
 const nextOf=c=>{const a=items(c).filter(i=>!i.x).sort((p,q)=>(p.d||'9')<(q.d||'9')?-1:1);return a[0]};
-const openDeps=()=>[...C.flatMap(c=>c.deps.filter(d=>!d.x).map(d=>({n:c.n,w:d.w,t:d.t}))),...L.filter(i=>i.dep).map(i=>({n:i.t,w:null,t:i.dep}))];
+const openDeps=()=>[...C.flatMap(c=>c.deps.filter(d=>!d.x).map(d=>({n:c.n,w:d.w,t:d.t,h:d.h}))),...L.filter(i=>i.dep).map(i=>({n:i.t,w:null,t:i.dep}))];
 function deps(){
  const o=openDeps(),el=document.getElementById('deps');
  el.className='deps'+(o.length?'':' ok');
- el.innerHTML=o.length?'<b>⚠ Can’t run until:</b><ul>'+o.map(d=>'<li><b>'+esc(d.n)+'</b> – '+(d.w?esc(d.w)+' to '+esc(d.t):esc(d.t))+'</li>').join('')+'</ul>':'<b>✓</b> Nothing waiting on anyone.';
+ el.innerHTML=o.length?'<b>⚠ Can’t run until:</b><ul>'+o.map(d=>'<li><b>'+esc(d.n)+'</b> – '+(d.w?esc(d.w)+' to '+lkT(d.h||d.t):lkT(d.h||d.t))+'</li>').join('')+'</ul>':'<b>✓</b> Nothing waiting on anyone.';
 }
 function plan(){
  const qs=[...new Set(C.map(c=>c.q))];
@@ -720,9 +720,9 @@ function cal(){
 }
 function cardHTML(c){const p=prog(c),n=nextOf(c),od=c.deps.filter(d=>!d.x);
   return '<div class="card'+(off(c)?' off-row':'')+'" style="--c:'+col(c.b)+'"><h3>'+esc(c.n)+'</h3><div class="sub">'+(c.a?fmt(c.a):'No date')+(c.an?' · '+esc(c.an):'')+'</div><div class="bar"><i style="width:'+p+'%"></i></div><div class="pct" style="text-align:left">'+p+'% done</div>'+
-  (od.length?od.map(d=>'<div class="dep">Can’t run until '+esc(d.w)+': '+esc(d.t)+'</div>').join(''):c.deps.length?'<div class="dep ok">✓ All input received</div>':'')+
+  (od.length?od.map(d=>'<div class="dep">Can’t run until '+esc(d.w)+': '+lkT(d.h||d.t)+'</div>').join(''):c.deps.length?'<div class="dep ok">✓ All input received</div>':'')+
   (n?'<div class="nx"><b>Next:</b> '+esc(n.t)+(n.d?' – '+fmt(n.d):'')+'</div>':'<div class="nx" style="color:var(--mut)">No steps on the card yet</div>')+
-  (Object.keys(c.g).length?'<details><summary>All steps</summary>'+Object.entries(c.g).map(([g,a])=>'<div class="grp">'+esc(g)+'</div>'+a.map(i=>'<div class="it'+(i.x?' done':'')+'">'+tkBtn(i,c)+'<span title="'+esc(i.t+(i.d?' – '+fmt(i.d):''))+'">'+esc(i.t)+(i.d?' – '+fmt(i.d):'')+'</span></div>').join('')).join('')+(c.deps.length?'<div class="grp">Waiting on</div>'+c.deps.map(d=>'<div class="it'+(d.x?' done':'')+'"><span class="tk"></span><span>'+esc(d.w)+' – '+esc(d.t)+'</span></div>').join(''):'')+'</details>':'')+
+  (Object.keys(c.g).length?'<details><summary>All steps</summary>'+Object.entries(c.g).map(([g,a])=>'<div class="grp">'+esc(g)+'</div>'+a.map(i=>'<div class="it'+(i.x?' done':'')+'">'+tkBtn(i,c)+'<span title="'+esc(i.t+(i.d?' – '+fmt(i.d):''))+'">'+esc(i.t)+(i.d?' – '+fmt(i.d):'')+'</span></div>').join('')).join('')+(c.deps.length?'<div class="grp">Waiting on</div>'+c.deps.map(d=>'<div class="it'+(d.x?' done':'')+'"><span class="tk"></span><span>'+esc(d.w)+' – '+lkT(d.h||d.t)+'</span></div>').join(''):'')+'</details>':'')+
   '<div style="margin-top:8px"><a href="'+T+esc(c.u)+'" target="_blank" rel="noopener">Open in Trello</a></div></div>'}
 function cards(){
  let h=C.filter(c=>inB(c.b)).sort((a,b)=>off(a)-off(b)).map(cardHTML).join('');
@@ -807,7 +807,7 @@ document.getElementById('side').onclick=async e=>{{const mb=e.target.closest('.b
  canvaRail(sc);if(S.camp!==LASTCAMP){LASTCAMP=S.camp;SIDEOPEN=false}sd.hidden=!sc||!SIDEOPEN;document.body.classList.toggle('panel',!!sc);sideSide();{sd.classList.remove('L','F');sd.classList.add('B');document.body.classList.remove('sideL','sideF')}
  TK.length=0;PANEL=true;
  if(sc){const od=sc.deps.filter(d=>!d.x),who=[...new Set(od.map(d=>d.w))];
-  const dp=od.length?'<div class="dps"><h4>Dependencies</h4><div class="who">Needed from: '+who.map(esc).join(', ')+'</div>'+sc.deps.map((d,di)=>d.x?'':'<div class="it">'+tkBtn(d,sc)+'<span>'+esc(d.w)+' – '+esc(d.t)+'</span>'+(MODE==='team'&&d.ci?'<button class="mk" data-mk="'+di+'">Mark done</button>':'')+'</div>'+(MODE==='team'&&S.mk===sc.id+':'+di?'<div class="mkf"><textarea id="mk-note" maxlength="400" placeholder="What did you send or do? (needed)"></textarea><button class="snd" data-snd="'+di+'">Done – tell Buzz &amp; Ash</button></div>':'')).join('')+'</div>':'';
+  const dp=od.length?'<div class="dps"><h4>Dependencies</h4><div class="who">Needed from: '+who.map(esc).join(', ')+'</div>'+sc.deps.map((d,di)=>d.x?'':'<div class="it">'+tkBtn(d,sc)+'<span>'+esc(d.w)+' – '+lkT(d.h||d.t)+'</span>'+(MODE==='team'&&d.ci?'<button class="mk" data-mk="'+di+'">Mark done</button>':'')+'</div>'+(MODE==='team'&&S.mk===sc.id+':'+di?'<div class="mkf"><textarea id="mk-note" maxlength="400" placeholder="What did you send or do? (needed)"></textarea><button class="snd" data-snd="'+di+'">Done – tell Buzz &amp; Ash</button></div>':'')).join('')+'</div>':'';
   const md=t=>esc(t).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/^---$/gm,'<hr>').replace(/\n{2,}/g,'\n\n');
   const mDone=m=>{const all=Object.values(m.g||{}).flat();return m.done||/^done$/i.test(m.list||'')||(all.length&&all.every(i=>i.x))};
   const mo=(sc.more||[]).map(m=>{const all=Object.values(m.g||{}).flat(),nx=all.filter(i=>i.x).length,ok=mDone(m);const st=Object.entries(m.g||{}).map(([gn,a])=>'<div class="grp">'+esc(gn)+'</div>'+a.map(i=>'<div class="it'+(i.x?' done':'')+'">'+tkBtn(i,m)+'<span title="'+esc(i.t)+'">'+lkT(i.h||i.t)+'</span></div>').join('')).join('');
@@ -821,7 +821,7 @@ document.getElementById('side').onclick=async e=>{{const mb=e.target.closest('.b
   /* Bottom dock (Buzz, Dec 9): details sit under the calendar so the calendar and side list stay in view. Description + To-dos left, Dependencies (orange) right, progress bar across. */
   const st=Object.values(sc.g||{}).flat(),sdn=st.filter(i=>i.x).length,pp=prog(sc),odp=sc.deps.filter(d=>!d.x);
   const todo=Object.keys(sc.g||{}).length?Object.entries(sc.g).map(([g,a])=>'<div class="grp">'+esc(g)+'</div>'+a.map(i=>'<div class="it'+(i.x?' done':'')+'">'+tkBtn(i,sc)+'<span>'+lkT(i.h||i.t)+(i.d?' <em>'+fmt(i.d)+'</em>':'')+'</span></div>').join('')).join(''):'<div class="bd-e">No to-dos on the Trello card yet</div>';
-  const dpx=sc.deps.length?'<div class="who">'+(odp.length?'Waiting on: '+[...new Set(odp.map(d=>d.w))].map(esc).join(', '):'✓ All input received')+'</div>'+sc.deps.map((d,di)=>'<div class="it'+(d.x?' done':'')+'">'+tkBtn(d,sc)+'<span><b>'+esc(d.w)+'</b> – '+lkT(d.t)+'</span>'+(!d.x&&MODE==='team'&&d.ci?'<button class="mk" data-mk="'+di+'">Mark done</button>':'')+'</div>'+(MODE==='team'&&S.mk===sc.id+':'+di?'<div class="mkf"><textarea id="mk-note" maxlength="400" placeholder="What did you send or do? (needed)"></textarea><button class="snd" data-snd="'+di+'">Done – tell Buzz &amp; Ash</button></div>':'')).join(''):'<div class="bd-e">None yet. In Trello, add a checklist called <b>Dependencies</b> with items like <b>Bram - T&amp;C wording</b>.</div>';
+  const dpx=sc.deps.length?'<div class="who">'+(odp.length?'Waiting on: '+[...new Set(odp.map(d=>d.w))].map(esc).join(', '):'✓ All input received')+'</div>'+sc.deps.map((d,di)=>'<div class="it'+(d.x?' done':'')+'">'+tkBtn(d,sc)+'<span><b>'+esc(d.w)+'</b> – '+lkT(d.h||d.t)+'</span>'+(!d.x&&MODE==='team'&&d.ci?'<button class="mk" data-mk="'+di+'">Mark done</button>':'')+'</div>'+(MODE==='team'&&S.mk===sc.id+':'+di?'<div class="mkf"><textarea id="mk-note" maxlength="400" placeholder="What did you send or do? (needed)"></textarea><button class="snd" data-snd="'+di+'">Done – tell Buzz &amp; Ash</button></div>':'')).join(''):'<div class="bd-e">None yet. In Trello, add a checklist called <b>Dependencies</b> with items like <b>Bram - T&amp;C wording</b>.</div>';
   /* Time spent (Buzz, Dec 9): staff hours on this campaign from the Planyway weekly pull (data.json hours.camp). */
   const hm=h=>{const m=Math.round(h*60);return Math.floor(m/60)+'h'+(m%60?' '+String(m%60).padStart(2,'0')+'m':'')},hw=Object.entries((HR.camp||{})[sc.id]||{}).filter(([,v])=>v>0).sort((a,b)=>a[0]<b[0]?1:-1),ht=campHrs(sc.id);
   const rgs=Object.entries((D.regs||{}).events||{}).filter(([k])=>k.startsWith(sc.id+'|')).sort((a,b)=>a[0]<b[0]?-1:1);
