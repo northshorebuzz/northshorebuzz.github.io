@@ -1045,7 +1045,7 @@ function lyPanel(){let p=document.getElementById('lyp');if(!p){p=document.create
  p.innerHTML='<div class="lybox" role="dialog" aria-modal="true" aria-label="Last year"><button class="lyx" aria-label="Close">×</button><h2>📜 '+LYE(L.n)+'</h2><div class="lyyrs">'+ys.map(v=>'<button data-lyy="'+v+'" aria-pressed="'+(v===y)+'">'+v+'</button>').join('')+'</div>'+vs+'<div class="lycols"><div class="lyleft">'+lyYear(Y,y)+'</div><div class="lyright"><h3>This year</h3><button class="lymatch" data-lymatch>Match it</button><div class="lybeat">'+BT.map(([kk,t,s])=>'<button data-lyb="'+kk+'" aria-pressed="'+!!LYS.beat[kk]+'"><b>'+t+'</b><span>'+s+'</span></button>').join('')+'</div><p class="lymsg"></p>'+prev+'</div></div><details class="lysrc"><summary>Where the data comes from</summary><ul><li>Emails: Drive Email Archive month docs (Coast Outdoors Newsletter Voice &amp; Research). Previews load live from Mailchimp through this page\'s Worker.</li><li>Social + Meta: Social Media Report artifact (posts and weekly periods), to Nov 12, 2026. Newer posts: this calendar\'s CRM Social Planner feed.</li><li>Google Ads: Google Ads connection on Buzz\'s computer, Coast account, Google\'s own conversion value.</li><li>One-off pull Dec 13, 2026. Nothing refreshes by itself.</li></ul></details></div>';
  p.hidden=false}
 function lyPaint(){document.querySelectorAll('.lyg').forEach(x=>x.remove());const fb=document.getElementById('lyfb');
- const tb=document.querySelector('#types [data-ly]');if(tb){tb.setAttribute('aria-pressed',LYON);tb.textContent='📜 Previous years'+(LYON&&LYYR?' · '+LYYR:'')+' ▾'}
+ const tb=document.querySelector('#types [data-ly]');if(tb){tb.setAttribute('aria-pressed',LYON);tb.textContent=LYON&&LYYR?'📜 vs '+LYYR:'📜 Previous years'}
  if(MODE!=='buzz'){if(fb)fb.hidden=true;return}
  const pk=S.camp&&LYD[S.camp]?S.camp:null;
  if(fb){fb.hidden=!pk||S.tab!=='cal';if(pk)fb.textContent='📜 Last year: '+LYD[pk].n;fb.dataset.lyc=pk||''}
@@ -1055,12 +1055,8 @@ function lyPaint(){document.querySelectorAll('.lyg').forEach(x=>x.remove());cons
   add(Y.start,'📜 '+L.n+" '"+String(y).slice(2),'h');
   Y.emails.filter(e=>e.s).forEach(e=>add(e.d,'📜 '+(e.k==='LS'?'LS '+LYCODE(e.d):e.k)+' · '+e.t,e.k==='GEN'?'g':''));
   Y.social.filter(s=>s.s).forEach(s=>add(s.d,'📜 Post · '+s.t));}}
-if(MODE==='buzz'){const tb=document.getElementById('types'),b=document.createElement('button');b.dataset.ly='1';b.textContent='📜 Previous years ▾';b.title='Show a previous year\'s campaigns beside this year\'s';tb.insertBefore(b,tb.querySelector('[data-vis]'));
- const dd=document.createElement('div');dd.className='lydd';dd.hidden=true;document.body.appendChild(dd);
- const lySet=(on,yr)=>{LYON=on;LYYR=yr||null;try{localStorage.setItem('mp-ly',on?'1':'0');localStorage.setItem('mp-lyy',yr||'')}catch(_){}dd.hidden=true;render()};
- b.addEventListener('click',e=>{e.stopPropagation();if(!dd.hidden){dd.hidden=true;return}const r=b.getBoundingClientRect();dd.style.left=(r.left+scrollX)+'px';dd.style.top=(r.bottom+scrollY+6)+'px';dd.innerHTML=LYYEARS().map(v=>'<button data-lyyr="'+v+'" aria-pressed="'+(LYON&&LYYR===v)+'">'+v+'</button>').join('')+(LYON?'<button data-lyoff>Off</button>':'');dd.hidden=false});
- dd.addEventListener('click',e=>{e.stopPropagation();const y=e.target.closest('[data-lyyr]');if(y){lySet(true,+y.dataset.lyyr);return}if(e.target.closest('[data-lyoff]'))lySet(false,null)});
- document.addEventListener('click',e=>{if(!dd.hidden&&!e.target.closest('.lydd'))dd.hidden=true});
+if(MODE==='buzz'){const tb=document.getElementById('types'),b=document.createElement('button');b.dataset.ly='1';b.textContent='📜 Previous years';b.title='Show a previous year\'s campaigns beside this year\'s';tb.insertBefore(b,tb.querySelector('[data-vis]'));
+ b.addEventListener('click',e=>{e.stopPropagation();/* Buzz, Dec 13: one button cycles vs newest year → vs older year → off */const Y=LYYEARS(),at=LYON&&LYYR?Y.indexOf(LYYR):-1,nx=at+1<Y.length?Y[at+1]:null;LYON=!!nx;LYYR=nx;try{localStorage.setItem('mp-ly',LYON?'1':'0');localStorage.setItem('mp-lyy',nx||'')}catch(_){}render()});
  const fb=document.createElement('button');fb.id='lyfb';fb.hidden=true;document.body.appendChild(fb);
  document.addEventListener('click',e=>{const g=e.target.closest('.lyg,#lyfb');if(!g||!g.dataset.lyc)return;e.stopPropagation();LYS.c=g.dataset.lyc;LYS.y=LYON&&LYYR?LYYR:null;lyPanel()},true);}
 {const _r=render;render=function(){_r.apply(this,arguments);lyPaint()}}
