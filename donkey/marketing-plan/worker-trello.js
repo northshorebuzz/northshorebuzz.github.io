@@ -106,13 +106,15 @@ function trQuarter(day) {
 
 /* cards: Trello REST cards (with checklists, labels, attachments, list name in .list).
    reg: campaigns.json "campaigns". extra: cards fetched by shortLink (register cards outside the lists). */
+/* Pinned to the calendar (Buzz, Dec 13): CAL label or "landing page" in the name. */
+const trPin = c => (c.labels || []).some(l => /^cal$/i.test(String(l.name || '').trim())) || /landing\s*page/i.test(c.name || '');
 function trBuild(cards, reg, extra = [], now = Date.now()) {
   const byShort = {};
   [...cards, ...extra].forEach(c => { byShort[c.shortLink] = c; });
   const regOf = s => Object.entries(reg || {}).find(([, r]) => (r.cards || []).includes(s));
   const wb = cards.filter(c => c.list === 'Workblocks').sort((a, b) => a.pos - b.pos);
   const stop = wb.findIndex(c => /dept\.?\s*campaigns/i.test(c.name));
-  const camps = [], used = new Set();
+  const camps = [], used = new Set(), usedBy = {};
   for (const c of (stop >= 0 ? wb.slice(0, stop) : wb)) {
     const b = trBrands(c);
     if (!b.length || c.dueComplete) continue;
@@ -137,7 +139,7 @@ function trBuild(cards, reg, extra = [], now = Date.now()) {
     for (const s of moreS) {
       const m = byShort[s];
       if (!m || m.shortLink === c.shortLink) continue;
-      used.add(s);
+      used.add(s); usedBy[s] = id;
       camp.more.push({
         n: trClean(m.name), u: s, card: m.id, list: m.list || '', done: !!m.dueComplete || m.list === 'Done',
         d: trPtDay(m.due) || trTextDate(m.name, now), desc: String(m.desc || '').slice(0, 2000), g: trGroups(m, now).g
@@ -147,16 +149,19 @@ function trBuild(cards, reg, extra = [], now = Date.now()) {
   }
   const loose = [];
   for (const c of cards) {
-    if (!['Inbox', 'Doing', 'Done'].includes(c.list) || used.has(c.shortLink)) continue;
+    const pin = trPin(c);
+    if (!['Inbox', 'Doing', 'Done'].includes(c.list) || (used.has(c.shortLink) && !pin)) continue;
     // Done cards only count with a due date in the last 30 days (Buzz's filter: due date = it lands on the calendar)
     const tw = (c.labels || []).some(l => /addition|tweak/i.test(l.name || ''));
-    if (c.list === 'Done') { const dd = c.due && Date.parse(c.due), la = Date.parse(c.dateLastActivity || 0); const okDue = dd && dd >= now - 30 * 864e5 && (c.dueComplete || dd <= now + 864e5); if (!okDue && !(tw && la >= now - 60 * 864e5)) continue; }
+    if (c.list === 'Done') { const dd = c.due && Date.parse(c.due), la = Date.parse(c.dateLastActivity || 0); const okDue = dd && dd >= now - 30 * 864e5 && (c.dueComplete || dd <= now + 864e5); if (!okDue && !((tw || pin) && la >= now - 60 * 864e5)) continue; }
     let b = trBrands(c); const t = trClean(c.name);
     if (!b.length && tw) b = ['coast'];
+    if (!b.length && pin && usedBy[c.shortLink]) { const cc = camps.find(x => x.id === usedBy[c.shortLink]); if (cc) b = cc.b; }
     if (!b.length || /^(RE|RH|GB):/i.test(t) || /^(LS|LSN|GEN)\b/i.test(t)) continue;
     const { deps } = trGroups(c, now);
     const o = { d: trPtDay(c.due) || trTextDate(t, now), k: trKind(t), t, x: (c.dueComplete || c.list === 'Done') ? 1 : 0, b, u: c.shortLink, dd: c.due ? 1 : 0 };
     if (tw) { o.tw = 1; o.la = trPtDay(c.dateLastActivity); }
+    if (pin) { o.pin = 1; o.la = trPtDay(c.dateLastActivity); if (usedBy[c.shortLink]) o.cid = usedBy[c.shortLink]; }
     const dep = deps.find(x => !x.x);
     if (dep) o.dep = dep.w ? dep.w + ': ' + dep.t : dep.t;
     loose.push(o);
@@ -182,7 +187,7 @@ async function liveData(env) {
       // Done list: light fields only (it's big); trBuild keeps labelled cards with a due date in the last 30 days
       const dl = lists.find(l => l.name === 'Done');
       const done = dl ? await fetch(`https://api.trello.com/1/lists/${dl.id}/cards?fields=name,shortLink,due,dueComplete,labels,dateLastActivity&${T}`)
-        .then(r => r.ok ? r.json() : []).then(cs => cs.filter(c => c.due).map(c => ({ ...c, list: 'Done' }))).catch(() => []) : [];
+        .then(r => r.ok ? r.json() : []).then(cs => cs.filter(c => c.due || trPin(c)).map(c => ({ ...c, list: 'Done' }))).catch(() => []) : [];
       const have = new Set(per.flat().map(c => c.shortLink)), cards = per.flat().concat(done.filter(c => !have.has(c.shortLink)));
       const need = [...new Set(Object.values(reg).flatMap(r => r.cards || []))].filter(s => !have.has(s)).slice(0, 30);
       const extra = (await Promise.all(need.map(s => fetch(`https://api.trello.com/1/cards/${s}?${F}&list=true&list_fields=name&${T}`)
