@@ -50,6 +50,9 @@ function trTextDate(s, now) {
   if (m) return trNear([MNAMES.indexOf(m[1].slice(0, 3).toLowerCase())], +m[2], now);
   m = /(?:^|[^A-Za-z])(?:LSN|LS|GEN|SM|S\/M|CSM|DSM)\s*[-–]?\s*([JFMASOND])\s*(\d{1,2})(?!\d)/i.exec(s);
   if (m) return trNear(MLET[m[1].toUpperCase()], +m[2], now);
+  /* Buzz, Dec 13: bare leading code, Ash's style "D17 - Bibs are in" */
+  m = /^\s*([JFMASOND])\s?(\d{1,2})\s*[-–:]/.exec(s);
+  if (m) return trNear(MLET[m[1]], +m[2], now);
   return null;
 }
 function trKind(t, list = '') {
