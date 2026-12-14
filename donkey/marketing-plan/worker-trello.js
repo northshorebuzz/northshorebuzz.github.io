@@ -102,6 +102,26 @@ function trGroups(card, now) {
   return { g, deps };
 }
 
+/* Grunt cards -> calendar status (Buzz, Dec 14, 2026). Lean: Trello labels only, no AI, no Mailchimp read.
+   "GR - Email Work - <code> · <campaign>" in Revisions (RE/RH) or Done. Status: Additions / Tweaks = tweak,
+   Check Required = check, ticked = ok (approved to schedule), in Done = done, else build (queued). */
+function trGrunt(rv, done) {
+  const out = [];
+  const one = (c, inDone) => {
+    const m = /^GR\s*-\s*(Email|Social)\s*Work\s*-\s*(.+?)(?:\s*·\s*(.+))?$/i.exec(String(c.name || '').trim());
+    if (!m) return;
+    const L = (c.labels || []).map(l => String(l.name || '').toLowerCase());
+    const st = inDone ? 'done' : L.some(x => /addition|tweak/.test(x)) ? 'tweak' : L.some(x => /check\s*req/.test(x)) ? 'check' : c.dueComplete ? 'ok' : 'build';
+    const d = String(c.desc || '');
+    const mc = (/\((https:\/\/[a-z0-9.]*mailchimp\.com\/[^)\s]+)\)/i.exec(d) || [])[1] || '';
+    const sec = h => ((new RegExp('#\\s*' + h + '\\s*\\n+([^\\n#][^\\n]*)', 'i')).exec(d) || [])[1] || '';
+    out.push({ w: /social/i.test(m[1]) ? 'post' : 'email', code: m[2].trim(), cn: (m[3] || '').trim(), b: trBrands(c), d: trPtDay(c.due), st, u: c.shortLink, mc, sj: sec('Subject').trim(), pv: sec('Preview text').trim() });
+  };
+  (rv || []).forEach(c => one(c, false));
+  (done || []).forEach(c => one(c, true));
+  return out;
+}
+
 function trQuarter(day) {
   const d = day ? new Date(day + 'T12:00:00Z') : new Date();
   return 'Q' + (Math.floor(d.getUTCMonth() / 3) + 1) + ' ' + d.getUTCFullYear();
@@ -311,3 +331,9 @@ if (req.method === 'POST' && env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/ping`) {
    POST /tweak {name, desc, brand, who} — public (team + admin links). Called by ✏️ Request change → Save + submit in the email pop-up.
    New card at the top of Inbox board > Revisions - Execution (6ab181f2641b2a8f6716f48c), labels Grunt + Coast Outdoors (or DCK)
    + the board's "Additions / Tweaks" label (looked up by name each submit). Returns {ok, id, url, tweakLabel}. No sign-off step. */
+/* V18 (Dec 14, 2026, Buzz) — mirrored from the live Worker (cache key now trello-v12):
+   inside liveData's Trello fetch, after trBuild:
+     const rvl = lists.find(l => /^Revisions - Execution/i.test(l.name));
+     const rvc = rvl ? await fetch(`https://api.trello.com/1/lists/${rvl.id}/cards?fields=name,desc,shortLink,due,dueComplete,labels&${T}`).then(r => r.ok ? r.json() : []).catch(() => []) : [];
+     live = { ...trBuild(cards, reg, extra), grunt: trGrunt(rvc, done), at: new Date().toISOString() };
+   and base.grunt = live.grunt || [] next to base.campaigns. One extra Trello call per 2-minute cache miss; no AI, no Mailchimp read. */
