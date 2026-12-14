@@ -927,7 +927,7 @@ document.getElementById('pills').addEventListener('click',async e=>{const ed=e.t
   catch(err){now?HS.delete(id):HS.add(id);render();document.getElementById('upd').textContent='⚠ Couldn’t save that hide. Try again.'}return}
  const wb=e.target.closest('button[data-wl]');if(wb){S.wl=!S.wl;if(S.wl){S.camp=null;S.dpl=false}render();return}
  const b=e.target.closest('button');if(!b)return;S.wl=false;S.dpl=false;S.camp=(b.dataset.c&&b.dataset.c!==S.camp)?b.dataset.c:null;
- const c=C.find(x=>x.id===S.camp);if(c&&c.a){const d=pd(c.a);S.m=new Date(d.getFullYear(),d.getMonth(),1)}render()});
+ const c=C.find(x=>x.id===S.camp);if(c&&c.a){const d=pd(c.a);S.m=new Date(d.getFullYear(),d.getMonth(),1)}/* Buzz, Dec 14: the open list sat over the Monday column (GEN days), so picking a campaign closes it */if(S.camp){const l=document.getElementById('pills');if(l){l.hidden=true;document.getElementById('tg').setAttribute('aria-expanded',false)}}render()});
 document.getElementById('months').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.m=new Date(+b.dataset.y,+b.dataset.m,1);render()}});
 const scrim=document.getElementById('scrim');
 const day=s=>esc(pd(s).toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'}));
