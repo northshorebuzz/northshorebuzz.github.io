@@ -450,6 +450,7 @@ body:has(#scrim.show) #offm,body:has(.scrim.show) #offm{visibility:hidden}
 #offm .omc .omp b{background:rgba(255,255,255,.35)!important}
 #offm .omc .omp b i{background:#fff!important}
 #offm .omc .omp em{color:#fff}
+.lygo1{margin-left:8px;font:600 11px/1 inherit;padding:4px 8px;border:1px solid #17B9ED;border-radius:999px;background:#fff;color:#0b7fa6;cursor:pointer;white-space:nowrap}.lygo1:hover{background:#17B9ED;color:#fff}
 </style></head><body><div class="wrap">
 <h1>Marketing Plan</h1><div class="sub">Coast Outdoors &amp; Deep Cove Kayak · <span class="note" id="upd"></span><span id="evtag"></span></div>
 <div class="top">
@@ -1352,7 +1353,7 @@ function lyItem(k,y,ref){LYIT={k,y,ref};const [t,i]=ref.split(':'),L=LYD[k],Y=L.
 document.addEventListener('click',e=>{const v=e.target.closest('[data-lyview]');if(!v)return;const w=v.nextElementSibling,f=w&&w.querySelector('iframe');if(f&&!f.src)f.src=f.dataset.src;w.hidden=!w.hidden;v.textContent=w.hidden?'👁 View email':'Hide email'});
 function lyYear(Y,y,L){const ok=x=>!L||LYOK(L,x);const sec=(ic,h,rows)=>'<div class="lysec"><h4>'+ic+' '+h+'</h4>'+rows+'</div>';
  const em=Y.emails.map((e,i)=>{if(!ok(e))return '';const pv=lyPv(e),a=LYARC[e.d.slice(0,7)],op=LYS.open===y+':'+i;return '<div class="lyr'+(e.s?' lystar':'')+'"><span class="lyd">'+LYDAY(e.d)+'</span><span class="lyk '+(e.k==='GEN'?'g':'')+'">'+LYE(e.k==='LS'?'LS '+LYCODE(e.d):e.k)+'</span><span class="lyt">'+(pv?'<button class="lyeb" data-lye="'+y+':'+i+'" aria-expanded="'+op+'">'+(op?'▾ ':'▸ ')+LYE(e.t)+'</button>':a?'<a href="'+a+'" target="_blank" rel="noopener">'+LYE(e.t)+'</a>':LYE(e.t))+'</span><span class="lyv">'+LYE(e.r)+'</span></div>'+(op&&pv?'<div class="lymail">'+lyFrame(e)+'</div>':'')}).join('');
- const so=Y.social.map((s,i)=>{if(!ok(s))return '';const ig=/instagram\.com\/(?:p|reel)\/([^/?#]+)/.exec(s.u||''),key=y+':s'+i,op=LYS.open===key;return '<div class="lyr'+(s.s?' lystar':'')+'"><span class="lyd">'+LYDAY(s.d)+'</span><span class="lyt">'+(ig?'<button class="lyeb" data-lye="'+key+'" aria-expanded="'+op+'">'+(op?'▾ ':'▸ ')+LYE(s.t)+'</button>':'<a href="'+s.u+'" target="_blank" rel="noopener">'+LYE(s.t)+'</a>')+'</span><span class="lyv">'+LYE(s.r)+'</span></div>'+(op&&ig?'<div class="lymail lyig"><iframe src="https://www.instagram.com/p/'+LYE(ig[1])+'/embed/captioned" title="Post preview" loading="lazy"></iframe><a href="'+LYE(s.u)+'" target="_blank" rel="noopener">Open on Instagram</a></div>':'')}).join('')+'<div class="lyn">'+LYE(Y.posts)+'</div>';
+ const so=Y.social.map((s,i)=>{if(!ok(s))return '';const ig=/instagram\.com\/(?:p|reel)\/([^/?#]+)/.exec(s.u||''),key=y+':s'+i,op=LYS.open===key;return '<div class="lyr'+(s.s?' lystar':'')+'"><span class="lyd">'+LYDAY(s.d)+'</span><span class="lyt">'+(ig?'<button class="lyeb" data-lye="'+key+'" aria-expanded="'+op+'">'+(op?'▾ ':'▸ ')+LYE(s.t)+'</button>':'<a href="'+s.u+'" target="_blank" rel="noopener">'+LYE(s.t)+'</a>')+'</span><span class="lyv">'+LYE(s.r)+'</span>'+(MODE==='buzz'&&LYS.c?'<button type="button" class="lygo1" data-lyc="'+LYE(LYS.c)+'" data-lyy="'+y+'" data-lyi="social:'+i+'" title="Go again: rebuild this post for this year">🔁 Go again</button>':'')+'</div>'+(op&&ig?'<div class="lymail lyig"><iframe src="https://www.instagram.com/p/'+LYE(ig[1])+'/embed/captioned" title="Post preview" loading="lazy"></iframe><a href="'+LYE(s.u)+'" target="_blank" rel="noopener">Open on Instagram</a></div>':'')}).join('')+'<div class="lyn">'+LYE(Y.posts)+'</div>';
  const M=Y.meta,G=Y.google,ro=(a,b)=>b?' · ROAS '+(b/a).toFixed(1):'';
  const me='<div class="lytot">'+LYM(M.sp)+' spent → '+LYM(M.rv)+' made · '+M.pu+' purchases'+ro(M.sp,M.rv)+'</div>'+M.ads.map(a=>'<div class="lyr"><span class="lyd">'+LYE(a.d)+'</span><span class="lyt"><a href="'+a.u+'" target="_blank" rel="noopener">'+LYE(a.n)+'</a></span></div>').join('')+M.wk.map(w=>'<div class="lyr"><span class="lyd">'+w[0]+'</span><span class="lyv">'+LYM(w[1])+' → '+LYM(w[2])+'</span></div>').join('');
  const go='<div class="lytot">'+LYM(G.sp)+' spent → '+LYM(G.rv)+' conv. value'+ro(G.sp,G.rv)+'</div>'+G.cs.map(c=>'<div class="lyr"><span class="lyt">'+LYE(c[0])+'</span><span class="lyv">'+LYM(c[1])+' → '+LYM(c[2])+'</span></div>').join('');
@@ -1388,4 +1389,7 @@ function lyPaint(){document.querySelectorAll('.lyg').forEach(x=>x.remove());cons
 
 render();
 })();
+
+/* Buzz, Dec 14: 🔁 Go again on each past post row in the Previous years panel (admin only). Opens the post pop-up and jumps to its Go again box. */
+document.addEventListener('click',e=>{const g=e.target.closest('.lygo1');if(!g)return;e.preventDefault();e.stopPropagation();lyItem(g.dataset.lyc,+g.dataset.lyy,g.dataset.lyi);setTimeout(()=>{const b=document.querySelector('#pcard .lygo');if(b)b.scrollIntoView({behavior:'smooth',block:'center'})},60)},true);
 </script></body></html>
