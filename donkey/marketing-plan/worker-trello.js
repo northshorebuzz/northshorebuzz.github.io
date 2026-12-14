@@ -340,3 +340,7 @@ if (req.method === 'POST' && env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/ping`) {
 /* V18.1 (Dec 14, 2026, Buzz): /tweak now finds the email's existing card first (emailCard, same match as /feedback: kind + slot code or week)
    and posts the request there as a comment + Additions / Tweaks label, leaving the card in its list. New Grunt card only when none exists.
    Always pings the team Slack via SLACK_WEBHOOK (LMP-flagged + markLMP inside the LMP window). Returns {ok, url, name, existing, tweakLabel, slack, lmp}. */
+/* V19 (Dec 14, 2026, Buzz): /runorder posts a Trello COMMENT on the email's card (no more description append):
+   confirmed = "✅ Running order confirmed by <who>" + the slots; change = Was / Now / Added / Removed + <who>'s note word for word
+   + "The job" line for the Grunt run; a change on an existing card also gets Additions / Tweaks. A change needs a note (400 without).
+   Body adds prev (old slots). /tweak mode 'comment' = "💬 Comment from <who>", no label, makes the plain email card if none exists. */
