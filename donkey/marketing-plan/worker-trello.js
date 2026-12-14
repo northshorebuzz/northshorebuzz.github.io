@@ -306,3 +306,8 @@ if (req.method === 'POST' && env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/ping`) {
    POST /b/<key>/grunt {name, desc, due, brand} -> new card at the top of Inbox board > "Revisions - Execution (RE) / Revisions - Hang Time (RH)"
    (list 6ab181f2641b2a8f6716f48c), labels Grunt (6b1aa2764c7e6cba9218c9de) + Coast Outdoors (64fa353d4410395e0d1937bf) or DCK (64fa353d4410395e0d1937ca).
    Uses TRELLO_KEY / TRELLO_TOKEN. Returns {ok, id, url}. Called by 🎮 Apply cheat code on the admin link. */
+
+/* V18 (Dec 14, 2026, Buzz) — mirrored from the live Worker, sits just before the "read only" line in fetch(), after /grunt:
+   POST /tweak {name, desc, brand, who} — public (team + admin links). Called by ✏️ Request change → Save + submit in the email pop-up.
+   New card at the top of Inbox board > Revisions - Execution (6ab181f2641b2a8f6716f48c), labels Grunt + Coast Outdoors (or DCK)
+   + the board's "Additions / Tweaks" label (looked up by name each submit). Returns {ok, id, url, tweakLabel}. No sign-off step. */
