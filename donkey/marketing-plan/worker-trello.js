@@ -301,3 +301,8 @@ if (req.method === 'POST' && env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/ping`) {
   return json({ ok: sr.ok, slack: sr.status }, sr.ok ? 200 : 502, 'no-store');
 }
 */
+
+/* V17 (Dec 14, 2026, Buzz) — mirrored from the live Worker, sits just before the "read only" line in fetch():
+   POST /b/<key>/grunt {name, desc, due, brand} -> new card at the top of Inbox board > "Revisions - Execution (RE) / Revisions - Hang Time (RH)"
+   (list 6ab181f2641b2a8f6716f48c), labels Grunt (6b1aa2764c7e6cba9218c9de) + Coast Outdoors (64fa353d4410395e0d1937bf) or DCK (64fa353d4410395e0d1937ca).
+   Uses TRELLO_KEY / TRELLO_TOKEN. Returns {ok, id, url}. Called by 🎮 Apply cheat code on the admin link. */
