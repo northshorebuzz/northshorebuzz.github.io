@@ -337,3 +337,6 @@ if (req.method === 'POST' && env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/ping`) {
      const rvc = rvl ? await fetch(`https://api.trello.com/1/lists/${rvl.id}/cards?fields=name,desc,shortLink,due,dueComplete,labels&${T}`).then(r => r.ok ? r.json() : []).catch(() => []) : [];
      live = { ...trBuild(cards, reg, extra), grunt: trGrunt(rvc, done), at: new Date().toISOString() };
    and base.grunt = live.grunt || [] next to base.campaigns. One extra Trello call per 2-minute cache miss; no AI, no Mailchimp read. */
+/* V18.1 (Dec 14, 2026, Buzz): /tweak now finds the email's existing card first (emailCard, same match as /feedback: kind + slot code or week)
+   and posts the request there as a comment + Additions / Tweaks label, leaving the card in its list. New Grunt card only when none exists.
+   Always pings the team Slack via SLACK_WEBHOOK (LMP-flagged + markLMP inside the LMP window). Returns {ok, url, name, existing, tweakLabel, slack, lmp}. */
