@@ -353,3 +353,7 @@ if (req.method === 'POST' && env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/ping`) {
 
 /* Docket (Buzz, Dec 15, 2026): LIVE. GET /docket deployed on its own (read-only), using docketData from worker-sync.js
    with its own tiny Trello helper (dkApi). The two-way DCK <-> Inbox sync and its cron are still NOT deployed. */
+
+/* Bind (Buzz, Dec 15, 2026): LIVE. POST /b/<key>/bind {card: <24-hex Trello id>, links: [shortLinks]} attaches
+   https://trello.com/c/<shortLink> to the campaign card for each (max 30), so the next build folds them in as extra cards.
+   Route sits just before GET /docket in the live Worker. */
