@@ -138,7 +138,10 @@ function trBuild(cards, reg, extra = [], now = Date.now()) {
   const wb = cards.filter(c => c.list === 'Workblocks').sort((a, b) => a.pos - b.pos);
   const stop = wb.findIndex(c => /dept\.?\s*campaigns/i.test(c.name));
   const camps = [], used = new Set(), usedBy = {};
-  for (const c of (stop >= 0 ? wb.slice(0, stop) : wb)) {
+  /* Breakout cards (Buzz, Dec 15): a Workblocks card linked to another is folded into the one with more brand labels, never its own campaign. */
+  const wbList = (stop >= 0 ? wb.slice(0, stop) : wb).slice().sort((x, y) => (trBrands(y).length - trBrands(x).length) || (x.pos - y.pos));
+  for (const c of wbList) {
+    if (used.has(c.shortLink)) continue;
     const b = trBrands(c);
     if (!b.length || c.dueComplete) continue;
     const r = regOf(c.shortLink);
@@ -164,12 +167,13 @@ function trBuild(cards, reg, extra = [], now = Date.now()) {
       if (!m || m.shortLink === c.shortLink) continue;
       used.add(s); usedBy[s] = id;
       camp.more.push({
-        n: trClean(m.name), u: s, card: m.id, list: m.list || '', done: !!m.dueComplete || m.list === 'Done',
+        n: trClean(m.name), u: s, card: m.id, b: trBrands(m), list: m.list || '', done: !!m.dueComplete || m.list === 'Done',
         d: trPtDay(m.due) || trTextDate(m.name, now), desc: String(m.desc || '').slice(0, 2000), g: trGroups(m, now).g
       });
     }
     camps.push(camp);
   }
+  camps.sort((x, y) => ((byShort[x.u] || {}).pos || 0) - ((byShort[y.u] || {}).pos || 0));
   const loose = [];
   for (const c of cards) {
     const pin = trPin(c);
