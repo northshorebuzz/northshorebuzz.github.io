@@ -203,7 +203,7 @@ async function runSync(env, opts) {
 }
 
 async function docketData(env) {
-  const cache = caches.default, key = new Request('https://mp-cache.local/docket-v2');
+  const cache = caches.default, key = new Request('https://mp-cache.local/docket-v3');
   const hit = await cache.match(key); if (hit) return hit.json();
   const [lists, labels, cards, members] = await Promise.all([
     tApi(env, 'GET', '/boards/' + SY.inBoard + '/lists', { fields: 'name,pos' }),
@@ -217,7 +217,7 @@ async function docketData(env) {
   const out = {
     at: new Date().toISOString(),
     lists: keep.map(l => ({ id: l.id, n: l.name })),
-    cards: cards.filter(c => keep.some(l => l.id === c.idList)).map(c => ({ n: c.name, l: c.idList, lb: (c.idLabels || []).map(x => lab[x]).filter(Boolean), who: (c.idMembers || []).map(x => mem[x]).filter(Boolean), due: c.due, dc: !!c.dueComplete, u: c.shortUrl }))
+    cards: cards.filter(c => keep.some(l => l.id === c.idList) && (!/^done$/i.test((keep.find(l => l.id === c.idList) || {}).name || '') || Date.now() - Date.parse(c.dateLastActivity || 0) < 14 * 864e5)).map(c => ({ n: c.name, l: c.idList, lb: (c.idLabels || []).map(x => lab[x]).filter(Boolean), who: (c.idMembers || []).map(x => mem[x]).filter(Boolean), due: c.due, dc: !!c.dueComplete, u: c.shortUrl }))
   };
   await cache.put(key, new Response(JSON.stringify(out), { headers: { 'cache-control': 'max-age=120' } }));
   return out;
