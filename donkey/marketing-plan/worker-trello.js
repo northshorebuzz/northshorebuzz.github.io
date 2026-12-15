@@ -161,6 +161,8 @@ function trBuild(cards, reg, extra = [], now = Date.now()) {
     used.add(c.shortLink);
     const moreS = new Set((r ? r[1].cards : []).filter(s => s !== c.shortLink));
     for (const o of cards) if ((o.attachments || []).some(at => String(at.url || '').includes('/c/' + c.shortLink))) moreS.add(o.shortLink);
+    /* Buzz, Dec 15: a card whose description has a 'Parent campaign:' line linking this card is its breakout (no attachment needed) */
+    for (const o of cards) if (o.shortLink !== c.shortLink && new RegExp('parent campaign:?\\**\\s*\\[?[^\\n]*trello\\.com/c/' + c.shortLink, 'i').test(o.desc || '')) moreS.add(o.shortLink);
     for (const at of (c.attachments || [])) { const m = /trello\.com\/c\/([A-Za-z0-9]{8})/.exec(at.url || ''); if (m) moreS.add(m[1]); }
     for (const s of moreS) {
       const m = byShort[s];
