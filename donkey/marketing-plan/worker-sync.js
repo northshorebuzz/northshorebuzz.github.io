@@ -203,7 +203,7 @@ async function runSync(env, opts) {
 }
 
 async function docketData(env) {
-  const cache = caches.default, key = new Request('https://mp-cache.local/docket-v1');
+  const cache = caches.default, key = new Request('https://mp-cache.local/docket-v2');
   const hit = await cache.match(key); if (hit) return hit.json();
   const [lists, labels, cards, members] = await Promise.all([
     tApi(env, 'GET', '/boards/' + SY.inBoard + '/lists', { fields: 'name,pos' }),

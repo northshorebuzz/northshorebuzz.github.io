@@ -948,7 +948,7 @@ document.getElementById('side').onclick=async e=>{{const mb=e.target.closest('.b
    +moW+(MODE==='buzz'?'<div class="bd-ft"><label class="hdt"><input type="checkbox" data-hd'+(HD?' checked':'')+'> Hide done tasks</label>'+lmpBtn('c:'+sc.id,sc.card||sc.u||'',!!sc.lmp)+'</div>':'')}
  PANEL=false;trFill();
 }
-/* Docket (Buzz, Dec 15, 2026): one click shows what's sitting on the marketing team's docket — the Inbox board's Inbox, Doing and Revisions lists, read live through the Worker (/docket, 2-min cache). The calendar steps aside; All / Coast / DCK / JBK / Cates filter by the cards' Trello labels. */
+/* Docket (Buzz, Dec 15, 2026): one click shows what's sitting on the marketing team's docket — the Inbox board's Inbox and Doing lists (no Revisions, Buzz Dec 15), read live through the Worker (/docket, 2-min cache). The calendar steps aside; All / Coast / DCK / JBK / Cates filter by the cards' Trello labels. */
 var DKT=null,DKTL=false;S.dkb=(()=>{try{return localStorage.getItem('mp-dkb')||'all'}catch(_){return 'all'}})();
 const dkBrands=c=>{const o=new Set();for(const l of c.lb||[]){const n=String(l.n||'').toLowerCase();if(/^coast/.test(n))o.add('coast');else if(/^dck/.test(n))o.add('dck');else if(/^jbk/.test(n))o.add('jbk');else if(/^cates/.test(n))o.add('cates')}return o};
 async function dktLoad(){if(DKTL)return;DKTL=true;try{const r=await fetch('/docket',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(!j||!Array.isArray(j.lists))throw 0;DKT=j}catch(_){DKT={err:1}}if(S.tab==='dkt')dktRender()}
