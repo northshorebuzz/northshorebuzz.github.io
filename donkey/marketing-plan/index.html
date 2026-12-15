@@ -452,7 +452,8 @@ body:has(#scrim.show) #offm,body:has(.scrim.show) #offm{visibility:hidden}
 #offm .omc .omp em{color:#fff}
 /* Buzz, Dec 15: tile colour by who the card serves */
 #offm .omc.omA{background:#FCE89A!important;color:#111!important;box-shadow:0 2px 0 #E3B505!important}#offm .omc.omA .omp em{color:#111}#offm .omc.omA .omp b{background:rgba(0,0,0,.15)!important}#offm .omc.omA .omp b i{background:#111!important}
-#offm .omgrp{margin:0 0 10px}#offm .omgb{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;border-radius:12px;padding:11px 12px;font:800 14px 'Open Sans';cursor:pointer;margin:0 0 8px}#offm .omgb em{font-style:normal;font-weight:700;font-size:12px}
+#offm .omgrp{margin:0 0 10px}#offm .omshw{border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px;margin:0 0 10px;background:#fff}#offm .omshh{font:700 11px 'Open Sans';color:#6b7280;margin:0 0 4px}#offm .omsh{display:block;font:600 12px/1.35 'Open Sans';color:#111;text-decoration:none;padding:3px 0}#offm a.omsh:hover{text-decoration:underline}#offm .omsh.dn{color:#9ca3af}
+#offm .omgb{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;border-radius:12px;padding:11px 12px;font:800 14px 'Open Sans';cursor:pointer;margin:0 0 8px}#offm .omgb em{font-style:normal;font-weight:700;font-size:12px}
 #offm .omgb-all{background:#FCE89A;color:#111;box-shadow:0 2px 0 #E3B505}#offm .omgb-coast{background:#32B44A;color:#fff;box-shadow:0 2px 0 #23863a}#offm .omgb-dck{background:#1B4F8A;color:#fff;box-shadow:0 2px 0 #123760}#offm .omgb:disabled{opacity:.35;cursor:default}
 #offm .omgr2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#offm .omgr2 .omgb{flex-direction:column;gap:2px;padding:9px 8px}
 #offm .omlist{display:none;padding:2px 0 0}#offm .omgrp[data-g="all"] .omlist[data-k="all"],#offm .omgrp[data-g="coast"] .omlist[data-k="coast"],#offm .omgrp[data-g="dck"] .omlist[data-k="dck"]{display:block}
@@ -605,14 +606,21 @@ const items=c=>Object.entries(c.g).flatMap(([g,a])=>a.map(i=>({...i,g,b:i.b||c.b
 const omTile=(n,b,p,u)=>{b=b||[];const k=b.includes('coast')&&b.includes('dck')?'omA':b.includes('dck')?'omD':'omC';return '<button class="omc '+k+'" data-sideopen="1"'+(u?' data-omcard="'+esc(u)+'"':'')+' title="Open the campaign details"><span class="omn"><b>'+esc(n)+'</b></span><span class="omp"><b><i style="width:'+p+'%"></i></b><em>'+p+'%</em></span><i>Open campaign ›</i></button>'};
 /* Buzz, Dec 15: campaign with broken-out cards = three buttons (All gold, Coast green, DCK blue). All shows overall completion + combined hours. Each button expands to its cards; collapsed by default. */
 const omPct=c=>{const a=Object.values(c.g||{}).flat();return a.length?Math.round(a.filter(i=>i.x).length/a.length*100):(c.done?100:0)};
-const omGroups=(pc,p)=>{const more=pc.more||[];if(!more.length)return omTile(pc.n,pc.b,p,'');
- const cards=[{n:pc.n,b:pc.b||[],q:omPct(pc),u:''}].concat(more.map(m=>({n:m.n,b:m.b||pc.b||[],q:omPct(m),u:m.u})));
+const omGroups=(pc,p)=>{const more=pc.more||[];
+ /* Buzz, Dec 15: only real campaign cards (in Workblocks) get a tile; single-job cards (an s/m post, a landing page build) are "shrapnel": one small line, folded under the campaign */
+ const camps=more.filter(m=>/^workblocks$/i.test(m.list||'')),shr=more.filter(m=>!/^workblocks$/i.test(m.list||''));
+ const shLine=m=>{const in_=MODE==='buzz'&&m.u?'a href="https://trello.com/c/'+esc(m.u)+'" target="_blank" rel="noopener"':'span';return '<'+in_+' class="omsh'+(m.done?' dn':'')+'">'+(m.done?'✅ ':'◻️ ')+esc(m.n)+(MODE==='buzz'&&m.u?' ↗':'')+'</'+in_.split(' ')[0]+'>'};
+ const shBlock=list=>list.length?'<div class="omshw"><div class="omshh">Extra cards · '+list.filter(m=>m.done).length+'/'+list.length+' done</div>'+list.map(shLine).join('')+'</div>':'';
+ if(!camps.length)return omTile(pc.n,pc.b,p,'')+shBlock(shr);
  const kind=b=>b.includes('coast')&&b.includes('dck')?'all':b.includes('dck')?'dck':'coast';
+ const cards=[{n:pc.n,b:pc.b||[],q:omPct(pc),u:''}].concat(camps.map(m=>({n:m.n,b:m.b||pc.b||[],q:omPct(m),u:m.u})));
+ const sh=shr.map(m=>Object.assign({},m,{b:m.b||pc.b||[]}));
  const grp={all:cards,coast:cards.filter(c=>kind(c.b)==='coast'),dck:cards.filter(c=>kind(c.b)==='dck')};
+ const sg={all:sh,coast:sh.filter(c=>kind(c.b)==='coast'),dck:sh.filter(c=>kind(c.b)==='dck')};
  const avg=a=>a.length?Math.round(a.reduce((s,c)=>s+c.q,0)/a.length):0;
  const btn=(k,l,v)=>'<button type="button" class="omgb omgb-'+k+'" onclick="const g=this.closest(\'.omgrp\');g.dataset.g=g.dataset.g===\''+k+'\'?\'\':\''+k+'\'"'+(grp[k].length?'':' disabled')+'><b>'+l+'</b><em>'+v+'</em></button>';
  return '<div class="omgrp" data-g="">'+btn('all','All',p+'% · ⏱ '+fh(campHrs(pc.id)))+'<div class="omgr2">'+btn('coast','Coast',grp.coast.length?avg(grp.coast)+'%':'—')+btn('dck','DCK',grp.dck.length?avg(grp.dck)+'%':'—')+'</div>'
-  +['all','coast','dck'].map(k=>'<div class="omlist" data-k="'+k+'">'+grp[k].map(c=>omTile(c.n,c.b,c.q,c.u)).join('')+'</div>').join('')+'</div>'};
+  +['all','coast','dck'].map(k=>'<div class="omlist" data-k="'+k+'">'+grp[k].map(c=>omTile(c.n,c.b,c.q,c.u)).join('')+shBlock(sg[k])+'</div>').join('')+'</div>'};
 const prog=c=>{const a=items(c);const d=a.filter(i=>i.x).length;return a.length?Math.round(d/a.length*100):0};
 const nextOf=c=>{const a=items(c).filter(i=>!i.x).sort((p,q)=>(p.d||'9')<(q.d||'9')?-1:1);return a[0]};
 const openDeps=()=>[...C.flatMap(c=>c.deps.filter(d=>!d.x).map(d=>({n:c.n,w:d.w,t:d.t,h:d.h}))),...L.filter(i=>i.dep).map(i=>({n:i.t,w:null,t:i.dep}))];
