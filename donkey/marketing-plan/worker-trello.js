@@ -348,3 +348,6 @@ if (req.method === 'POST' && env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/ping`) {
    confirmed = "✅ Running order confirmed by <who>" + the slots; change = Was / Now / Added / Removed + <who>'s note word for word
    + "The job" line for the Grunt run; a change on an existing card also gets Additions / Tweaks. A change needs a note (400 without).
    Body adds prev (old slots). /tweak mode 'comment' = "💬 Comment from <who>", no label, makes the plain email card if none exists. */
+
+/* Docket (Buzz, Dec 15, 2026): LIVE. GET /docket deployed on its own (read-only), using docketData from worker-sync.js
+   with its own tiny Trello helper (dkApi). The two-way DCK <-> Inbox sync and its cron are still NOT deployed. */
