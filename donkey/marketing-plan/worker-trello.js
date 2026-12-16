@@ -357,3 +357,20 @@ if (req.method === 'POST' && env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/ping`) {
 /* Bind (Buzz, Dec 15, 2026): LIVE. POST /b/<key>/bind {card: <24-hex Trello id>, links: [shortLinks]} attaches
    https://trello.com/c/<shortLink> to the campaign card for each (max 30), so the next build folds them in as extra cards.
    Route sits just before GET /docket in the live Worker. */
+
+/* V19 (Dec 16, 2026, Buzz) — mirrored from the live Worker, sits just before the "Team ping" route in fetch():
+   POST /b/<BUZZ_KEY>/checklist {card: Trello card id or shortLink, name, items: [...]} — admin link only.
+   Finds the checklist with that name on the card (any case) or makes it at the bottom, adds each item (max 40),
+   then clears the trello-v18 cache so the calendar shows it on the next load. Uses TRELLO_KEY / TRELLO_TOKEN.
+   Returns {ok, made, added, of, checklist}. Called by ＋ Add To Checklist in the campaign panel's To-dos box.
+if (req.method === 'POST' && env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/checklist`) { let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad body' }, 400, 'no-store'); }
+  const card = String((b && b.card) || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 24), name = String((b && b.name) || '').trim().slice(0, 120), items = ((b && b.items) || []).map(x => String(x || '').trim().slice(0, 300)).filter(Boolean).slice(0, 40);
+  if (!card || !name) return json({ error: 'card and name needed' }, 400, 'no-store');
+  const T = `key=${env.TRELLO_KEY}&token=${env.TRELLO_TOKEN}`;
+  const cr = await fetch(`https://api.trello.com/1/cards/${card}/checklists?fields=name&${T}`); if (!cr.ok) return json({ error: 'card not found', status: cr.status }, 502, 'no-store');
+  const cls = await cr.json(); let cl = cls.find(x => String(x.name || '').trim().toLowerCase() === name.toLowerCase()), made = false;
+  if (!cl) { const r = await fetch(`https://api.trello.com/1/cards/${card}/checklists?name=${encodeURIComponent(name)}&pos=bottom&${T}`, { method: 'POST' }); if (!r.ok) return json({ error: 'could not make checklist', status: r.status }, 502, 'no-store'); cl = await r.json(); made = true; }
+  let added = 0; for (const it of items) { const r = await fetch(`https://api.trello.com/1/checklists/${cl.id}/checkItems?name=${encodeURIComponent(it)}&pos=bottom&${T}`, { method: 'POST' }); if (r.ok) added++; }
+  try { await caches.default.delete(new Request('https://mp-cache.local/trello-v18')); } catch (e) {}
+  return json({ ok: true, made, added, of: items.length, checklist: cl.name }, 200, 'no-store'); }
+*/
