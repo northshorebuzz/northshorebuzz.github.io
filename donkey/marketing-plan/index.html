@@ -717,7 +717,8 @@ document.addEventListener('pointerdown',e=>{const g=e.target.closest('.side.B .b
 {const dm=document.getElementById('dmod'),dc=dm.querySelector('.dcard');let okMsg='';
  const draw=()=>{const c=C.find(x=>x.id===S.camp);if(!c){dm.hidden=true;return}const ds=c.deps||[],od=ds.filter(d=>!d.x);
   dc.innerHTML='<button class="dx" data-dclose aria-label="Close">×</button><h3>⚠️ Dependencies</h3><div class="dsub">'+esc(c.n)+(od.length?' · '+od.length+' waiting':' · all in ✓')+'</div>'
-   +ds.map(d=>'<div class="drow'+(d.x?' done':'')+'"><b>'+esc(d.w)+'</b><span>'+esc(d.t)+'</span>'+(d.x?'<em>✓ done</em>':'')+'</div>').join('')
+   /* Buzz, Dec 16: pop-up shows only what's still waiting; ticked ones stay ticked on the Trello card */
+   +(od.length?od.map(d=>'<div class="drow"><b>'+esc(d.w)+'</b><span>'+esc(d.t)+'</span></div>').join(''):'<div class="drow"><span>✓ Nothing waiting. All in.</span></div>')
    +(c.card?'<div class="dcm"><label>Leave a comment here</label><select id="dm-who"><option value="">Pick your name</option>'+TEAM.map(n=>'<option'+(S.who===n?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select><textarea id="dm-text" maxlength="600" placeholder="Your comment – goes on the Trello card"></textarea><button class="dsend" data-dsend>Submit comment</button>'+(okMsg?'<div class="dok">'+okMsg+'</div>':'')+'</div>':'')};
  document.addEventListener('click',async e=>{
   if(e.target.closest('[data-depopen]')){e.stopPropagation();okMsg='';draw();dm.hidden=false;return}
