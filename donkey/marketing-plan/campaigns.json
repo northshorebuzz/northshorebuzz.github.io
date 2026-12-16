@@ -42,10 +42,10 @@
    ]
   },
   "box": {
-   "start": "2026-12-26",
-   "goal_day": "2026-12-26",
-   "end": "2027-01-03",
-   "goal": "Boxing Week sale, Dec 26 to Jan 3",
+   "start": "2026-12-24",
+   "goal_day": "2026-12-24",
+   "end": "2026-12-31",
+   "goal": "Boxing Week sale, Dec 24 to 31",
    "aliases": [
     "Boxing Day",
     "Boxing Week"
@@ -53,7 +53,7 @@
    "cards": [
     "ofCgcY3d"
    ],
-   "set_by": "Buzz, Dec 7, 2026"
+   "set_by": "Buzz, Dec 16, 2026"
   },
   "sp": {
    "aliases": [
