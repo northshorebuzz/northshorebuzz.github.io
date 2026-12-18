@@ -1,5 +1,5 @@
 /* ============================================================
-   NSB TO-DO TIMELINE WORKER (Version 1) — Cloudflare Worker
+   NSB TO-DO TIMELINE WORKER (Version 2) — Cloudflare Worker
    One tool, many clients. Serves the page and keeps shared ticks.
 
    Routes (<client> = folder name in clients/, e.g. "moso"):
@@ -22,12 +22,14 @@
 
    V1 (Dec 18, 2026): Setup, Marketing, Big picture; shared ticks,
    notes, add a to-do, drag order. Contacts tab = placeholder.
+   V2 (Dec 18, 2026): tabs are Setup, Marketing, Requests
+   (Contacts dropped, Big picture became Requests).
    ============================================================ */
 
 const REPO = 'northshorebuzz/northshorebuzz.github.io';
 const PAGE = 'nsb/todo-timeline/index.html';
 const MAX = 20000;            // bytes per POST
-const TABS = ['setup', 'marketing', 'bigpicture'];
+const TABS = ['setup', 'marketing', 'requests'];
 
 export default {
   async fetch(req, env) {

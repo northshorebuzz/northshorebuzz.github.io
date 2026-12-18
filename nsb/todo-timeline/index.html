@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>To-Do Timeline</title>
-<!-- NSB To-Do Timeline page, Version 2 (Dec 18, 2026): ticked to-dos tuck into Previous. Served by the nsb-todo-timeline Worker. -->
+<!-- NSB To-Do Timeline page, Version 3 (Dec 18, 2026): Contacts tab gone, Big picture is now Requests. Served by the nsb-todo-timeline Worker. -->
 <style>
 :root{color-scheme:light;--ink:#000;--muted:#6b6b6b;--line:#e2e2e2;--soft:#f5f5f5;--acc:#000;--font:'Helvetica Neue',Arial,sans-serif}
 *{box-sizing:border-box}
@@ -71,8 +71,7 @@ details.how{margin-top:20px;font-size:12px;color:var(--muted)}details.how summar
   <div class="tabs" role="tablist">
     <button class="tabb on" data-t="setup">Setup</button>
     <button class="tabb" data-t="marketing">Marketing</button>
-    <button class="tabb" data-t="contacts">Contacts</button>
-    <button class="tabb" data-t="bigpicture">Big picture</button>
+    <button class="tabb" data-t="requests">Requests</button>
   </div>
   <div id="view"><p class="empty">Loading…</p></div>
   <div class="warn"><b>No passwords in here, please.</b> Send those to Buzz directly.</div>
@@ -133,7 +132,7 @@ function groupsFor(t){
   const ordered = items => !order.length ? items : [...items].sort((a,b)=>{ const ia=order.indexOf(a.id), ib=order.indexOf(b.id); return (ia<0?999:ia)-(ib<0?999:ib); });
   const gs = src.map(g => ({ title:g.title, items:ordered(g.items) }));
   const added = st.added.filter(x => x.tab === t).map(x => ({ id:x.id, title:x.title, who:x.forWho||x.who, added:x }));
-  if (added.length) gs.push({ title:'Added by the team', items:ordered(added) });
+  if (added.length) gs.push({ title: t==='requests' ? 'Open requests' : 'Added by the team', items:ordered(added) });
   return gs;
 }
 function card(it, opts){
@@ -143,7 +142,7 @@ function card(it, opts){
   return `<div class="item ${done?'done':''}" data-id="${it.id}">
     ${ro ? `<span class="tick" aria-hidden="true">${CHK}</span>` : `<button class="tick" data-tick="${it.id}" aria-pressed="${!!done}" aria-label="Mark done: ${esc(it.title)}">${CHK}</button>`}
     <div class="body"><div class="t">${esc(it.title)}</div>
-      <div class="meta">${it.tag?`<span class="tag">${esc(it.tag)}</span>`:''}${it.who?`<span class="who">${esc(it.who)}</span>`:''}${s.by&&s.d?`<span class="by">ticked by ${esc(s.by)}</span>`:''}${it.added&&it.added.by?`<span class="by">added by ${esc(it.added.by)}</span>`:''}</div>
+      <div class="meta">${it.tag?`<span class="tag">${esc(it.tag)}</span>`:''}${it.who?`<span class="who">${esc(it.who)}</span>`:''}${s.by&&s.d?`<span class="by">ticked by ${esc(s.by)}</span>`:''}${it.added&&it.added.by?`<span class="by">${it.added.tab==='requests'?'asked by':'added by'} ${esc(it.added.by)}</span>`:''}</div>
       ${open[it.id] ? panel(it, notes) : ''}
     </div>
     <button class="more ${has?'has':''}" data-more="${it.id}" aria-expanded="${!!open[it.id]}" aria-label="More about ${esc(it.title)}">${CHEV}</button></div>`;
@@ -163,17 +162,18 @@ function panel(it, notes){
   </div>`;
 }
 function addForm(t){
-  return `<div class="add"><p class="addh">Add a to-do</p>
-    <div class="row"><input class="f" id="add-title" placeholder="What needs doing?" aria-label="To-do title">
+  const rq = t === 'requests';
+  return `<div class="add"><p class="addh">${rq ? 'Ask for something' : 'Add a to-do'}</p>
+    ${rq ? `<input class="f" id="add-title" placeholder="What would you like in the NSB CRM?" aria-label="Request" style="margin-bottom:8px">`
+         : `<div class="row"><input class="f" id="add-title" placeholder="What needs doing?" aria-label="To-do title">
     <input class="f" id="add-who" placeholder="Who" aria-label="Who" list="ppl"></div>
-    <datalist id="ppl">${(plan.people||[]).map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
-    <textarea id="add-notes" placeholder="Notes (optional)" aria-label="Notes"></textarea>
-    <div class="btns" style="margin-top:8px"><button class="btn solid" data-add="${t}">Add</button></div></div>`;
+    <datalist id="ppl">${(plan.people||[]).map(p=>`<option value="${esc(p)}">`).join('')}</datalist>`}
+    <textarea id="add-notes" placeholder="${rq ? 'Tell us more: what you want, what you see now, what bugs you (optional)' : 'Notes (optional)'}" aria-label="Notes"></textarea>
+    <div class="btns" style="margin-top:8px"><button class="btn solid" data-add="${t}">${rq ? 'Send request' : 'Add'}</button></div></div>`;
 }
 function render(){
   if (!plan) return;
   const v = document.getElementById('view');
-  if (tab === 'contacts') { v.innerHTML = `<div class="grp"><p class="empty">Coming next: open contact tasks from the NSB CRM, grouped by contact. Ticking one here will mark it done in the CRM.</p></div>`; return; }
   const isDone = x => (st.items[x.id]||{}).d && !fresh[x.id];
   const all = groupsFor(tab);
   const ticked = all.flatMap(g => g.items).filter(isDone);
@@ -188,7 +188,7 @@ function render(){
   }
   if (done.length) h += `<div class="grp"><h2><button class="prev" aria-expanded="${!!showPrev[tab]}">Previous (${done.length}) ${CHEV}</button></h2>${showPrev[tab] ? done.map(x => card(x, {ro:x.ro})).join('') : ''}</div>`;
   h += gs.length ? gs.map(g => `<div class="grp ${tab!=='setup'?'dragok':''}"><h2>${esc(g.title)}</h2>${g.items.map(x=>card(x)).join('')}</div>`).join('')
-                 : `<div class="grp"><p class="empty">All done here. Nice one.</p></div>`;
+                 : `<div class="grp"><p class="empty">${tab==='requests' ? 'Anything you want to see, change or stop seeing in the NSB CRM? Ask below and Buzz picks it up.' : 'All done here. Nice one.'}</p></div>`;
   v.innerHTML = h + addForm(tab);
   wire(v);
 }
@@ -207,8 +207,10 @@ function wire(v){
   const ab = v.querySelector('[data-add]');
   if (ab) ab.onclick = () => {
     const title = document.getElementById('add-title').value.trim();
-    if (!title) { toast('Add a title first'); return; }
-    change({op:'add', tab:ab.dataset.add, title, forWho:document.getElementById('add-who').value.trim(), notes:document.getElementById('add-notes').value.trim()}).then(()=>toast('Added'));
+    if (!title) { toast(ab.dataset.add==='requests' ? 'Say what you want first' : 'Add a title first'); return; }
+    if (ab.dataset.add==='requests' && !me()) { toast('Pick your name at the top first'); return; }
+    const w = document.getElementById('add-who');
+    change({op:'add', tab:ab.dataset.add, title, forWho:w ? w.value.trim() : '', notes:document.getElementById('add-notes').value.trim()}).then(()=>toast(ab.dataset.add==='requests' ? 'Request sent' : 'Added'));
   };
   ['add-title','add-who','add-notes'].forEach(id => { const e=document.getElementById(id); if(e){ e.onfocus=()=>typing=true; e.onblur=()=>typing=false; } });
   if (tab !== 'setup') drag(v);
@@ -229,7 +231,10 @@ function findItem(id){
 }
 function buildPrompt(id){
   const it = findItem(id) || { title:'' }, notes = ((st.items[id]||{}).a || (it.added && it.added.notes) || '').trim();
-  const body = it.prompt || `To-do: ${it.title}${it.who ? `\nWho: ${it.who}` : ''}\nWork out what this needs and walk me through it one step at a time.`;
+  const rq = it.added && it.added.tab === 'requests';
+  const body = it.prompt || (rq
+    ? `Request from ${it.added.by || 'the team'}: ${it.title}\nWork out how to give them this in the NSB CRM (setting, automation, page or tool), say what it involves, then walk me through it one step at a time.`
+    : `To-do: ${it.title}${it.who ? `\nWho: ${it.who}` : ''}\nWork out what this needs and walk me through it one step at a time.`);
   return (plan.context || '') + '\n\n' + body + (notes ? `\n\nNotes from the team:\n${notes}` : '') + '\n\nGive steps one at a time. Never ask for, type or store passwords.';
 }
 function copy(t){
