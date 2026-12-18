@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>To-Do Timeline</title>
-<!-- NSB To-Do Timeline page, Version 5 (Dec 18, 2026): Contact to-dos button to the CRM Tasks screen. Served by the nsb-todo-timeline Worker. -->
+<!-- NSB To-Do Timeline page, Version 6 (Dec 18, 2026): no password line or data note, taller boxes. Served by the nsb-todo-timeline Worker. -->
 <style>
 :root{color-scheme:light;--ink:#000;--muted:#6b6b6b;--line:#e2e2e2;--soft:#f5f5f5;--acc:#000;--font:'Helvetica Neue',Arial,sans-serif}
 *{box-sizing:border-box}
@@ -51,7 +51,8 @@ h1{font-weight:500;font-size:clamp(28px,5vw,40px);margin:0;line-height:1.1}
 .shots{display:grid;gap:10px;margin:0 0 10px}.shots img{width:100%;border:1px solid var(--line)}
 label.nl{display:block;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 textarea,input.f{font:inherit;font-size:13px;width:100%;border:1px solid var(--line);background:#fff;padding:8px 10px;color:var(--ink)}
-textarea{min-height:64px;resize:vertical}
+textarea{min-height:120px;resize:vertical}
+input.f{padding:12px 12px;font-size:14px}textarea{font-size:14px;padding:10px 12px}
 textarea:focus,input.f:focus{outline:none;border-color:var(--ink)}
 .add{margin-top:28px;border-top:1px solid var(--line);padding-top:18px}
 .addh{margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
@@ -76,10 +77,6 @@ details.how{margin-top:20px;font-size:12px;color:var(--muted)}details.how summar
     <button class="tabb" data-t="requests">Requests</button>
   </div>
   <div id="view"><p class="empty">Loading…</p></div>
-  <div class="warn"><b>No passwords in here, please.</b> Send those to Buzz directly.</div>
-  <details class="how"><summary>How the data gets in</summary>
-    <p>Steps, info and Copy prompts come from the plan file in GitHub (clients/&lt;client&gt;/todo.json), written by Claude. Ticks, notes, added to-dos and order save to shared storage in Cloudflare the moment you change them, and everyone sees them within about 20 seconds.</p>
-  </details>
 </div>
 <div class="msg" id="msg"></div>
 <script>
