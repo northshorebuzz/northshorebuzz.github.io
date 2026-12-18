@@ -2,6 +2,14 @@
 
 Every publish from the Menu Editor, newest first. Written by the NSB Menu Editor Worker.
 
+## v4 · Dec 18, 2026, 4:26 p.m. PT · Buzz
+
+**Note:** Full url on architects
+
+- Architects: link /architects → https://moso-bamboo.ca/architects
+
+[See the exact change](https://github.com/northshorebuzz/northshorebuzz.github.io/commit/e523c63709f128da8d8c420c21d37365e7777eef)
+
 ## v3 · Nov 28, 2026, 1:17 p.m. PT · Buzz
 
 **Note:** Return the Contacts to Contact
