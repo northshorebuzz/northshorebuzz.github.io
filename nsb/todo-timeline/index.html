@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>To-Do Timeline</title>
-<!-- NSB To-Do Timeline page, Version 1 (Dec 18, 2026). Served by the nsb-todo-timeline Worker. -->
+<!-- NSB To-Do Timeline page, Version 2 (Dec 18, 2026): ticked to-dos tuck into Previous. Served by the nsb-todo-timeline Worker. -->
 <style>
 :root{color-scheme:light;--ink:#000;--muted:#6b6b6b;--line:#e2e2e2;--soft:#f5f5f5;--acc:#000;--font:'Helvetica Neue',Arial,sans-serif}
 *{box-sizing:border-box}
@@ -85,7 +85,7 @@ details.how{margin-top:20px;font-size:12px;color:var(--muted)}details.how summar
 const CFG = window.NSB_TODO || {};
 const CHK = '<svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="#fff" stroke-width="2"/></svg>';
 const CHEV = '<svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
-let plan = null, st = { items:{}, added:[], order:{} }, tab = 'setup', open = {}, shots = {}, showPrev = false, typing = false;
+let plan = null, st = { items:{}, added:[], order:{} }, tab = 'setup', open = {}, shots = {}, showPrev = {}, fresh = {}, typing = false;
 const esc = t => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const link = t => esc(t).replace(/\b((?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:com|ca|google\.com)(?:\/[^\s,)]*)?)/gi, (m) => /\.(com|ca)/i.test(m) && /^(https?:\/\/|admin\.|search\.|mail|accounts\.)/i.test(m) ? `<a href="${m.startsWith('http')?m:'https://'+m}" target="_blank" rel="noopener">${m}</a>` : m);
 const me = () => { try { return localStorage.getItem('nsb-todo-me') || ''; } catch(e) { return ''; } };
@@ -174,22 +174,26 @@ function render(){
   if (!plan) return;
   const v = document.getElementById('view');
   if (tab === 'contacts') { v.innerHTML = `<div class="grp"><p class="empty">Coming next: open contact tasks from the NSB CRM, grouped by contact. Ticking one here will mark it done in the CRM.</p></div>`; return; }
-  const gs = groupsFor(tab);
+  const isDone = x => (st.items[x.id]||{}).d && !fresh[x.id];
+  const all = groupsFor(tab);
+  const ticked = all.flatMap(g => g.items).filter(isDone);
+  const gs = all.map(g => ({ title:g.title, items:g.items.filter(x => !isDone(x)) })).filter(g => g.items.length);
+  const prev = ((tab === 'setup' && plan.tabs.setup.previous) || []).map(x => Object.assign({ ro:true }, x));
+  const done = ticked.concat(prev);
   let h = '';
   if (tab === 'setup') {
-    const all = gs.flatMap(g => g.items), n = all.filter(x => (st.items[x.id]||{}).d).length;
-    const p = all.length ? Math.round(n / all.length * 100) : 0;
+    const tot = all.flatMap(g => g.items).length, n = all.flatMap(g => g.items).filter(x => (st.items[x.id]||{}).d).length;
+    const p = tot ? Math.round(n / tot * 100) : 0;
     h += `<div class="bar"><div class="track"><div class="fill" style="width:${p}%"></div></div><span class="pct">${p}%</span></div>`;
-    const prev = (plan.tabs.setup.previous || []);
-    if (prev.length) h += `<div class="grp"><h2><button class="prev" aria-expanded="${showPrev}">Previous (${prev.length}) ${CHEV}</button></h2>${showPrev ? prev.map(x => card(x, {ro:true})).join('') : ''}</div>`;
   }
+  if (done.length) h += `<div class="grp"><h2><button class="prev" aria-expanded="${!!showPrev[tab]}">Previous (${done.length}) ${CHEV}</button></h2>${showPrev[tab] ? done.map(x => card(x, {ro:x.ro})).join('') : ''}</div>`;
   h += gs.length ? gs.map(g => `<div class="grp ${tab!=='setup'?'dragok':''}"><h2>${esc(g.title)}</h2>${g.items.map(x=>card(x)).join('')}</div>`).join('')
-                 : `<div class="grp"><p class="empty">Nothing here yet.</p></div>`;
+                 : `<div class="grp"><p class="empty">All done here. Nice one.</p></div>`;
   v.innerHTML = h + addForm(tab);
   wire(v);
 }
 function wire(v){
-  v.querySelectorAll('[data-tick]').forEach(b => b.onclick = () => { const id=b.dataset.tick; const d=!(st.items[id]||{}).d; st.items[id]=Object.assign({}, st.items[id], {d}); render(); change({op:'set', id, d}); });
+  v.querySelectorAll('[data-tick]').forEach(b => b.onclick = () => { const id=b.dataset.tick; const d=!(st.items[id]||{}).d; st.items[id]=Object.assign({}, st.items[id], {d}); if (d) { fresh[id]=1; setTimeout(()=>{ delete fresh[id]; if(!typing) render(); }, 900); } render(); change({op:'set', id, d}); });
   v.querySelectorAll('[data-more]').forEach(b => b.onclick = () => { open[b.dataset.more] = !open[b.dataset.more]; render(); });
   v.querySelectorAll('[data-shots]').forEach(b => b.onclick = () => { shots[b.dataset.shots] = !shots[b.dataset.shots]; render(); });
   v.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => { if (confirm('Remove this to-do for everyone?')) change({op:'remove', id:b.dataset.remove}); });
@@ -199,7 +203,7 @@ function wire(v){
     t.oninput = () => { const id=t.dataset.notes; st.items[id]=Object.assign({}, st.items[id], {a:t.value}); clearTimeout(tm); tm=setTimeout(()=>change({op:'set', id, a:t.value}), 800); };
     t.onblur = () => { typing = false; };
   });
-  const pv = v.querySelector('.prev'); if (pv) pv.onclick = () => { showPrev = !showPrev; render(); };
+  const pv = v.querySelector('.prev'); if (pv) pv.onclick = () => { showPrev[tab] = !showPrev[tab]; render(); };
   const ab = v.querySelector('[data-add]');
   if (ab) ab.onclick = () => {
     const title = document.getElementById('add-title').value.trim();
