@@ -480,14 +480,16 @@ body:has(#scrim.show) #offm,body:has(.scrim.show) #offm{visibility:hidden}
 .dk-c{display:block;text-decoration:none;color:#111;border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:8px;background:#fff}.dk-c{cursor:default}.dk-c.dc{opacity:.55}.dk-n{font:600 13px/1.35 'Open Sans'}.dk-m{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font:600 11px 'Open Sans';color:#6b7280}
 .dk-l{border-radius:999px;padding:2px 8px;font:700 10.5px 'Open Sans';color:#fff;background:#6b7280}.dk-l.coast{background:#32B44A}.dk-l.dck{background:#1e3a8a}.dk-l.jbk{background:#f97316}.dk-l.cates{background:#dc2626}.dk-l.req{background:#17B9ED}.dk-e{color:#9ca3af;font:600 13px 'Open Sans';padding:6px 2px}
 </style></head><body><div id="mpload" role="status" aria-live="polite"><div class="mpl-t">Please wait, CRM loading<span class="mpl-d"><i>.</i><i>.</i><i>.</i><i>.</i><i>.</i><i>.</i></span></div></div><style>/* Buzz, Dec 16: loading screen until the calendar has its data */#mpload{position:fixed;inset:0;z-index:99999;background:#fff;display:flex;align-items:center;justify-content:center;transition:opacity .35s}#mpload.out{opacity:0;pointer-events:none}.mpl-t{font:800 22px 'Open Sans',sans-serif;color:#111;letter-spacing:.01em}.mpl-d i{font-style:normal;display:inline-block;animation:mpld 1.2s infinite both}.mpl-d i:nth-child(2){animation-delay:.1s}.mpl-d i:nth-child(3){animation-delay:.2s}.mpl-d i:nth-child(4){animation-delay:.3s}.mpl-d i:nth-child(5){animation-delay:.4s}.mpl-d i:nth-child(6){animation-delay:.5s}@keyframes mpld{0%,60%,100%{opacity:.15;transform:translateY(0)}30%{opacity:1;transform:translateY(-5px)}}
-/* Buzz, Dec 18: pop-ups use the screen (wide and tall), the stats table never clips, Live pill stays a pill */
-.pcard{max-height:90vh}
-#pcard.pcard.bsplit{width:96vw!important;max-width:1600px!important;max-height:92vh!important}
+/* Buzz, Dec 18: pop-ups use the screen (wide and tall), the stats table never clips, Live pill stays a pill. The page is zoomed 1.18 on desktop, so sizes divide by --vz */
+:root{--vz:1}@media (min-width:900px){:root{--vz:1.18}}
+.pcard{max-height:calc(90vh / var(--vz))}
+#pcard.pcard.bsplit{width:calc(96vw / var(--vz))!important;max-width:1600px!important;max-height:calc(92vh / var(--vz))!important}
 #pcard.bsplit .bsp{grid-template-columns:minmax(0,1.25fr) minmax(480px,1fr)}
-#pcard.bsplit .bspl iframe{height:calc(92vh - 160px)}
-#pcard.grpost .bspl,#pcard.grpost .bspr,#pcard.lyitem .bspr{max-height:calc(92vh - 60px)!important}
-#pcard.pbig .mailw{height:calc(92vh - 210px);margin-top:0}
-#pcard.pbig .bspr{max-height:calc(92vh - 150px);overflow:auto;min-width:0}
+#pcard.bsplit .bspl iframe{height:calc(92vh / var(--vz) - 160px)}
+#pcard.grpost .bspl,#pcard.grpost .bspr,#pcard.lyitem .bspr{max-height:calc(92vh / var(--vz) - 60px)!important}
+#pcard.pbig .mailw{height:calc(92vh / var(--vz) - 210px);margin-top:0}
+#pcard.pbig .mail{left:max(0px,calc(50% - 340px))}
+#pcard.pbig .bspr{max-height:calc(92vh / var(--vz) - 150px);overflow:auto;min-width:0}
 #pcard .pins{overflow-x:auto}
 #pcard .pins span.pblive{display:inline-block;color:#fff;font-size:10px;margin:0}
 @media(max-width:820px){#pcard.bsplit .bsp{grid-template-columns:1fr}}
