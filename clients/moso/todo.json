@@ -1,0 +1,475 @@
+{
+  "client": "moso",
+  "name": "MOSO Bamboo Canada",
+  "locationId": "ygWJrQgN18T8KnmLmDHr",
+  "people": [
+    "Buzz",
+    "Alicia",
+    "Emilio"
+  ],
+  "updated": "2026-12-18",
+  "context": "Context: MOSO Bamboo Canada is moving its email from Zoho Mail to Google Workspace for moso-bamboo.ca. Plan: alicia@ and emilio@ are the only 2 Google seats (Business Starter, yearly). design@ is copied in full into emilio@ under a \"design@ archive\" label, then becomes an alias on Emilio. innovate@ is retired (alias only, no mail copied). The 3 mercaro.ca mailboxes stay on Zoho. DNS lives in Buzz's Cloudflare account: use the Cloudflare connector, or Chrome on dash.cloudflare.com if it isn't connected. Alicia is the Google Admin. Emilio holds the 3 Zoho app passwords; never type, ask for or store passwords. Back up DNS records before changing them and ask Buzz before any live change. Give steps one at a time.",
+  "tabs": {
+    "setup": {
+      "previous": [
+        {
+          "id": "x1",
+          "title": "Spam issue found and fixed",
+          "tag": "Domains",
+          "info": [
+            "Two clashing email security records",
+            "Removed the extra one",
+            "Sign-up emails stop landing in junk"
+          ],
+          "done": true
+        },
+        {
+          "id": "x2",
+          "title": "Domains moved to Cloudflare",
+          "tag": "Domains",
+          "info": [
+            "moso-bamboo.ca, all 42 records copied and checked",
+            "Faster, free, and no longer tied to WHC hosting",
+            "Website and email untouched"
+          ],
+          "done": true
+        },
+        {
+          "id": "x3",
+          "title": "Old domains redirected",
+          "tag": "Domains",
+          "info": [
+            "mosobamboocanada.ca and mosobamboo.ca",
+            "Every page lands on moso-bamboo.ca",
+            "Google ownership kept"
+          ],
+          "done": true
+        },
+        {
+          "id": "x4",
+          "title": "Lunch & Learn sign-up",
+          "tag": "Email move",
+          "info": [
+            "QR code to a branded sign-up form",
+            "Thank-you email sent automatically",
+            "Every sign-up logged in the CRM and Google Sheet",
+            "Print-ready poster in the CRM sidebar"
+          ],
+          "done": true
+        },
+        {
+          "id": "x6",
+          "title": "Domains live",
+          "tag": "Domains",
+          "info": [
+            "moso-bamboo.ca and mosobamboocanada.ca active",
+            "mosobamboo.ca on its way"
+          ],
+          "done": true
+        },
+        {
+          "id": "x7",
+          "title": "Spam fix tested",
+          "tag": "Domains",
+          "info": [
+            "Test email passed every security check",
+            "Thank-you page highlights the spam check"
+          ],
+          "done": true
+        },
+        {
+          "id": "x8",
+          "title": "Site, email and redirects checked",
+          "tag": "Domains",
+          "info": [
+            "moso-bamboo.ca loads",
+            "Both old addresses land on it",
+            "Everyday email in and out works"
+          ],
+          "done": true
+        },
+        {
+          "id": "x9",
+          "title": "Old server records cleared",
+          "tag": "Domains",
+          "info": [
+            "22 unused WHC leftovers removed",
+            "Full backup kept",
+            "Email and site untouched"
+          ],
+          "done": true
+        },
+        {
+          "id": "x10",
+          "title": "Google address change",
+          "tag": "Google",
+          "info": [
+            "Google told moso-bamboo.ca is the main site",
+            "Old address results move over the next few weeks"
+          ],
+          "done": true
+        },
+        {
+          "id": "x11",
+          "title": "Cloudflare access for MOSO",
+          "tag": "Domains",
+          "info": [
+            "Invites sent to alicia@, emilio@ and design@",
+            "Admin of the 4 MOSO domains only"
+          ],
+          "done": true
+        },
+        {
+          "id": "x12",
+          "title": "WHC hosting cancelled",
+          "tag": "Domains",
+          "info": [
+            "Website already runs on the CRM",
+            "Hosting ends around Jan 7, no renewal ($151/yr saved)",
+            "Full WordPress backup kept",
+            "The 3 domains stay at WHC on auto-renew"
+          ],
+          "done": true
+        },
+        {
+          "id": "x5",
+          "title": "Email move planned",
+          "tag": "Google",
+          "info": [
+            "Agreed Nov 9",
+            "alicia@ and emilio@ move to Google Workspace",
+            "design@: all old mail copied into Emilio's Google, then an alias",
+            "innovate@: retired, no mail copied",
+            "The 3 mercaro.ca mailboxes stay on Zoho",
+            "Big files stay on OneDrive"
+          ],
+          "done": true
+        },
+        {
+          "id": "b3",
+          "title": "All mailboxes listed",
+          "tag": "Email move",
+          "info": [
+            "7 in Zoho: 4 MOSO, 3 Mercaro",
+            "2 to Google, design@ and innovate@ as aliases, 3 Mercaro stay on Zoho"
+          ],
+          "done": true
+        },
+        {
+          "id": "c2",
+          "title": "Zoho prep done",
+          "tag": "Email move",
+          "info": [
+            "IMAP and \"Include archived emails\" on for alicia@, emilio@, design@",
+            "App passwords made for those 3",
+            "Saved in Emilio's password manager",
+            "Emilio's Zoho sign-in is on .com, not .ca"
+          ],
+          "done": true
+        },
+        {
+          "id": "x13",
+          "title": "Google Workspace bought",
+          "tag": "Google",
+          "info": [
+            "2 seats: alicia@ and emilio@",
+            "Business Starter, billed yearly",
+            "Bought Nov 13"
+          ],
+          "done": true
+        },
+        {
+          "id": "s1",
+          "title": "moso-bamboo.ca verified in Google",
+          "tag": "Google",
+          "info": [
+            "Already verified Nov 13"
+          ],
+          "prompt": "Step: prove we own moso-bamboo.ca in Google. I'll paste the TXT verification code from Google Admin below. Add it as a TXT record on the root of moso-bamboo.ca in Cloudflare (DNS only), touch nothing else, confirm it resolves, then tell Alicia to click Verify.\n\nCode: [paste here]",
+          "shots": [
+            "todo-img/step1.png",
+            "todo-img/step2.png",
+            "todo-img/step3.png"
+          ],
+          "done": true
+        },
+        {
+          "id": "s2",
+          "title": "Both Google users set up",
+          "tag": "Google",
+          "info": [
+            "alicia@ and emilio@"
+          ],
+          "prompt": "Step: check the 2 users. Walk Alicia through confirming alicia@moso-bamboo.ca and emilio@moso-bamboo.ca exist in Google Admin (Directory → Users) on Business Starter, and that each person sets their own password.",
+          "done": true
+        },
+        {
+          "id": "s3",
+          "title": "design@ and innovate@ added as aliases",
+          "tag": "Google",
+          "info": [
+            "Both land in Emilio's inbox"
+          ],
+          "prompt": "Step: aliases. Walk Alicia through adding design@moso-bamboo.ca and innovate@moso-bamboo.ca as alternate emails on Emilio's user in Google Admin, then how Emilio can send as design@ from Gmail or Outlook.",
+          "done": true
+        },
+        {
+          "id": "s4",
+          "title": "Old email copy started",
+          "tag": "Email move",
+          "info": [
+            "Nov 13, about 4:25pm"
+          ],
+          "prompt": "Step: start the old email copy. In Google Admin: Show more → Data → Data import & export → Data Import → Other email providers → Import (page title: Import data from IMAP). Step 1 IMAP server: imappro.zoho.com, Test connection. Step 2: map alicia@ → alicia@, emilio@ → emilio@, design@ → emilio@. Emilio types the app passwords himself. Step 3: keep the default start date, Start import. Walk Alicia through it one step at a time and tell us where to watch progress.",
+          "shots": [
+            "todo-img/copy1.png",
+            "todo-img/copy2.png",
+            "todo-img/copy3.png",
+            "todo-img/copy4.png"
+          ],
+          "done": true
+        },
+        {
+          "id": "s5",
+          "title": "New email sent to Google",
+          "tag": "Email move",
+          "info": [
+            "Switched Nov 13, 4:27pm"
+          ],
+          "prompt": "Step: send new email to Google. In Cloudflare for moso-bamboo.ca: back up the current records first. Then remove the 3 Zoho MX records on the root, add MX smtp.google.com priority 1 (DNS only), and rewrite the root SPF to v=spf1 include:_spf.google.com ~all (drop the old WHC addresses). Do not touch the mail.moso-bamboo.ca Mailgun records, the links CNAME, the website A and www records, or DMARC. Show me before and after, ask before saving, then check MX with a DNS lookup.",
+          "done": true
+        },
+        {
+          "id": "s6",
+          "title": "Emails in and out tested",
+          "tag": "Email move",
+          "prompt": "Step: test emails. Give Alicia and Emilio a short checklist: send from an outside address to alicia@, emilio@ and design@; reply back out; send from a mercaro.ca mailbox to emilio@. Explain how to read the results, including checking an email's headers for SPF pass.",
+          "done": true
+        },
+        {
+          "id": "f1",
+          "title": "Old email copy finished",
+          "tag": "Email move",
+          "prompt": "Step: check the copy finished. Show Alicia where Google Admin shows data migration progress per mailbox, what Completed and errors look like, and what to do if a mailbox shows errors.",
+          "done": true
+        },
+        {
+          "id": "f2",
+          "title": "Outlook and phones on Google",
+          "tag": "Email move",
+          "prompt": "Step: Outlook and phones. Give Emilio steps to add emilio@moso-bamboo.ca to Outlook on his Mac, and both Alicia and Emilio steps to add Google on their phones and remove the old Zoho account.",
+          "done": true
+        },
+        {
+          "id": "f3",
+          "title": "Catch-up copy run",
+          "tag": "Email move",
+          "prompt": "Step: catch-up copy. Walk Alicia through re-running the Google Admin data migration for alicia@, emilio@ and design@ so it picks up anything that landed in Zoho during the switch, without duplicating mail.",
+          "done": true
+        },
+        {
+          "id": "b4",
+          "title": "Cloudflare invite accepted",
+          "tag": "Domains",
+          "done": true
+        },
+        {
+          "id": "l1",
+          "title": "Sign-up CSV template sent",
+          "tag": "Email move",
+          "done": true
+        },
+        {
+          "id": "i1",
+          "title": "Zoho shrunk to the 3 Mercaro mailboxes",
+          "tag": "Email move",
+          "info": [
+            "Done before the Dec 3 renewal"
+          ],
+          "prompt": "Step: shrink Zoho. Only after 2 quiet weeks on Google, and before the Dec 3 Zoho renewal. In the Zoho Mail admin console (mailadmin.zoho.com), ask me before each permanent step: confirm Google has all the mail, delete users alicia@, emilio@, design@ and innovate@moso-bamboo.ca, remove moso-bamboo.ca from the Zoho org, reduce the plan to 3 users (look at yearly billing), and delete the \"Google move\" app passwords. Then remove Zoho's old DKIM and verification records for moso-bamboo.ca in Cloudflare.",
+          "done": true
+        },
+        {
+          "id": "l2",
+          "title": "Lunch & Learn form simplified",
+          "tag": "Email move",
+          "prompt": "Step: simplify the MOSO Lunch & Learn sign-up form in the NSB CRM: email only (or locked fields), country as CA, company tidied on the back end. Ask me for the current preview URL first.",
+          "done": true
+        },
+        {
+          "id": "h1",
+          "title": "Search results show moso-bamboo.ca",
+          "tag": "Google",
+          "info": [
+            "Checked Nov 20"
+          ],
+          "prompt": "Step: check Google search. Check whether Google search now shows moso-bamboo.ca instead of mosobamboocanada.ca (site: searches, plus the Search Console Change of Address status) and sum it up in a few lines.",
+          "done": true
+        }
+      ],
+      "groups": [
+        {
+          "title": "Next · with Alicia",
+          "items": [
+            {
+              "id": "e2",
+              "title": "Turn on Google email signing",
+              "tag": "Email move",
+              "who": "Alicia & Buzz",
+              "info": [
+                "5 min, plus up to 48 hours to take effect",
+                "Proves emails really come from MOSO, so they stay out of spam",
+                "Alicia: admin.google.com → Apps → Google Workspace → Gmail → Authenticate email",
+                "Pick moso-bamboo.ca → Generate new record (2048-bit, prefix google) → send Buzz the TXT value",
+                "Buzz adds it in Cloudflare as google._domainkey. Not there yet (checked Nov 20). SPF already includes Google",
+                "Alicia clicks Start authentication. If Google won't offer the code yet, wait up to 72 hours after setup"
+              ],
+              "prompt": "Step: Google email signing (DKIM). Walk Alicia through Google Admin → Apps → Google Workspace → Gmail → Authenticate email → Generate new record (2048-bit, prefix google). I'll paste the value below. Add it in Cloudflare as TXT google._domainkey (DNS only), confirm it resolves, then tell Alicia to click Start authentication.\n\nValue: [paste here]",
+              "notesHint": "Paste the Google value here"
+            },
+            {
+              "id": "c3",
+              "title": "Google Workspace emails to the CRM",
+              "tag": "Email move",
+              "who": "Alicia & Emilio",
+              "info": [
+                "10 min each",
+                "CRM → Settings → Email → connect Google",
+                "Emails then show on each contact's record"
+              ],
+              "prompt": "Step: connect Google to the CRM. Walk Alicia and Emilio through connecting their Google Workspace email to the MOSO sub-account in the NSB CRM (GoHighLevel) so two-way email sync works."
+            }
+          ]
+        },
+        {
+          "title": "Next · Buzz",
+          "items": [
+            {
+              "id": "z1",
+              "title": "Clear old Zoho records",
+              "tag": "Domains",
+              "who": "Buzz",
+              "info": [
+                "10 min",
+                "Zoho no longer handles moso-bamboo.ca, so its old records can go",
+                "In Cloudflare: Zoho's signing (DKIM) and verification records",
+                "Also check default._domainkey (likely a WHC leftover) and 91254._domainkey (unknown)",
+                "Back up first, delete one at a time"
+              ],
+              "prompt": "Step: clear old Zoho records. Zoho no longer hosts moso-bamboo.ca mail. In Cloudflare for moso-bamboo.ca, back up all records, then list Zoho's DKIM and verification records plus default._domainkey and 91254._domainkey. Tell me what each is, and ask before deleting any. Leave Google, Mailgun, the website and DMARC alone."
+            },
+            {
+              "id": "k2",
+              "title": "Install the CRM BCC tool in Chrome",
+              "tag": "Email move",
+              "who": "Buzz",
+              "info": [
+                "A Chrome add-on for Alicia and Emilio",
+                "Automatically BCCs the CRM on every email they send",
+                "Sent emails then log on each contact's record"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "2+ weeks after signing",
+          "items": [
+            {
+              "id": "j1",
+              "title": "Tighten email security",
+              "tag": "Email move",
+              "who": "Buzz",
+              "info": [
+                "5 min, once Google signing has passed for 2+ weeks",
+                "Stops anyone faking moso-bamboo.ca emails"
+              ],
+              "prompt": "Step: tighten email security. Once Google signing (DKIM) has passed for 2+ weeks, check a few email headers, then change the root _dmarc record in Cloudflare from p=none to p=quarantine. Show before and after and ask me first."
+            }
+          ]
+        }
+      ]
+    },
+    "marketing": {
+      "groups": [
+        {
+          "title": "Imminent",
+          "items": [
+            {
+              "id": "k6",
+              "title": "Website update",
+              "tag": "Marketing",
+              "who": "Buzz",
+              "info": [
+                "Finish the new website first",
+                "Comes before the other upgrades"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Marketing upgrades",
+          "items": [
+            {
+              "id": "k3",
+              "title": "Automated Google review follow-ups",
+              "tag": "Marketing",
+              "who": "Buzz",
+              "info": [
+                "Big one",
+                "Automatic follow-ups asking happy clients for a Google review",
+                "Runs from the CRM"
+              ]
+            },
+            {
+              "id": "k4",
+              "title": "Email sequences",
+              "tag": "Marketing",
+              "who": "Buzz",
+              "info": [
+                "Automated follow-up emails from the CRM"
+              ]
+            },
+            {
+              "id": "k5",
+              "title": "Email newsletters",
+              "tag": "Marketing",
+              "who": "Buzz",
+              "info": [
+                "Regular email newsletters to MOSO's list"
+              ]
+            },
+            {
+              "id": "k1",
+              "title": "CRM calendar onboarding",
+              "tag": "Marketing",
+              "who": "Alicia & Emilio",
+              "info": [
+                "Book meetings and block time in the CRM calendar",
+                "Once it's a habit, the CRM can handle bookings, reminders and time blocks for them"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Campaign ideas",
+          "items": [
+            {
+              "id": "k7",
+              "title": "New Architect landing page",
+              "tag": "Marketing",
+              "who": "Buzz",
+              "info": [
+                "One-page landing page for architects",
+                "Lead magnet they swap their email for",
+                "Sign-ups land tagged in the CRM"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "bigpicture": {
+      "groups": []
+    }
+  }
+}

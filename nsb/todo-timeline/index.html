@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>To-Do Timeline</title>
+<!-- NSB To-Do Timeline page, Version 1 (Dec 18, 2026). Served by the nsb-todo-timeline Worker. -->
+<style>
+:root{color-scheme:light;--ink:#000;--muted:#6b6b6b;--line:#e2e2e2;--soft:#f5f5f5;--acc:#000;--font:'Helvetica Neue',Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.45 var(--font)}
+.wrap{max-width:780px;margin:0 auto;padding:32px 20px 80px}
+h1{font-weight:500;font-size:clamp(28px,5vw,40px);margin:0;line-height:1.1}
+.sub{color:var(--muted);margin:6px 0 0;font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.me{font-size:12px;color:var(--muted)}
+.me select{font:inherit;font-size:13px;margin-left:6px;padding:4px 6px;border:1px solid var(--line);background:#fff}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin:24px 0 0;overflow-x:auto}
+.tabb{all:unset;cursor:pointer;padding:10px 14px;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabb.on{color:var(--ink);border-bottom-color:var(--ink)}
+.bar{display:flex;align-items:center;gap:12px;margin:22px 0 4px}
+.track{flex:1;height:6px;background:var(--soft)}.fill{height:100%;background:var(--acc);width:0;transition:width .3s}
+.pct{font-size:12px;font-weight:700;min-width:40px;text-align:right}
+.grp{margin:26px 0 0}
+.grp h2{margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.prev{all:unset;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);margin-bottom:8px;background:#fff}
+.item.done .t{text-decoration:line-through;color:var(--muted)}
+.item.drag{opacity:.4}.dragok .item{cursor:grab}
+.tick{all:unset;cursor:pointer;flex:none;width:22px;height:22px;border:2px solid #c9c9c9;border-radius:50%;display:grid;place-items:center;margin-top:1px}
+.tick svg{width:12px;height:12px;opacity:0}
+.item.done .tick{background:var(--acc);border-color:var(--acc)}.item.done .tick svg{opacity:1}
+.tick:focus-visible,.more:focus-visible,.tabb:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.body{flex:1;min-width:0}
+.t{font-weight:600}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag,.who{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:3px 7px}
+.tag{background:var(--soft);color:var(--ink)}.who{background:var(--ink);color:#fff}
+.by{font-size:11px;color:var(--muted);align-self:center}
+.more{all:unset;cursor:pointer;flex:none;width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);color:var(--muted);position:relative}
+.more[aria-expanded="true"] svg{transform:rotate(180deg)}
+.more.has::after{content:"";position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;background:var(--ink);border:2px solid #fff}
+.panel{margin-top:12px;padding:12px 14px;background:var(--soft)}
+.info{margin:0 0 10px;padding-left:16px;font-size:13px}.info li{margin:3px 0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.btn{all:unset;cursor:pointer;padding:6px 12px;border:1px solid var(--ink);background:#fff;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.btn:hover{background:var(--ink);color:#fff}
+.btn.solid{background:var(--ink);color:#fff}
+.btn.ghost{border-color:var(--line);color:var(--muted)}
+.shots{display:grid;gap:10px;margin:0 0 10px}.shots img{width:100%;border:1px solid var(--line)}
+label.nl{display:block;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+textarea,input.f{font:inherit;font-size:13px;width:100%;border:1px solid var(--line);background:#fff;padding:8px 10px;color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+textarea:focus,input.f:focus{outline:none;border-color:var(--ink)}
+.add{margin-top:28px;border-top:1px solid var(--line);padding-top:18px}
+.addh{margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.add .row{display:grid;grid-template-columns:1fr 160px;gap:8px;margin-bottom:8px}
+.empty{color:var(--muted);font-size:14px;padding:14px;border:1px dashed var(--line)}
+.warn{margin-top:34px;padding:12px 14px;border-left:3px solid var(--ink);background:var(--soft);font-size:13px}
+.msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;font-size:13px;display:none}
+details.how{margin-top:20px;font-size:12px;color:var(--muted)}details.how summary{cursor:pointer}
+@media(max-width:560px){.add .row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>To-Do Timeline</h1><p class="sub" id="cname"></p></div>
+    <label class="me">You are<select id="me"><option value="">Pick your name</option></select></label>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tabb on" data-t="setup">Setup</button>
+    <button class="tabb" data-t="marketing">Marketing</button>
+    <button class="tabb" data-t="contacts">Contacts</button>
+    <button class="tabb" data-t="bigpicture">Big picture</button>
+  </div>
+  <div id="view"><p class="empty">Loading…</p></div>
+  <div class="warn"><b>No passwords in here, please.</b> Send those to Buzz directly.</div>
+  <details class="how"><summary>How the data gets in</summary>
+    <p>Steps, info and Copy prompts come from the plan file in GitHub (clients/&lt;client&gt;/todo.json), written by Claude. Ticks, notes, added to-dos and order save to shared storage in Cloudflare the moment you change them, and everyone sees them within about 20 seconds.</p>
+  </details>
+</div>
+<div class="msg" id="msg"></div>
+<script>
+const CFG = window.NSB_TODO || {};
+const CHK = '<svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="#fff" stroke-width="2"/></svg>';
+const CHEV = '<svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+let plan = null, st = { items:{}, added:[], order:{} }, tab = 'setup', open = {}, shots = {}, showPrev = false, typing = false;
+const esc = t => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const link = t => esc(t).replace(/\b((?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:com|ca|google\.com)(?:\/[^\s,)]*)?)/gi, (m) => /\.(com|ca)/i.test(m) && /^(https?:\/\/|admin\.|search\.|mail|accounts\.)/i.test(m) ? `<a href="${m.startsWith('http')?m:'https://'+m}" target="_blank" rel="noopener">${m}</a>` : m);
+const me = () => { try { return localStorage.getItem('nsb-todo-me') || ''; } catch(e) { return ''; } };
+function toast(t){ const m=document.getElementById('msg'); m.textContent=t; m.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>m.style.display='none',1800); }
+
+async function api(path, body){
+  const r = await fetch(CFG.api + path, body ? { method:'POST', headers:{'Content-Type':'application/json','X-Key':CFG.key}, body:JSON.stringify(body) } : { headers:{'X-Key':CFG.key} });
+  const j = await r.json().catch(()=>({ok:false,error:'No answer'}));
+  if (!j.ok) throw new Error(j.error || 'Failed');
+  return j;
+}
+async function load(first){
+  try {
+    const j = await api('/data');
+    plan = j.plan; st = j.state;
+    if (first) setup(j.brand);
+    if (!typing) render();
+  } catch(e) { if (first) document.getElementById('view').innerHTML = `<p class="empty">Couldn't load: ${esc(e.message)}</p>`; }
+}
+async function change(body){
+  body.who = me();
+  try { const j = await api('/state', body); st = j.state; } catch(e) { toast("Didn't save: " + e.message); }
+  if (!typing) render();
+}
+function setup(brand){
+  document.getElementById('cname').textContent = plan.name || '';
+  document.title = 'To-Do Timeline · ' + (plan.name || '');
+  if (brand && brand.font) {
+    const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(brand.font) + ':wght@400;500;600;700&display=swap';
+    document.head.appendChild(l);
+    document.documentElement.style.setProperty('--font', `'${brand.font}','Helvetica Neue',Arial,sans-serif`);
+  }
+  if (brand && brand.accent) document.documentElement.style.setProperty('--acc', brand.accent);
+  const sel = document.getElementById('me');
+  (plan.people || []).forEach(p => sel.insertAdjacentHTML('beforeend', `<option>${esc(p)}</option>`));
+  sel.value = me();
+  sel.onchange = () => { try { localStorage.setItem('nsb-todo-me', sel.value); } catch(e) {} };
+}
+const imgBase = () => `https://northshorebuzz.github.io/clients/${CFG.client}/`;
+
+function groupsFor(t){
+  const src = (plan.tabs[t] && plan.tabs[t].groups) || [];
+  const order = st.order[t] || [];
+  const ordered = items => !order.length ? items : [...items].sort((a,b)=>{ const ia=order.indexOf(a.id), ib=order.indexOf(b.id); return (ia<0?999:ia)-(ib<0?999:ib); });
+  const gs = src.map(g => ({ title:g.title, items:ordered(g.items) }));
+  const added = st.added.filter(x => x.tab === t).map(x => ({ id:x.id, title:x.title, who:x.forWho||x.who, added:x }));
+  if (added.length) gs.push({ title:'Added by the team', items:ordered(added) });
+  return gs;
+}
+function card(it, opts){
+  const s = st.items[it.id] || {}, done = it.done || s.d, ro = opts && opts.ro;
+  const notes = s.a || (it.added && it.added.notes) || '';
+  const has = !!(s.a || '').trim();
+  return `<div class="item ${done?'done':''}" data-id="${it.id}">
+    ${ro ? `<span class="tick" aria-hidden="true">${CHK}</span>` : `<button class="tick" data-tick="${it.id}" aria-pressed="${!!done}" aria-label="Mark done: ${esc(it.title)}">${CHK}</button>`}
+    <div class="body"><div class="t">${esc(it.title)}</div>
+      <div class="meta">${it.tag?`<span class="tag">${esc(it.tag)}</span>`:''}${it.who?`<span class="who">${esc(it.who)}</span>`:''}${s.by&&s.d?`<span class="by">ticked by ${esc(s.by)}</span>`:''}${it.added&&it.added.by?`<span class="by">added by ${esc(it.added.by)}</span>`:''}</div>
+      ${open[it.id] ? panel(it, notes) : ''}
+    </div>
+    <button class="more ${has?'has':''}" data-more="${it.id}" aria-expanded="${!!open[it.id]}" aria-label="More about ${esc(it.title)}">${CHEV}</button></div>`;
+}
+function panel(it, notes){
+  const pics = it.shots || [];
+  return `<div class="panel">
+    ${it.info && it.info.length ? `<ul class="info">${it.info.map(x=>`<li>${link(x)}</li>`).join('')}</ul>` : ''}
+    <div class="btns">
+      <button class="btn solid" data-copy="${it.id}">Copy prompt</button>
+      ${pics.length ? `<button class="btn" data-shots="${it.id}">${shots[it.id]?'Hide screenshots':'Show me where'}</button>` : ''}
+      ${it.added ? `<button class="btn ghost" data-remove="${it.id}">Remove</button>` : ''}
+    </div>
+    ${pics.length && shots[it.id] ? `<div class="shots">${pics.map((u,i)=>`<img src="${imgBase()+esc(u)}" alt="Screenshot ${i+1}" loading="lazy">`).join('')}</div>` : ''}
+    <label class="nl" for="n-${it.id}">Notes</label>
+    <textarea id="n-${it.id}" data-notes="${it.id}" placeholder="${esc(it.notesHint || 'Add context, changes, questions…')}">${esc((st.items[it.id]||{}).a ?? notes)}</textarea>
+  </div>`;
+}
+function addForm(t){
+  return `<div class="add"><p class="addh">Add a to-do</p>
+    <div class="row"><input class="f" id="add-title" placeholder="What needs doing?" aria-label="To-do title">
+    <input class="f" id="add-who" placeholder="Who" aria-label="Who" list="ppl"></div>
+    <datalist id="ppl">${(plan.people||[]).map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
+    <textarea id="add-notes" placeholder="Notes (optional)" aria-label="Notes"></textarea>
+    <div class="btns" style="margin-top:8px"><button class="btn solid" data-add="${t}">Add</button></div></div>`;
+}
+function render(){
+  if (!plan) return;
+  const v = document.getElementById('view');
+  if (tab === 'contacts') { v.innerHTML = `<div class="grp"><p class="empty">Coming next: open contact tasks from the NSB CRM, grouped by contact. Ticking one here will mark it done in the CRM.</p></div>`; return; }
+  const gs = groupsFor(tab);
+  let h = '';
+  if (tab === 'setup') {
+    const all = gs.flatMap(g => g.items), n = all.filter(x => (st.items[x.id]||{}).d).length;
+    const p = all.length ? Math.round(n / all.length * 100) : 0;
+    h += `<div class="bar"><div class="track"><div class="fill" style="width:${p}%"></div></div><span class="pct">${p}%</span></div>`;
+    const prev = (plan.tabs.setup.previous || []);
+    if (prev.length) h += `<div class="grp"><h2><button class="prev" aria-expanded="${showPrev}">Previous (${prev.length}) ${CHEV}</button></h2>${showPrev ? prev.map(x => card(x, {ro:true})).join('') : ''}</div>`;
+  }
+  h += gs.length ? gs.map(g => `<div class="grp ${tab!=='setup'?'dragok':''}"><h2>${esc(g.title)}</h2>${g.items.map(x=>card(x)).join('')}</div>`).join('')
+                 : `<div class="grp"><p class="empty">Nothing here yet.</p></div>`;
+  v.innerHTML = h + addForm(tab);
+  wire(v);
+}
+function wire(v){
+  v.querySelectorAll('[data-tick]').forEach(b => b.onclick = () => { const id=b.dataset.tick; const d=!(st.items[id]||{}).d; st.items[id]=Object.assign({}, st.items[id], {d}); render(); change({op:'set', id, d}); });
+  v.querySelectorAll('[data-more]').forEach(b => b.onclick = () => { open[b.dataset.more] = !open[b.dataset.more]; render(); });
+  v.querySelectorAll('[data-shots]').forEach(b => b.onclick = () => { shots[b.dataset.shots] = !shots[b.dataset.shots]; render(); });
+  v.querySelectorAll('[data-remove]').forEach(b => b.onclick = () => { if (confirm('Remove this to-do for everyone?')) change({op:'remove', id:b.dataset.remove}); });
+  v.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy(buildPrompt(b.dataset.copy)).then(() => { b.textContent='Copied ✓'; setTimeout(()=>b.textContent='Copy prompt',1600); }));
+  v.querySelectorAll('[data-notes]').forEach(t => {
+    let tm; t.onfocus = () => typing = true;
+    t.oninput = () => { const id=t.dataset.notes; st.items[id]=Object.assign({}, st.items[id], {a:t.value}); clearTimeout(tm); tm=setTimeout(()=>change({op:'set', id, a:t.value}), 800); };
+    t.onblur = () => { typing = false; };
+  });
+  const pv = v.querySelector('.prev'); if (pv) pv.onclick = () => { showPrev = !showPrev; render(); };
+  const ab = v.querySelector('[data-add]');
+  if (ab) ab.onclick = () => {
+    const title = document.getElementById('add-title').value.trim();
+    if (!title) { toast('Add a title first'); return; }
+    change({op:'add', tab:ab.dataset.add, title, forWho:document.getElementById('add-who').value.trim(), notes:document.getElementById('add-notes').value.trim()}).then(()=>toast('Added'));
+  };
+  ['add-title','add-who','add-notes'].forEach(id => { const e=document.getElementById(id); if(e){ e.onfocus=()=>typing=true; e.onblur=()=>typing=false; } });
+  if (tab !== 'setup') drag(v);
+}
+function drag(v){
+  let src = null;
+  v.querySelectorAll('.dragok .item').forEach(el => {
+    el.draggable = true;
+    el.ondragstart = e => { src = el; el.classList.add('drag'); try { e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain', el.dataset.id); } catch(_){} };
+    el.ondragover = e => { e.preventDefault(); if (!src || src===el || src.parentNode!==el.parentNode) return; const r=el.getBoundingClientRect(); el.parentNode.insertBefore(src, e.clientY > r.top + r.height/2 ? el.nextSibling : el); };
+    el.ondrop = e => e.preventDefault();
+    el.ondragend = () => { el.classList.remove('drag'); src = null; const order=[...v.querySelectorAll('.dragok .item')].map(x=>x.dataset.id); st.order[tab]=order; change({op:'order', tab, order}); };
+  });
+}
+function findItem(id){
+  for (const t of Object.keys(plan.tabs)) { const T = plan.tabs[t]; for (const x of (T.previous||[])) if (x.id===id) return x; for (const g of (T.groups||[])) for (const x of g.items) if (x.id===id) return x; }
+  const a = st.added.find(x => x.id === id); return a ? { id, title:a.title, who:a.forWho, added:a } : null;
+}
+function buildPrompt(id){
+  const it = findItem(id) || { title:'' }, notes = ((st.items[id]||{}).a || (it.added && it.added.notes) || '').trim();
+  const body = it.prompt || `To-do: ${it.title}${it.who ? `\nWho: ${it.who}` : ''}\nWork out what this needs and walk me through it one step at a time.`;
+  return (plan.context || '') + '\n\n' + body + (notes ? `\n\nNotes from the team:\n${notes}` : '') + '\n\nGive steps one at a time. Never ask for, type or store passwords.';
+}
+function copy(t){
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(()=>fb(t));
+  return Promise.resolve(fb(t));
+  function fb(x){ const a=document.createElement('textarea'); a.value=x; a.style.position='absolute'; a.style.left='-9999px'; document.body.appendChild(a); a.select(); try{document.execCommand('copy')}catch(e){} a.remove(); }
+}
+document.querySelectorAll('.tabb').forEach(b => b.onclick = () => { tab = b.dataset.t; document.querySelectorAll('.tabb').forEach(x => x.classList.toggle('on', x===b)); render(); });
+if (!CFG.api) document.getElementById('view').innerHTML = '<p class="empty">Open this from your NSB CRM menu.</p>';
+else { load(true); setInterval(() => { if (!typing && !document.hidden) load(false); }, 20000); }
+</script>
+</body>
+</html>
