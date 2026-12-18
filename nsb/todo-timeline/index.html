@@ -221,7 +221,7 @@ function drag(v){
 }
 function findItem(id){
   for (const t of Object.keys(plan.tabs)) { const T = plan.tabs[t]; for (const x of (T.previous||[])) if (x.id===id) return x; for (const g of (T.groups||[])) for (const x of g.items) if (x.id===id) return x; }
-  const a = st.added.find(x => x.id === id); return a ? { id, title:a.title, who:a.forWho, added:a } : null;
+  const a = st.added.find(x => x.id === id); return a ? { id, title:a.title, who:a.forWho||a.who, added:a } : null;
 }
 function buildPrompt(id){
   const it = findItem(id) || { title:'' }, notes = ((st.items[id]||{}).a || (it.added && it.added.notes) || '').trim();
