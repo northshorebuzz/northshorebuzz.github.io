@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>To-Do Timeline</title>
-<!-- NSB To-Do Timeline page, Version 4 (Dec 18, 2026): one-box requests with date, less text. Served by the nsb-todo-timeline Worker. -->
+<!-- NSB To-Do Timeline page, Version 5 (Dec 18, 2026): Contact to-dos button to the CRM Tasks screen. Served by the nsb-todo-timeline Worker. -->
 <style>
 :root{color-scheme:light;--ink:#000;--muted:#6b6b6b;--line:#e2e2e2;--soft:#f5f5f5;--acc:#000;--font:'Helvetica Neue',Arial,sans-serif}
 *{box-sizing:border-box}
@@ -13,6 +13,7 @@ body{margin:0;background:#fff;color:var(--ink);font:15px/1.45 var(--font)}
 h1{font-weight:500;font-size:clamp(28px,5vw,40px);margin:0;line-height:1.1}
 .sub{color:var(--muted);margin:6px 0 0;font-size:14px}
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}a.btn{color:var(--ink);text-decoration:none}a.btn:hover{color:#fff}
 .me{font-size:12px;color:var(--muted)}
 .me select{font:inherit;font-size:13px;margin-left:6px;padding:4px 6px;border:1px solid var(--line);background:#fff}
 .tabs{display:flex;border-bottom:1px solid var(--line);margin:24px 0 0;overflow-x:auto}
@@ -66,7 +67,8 @@ details.how{margin-top:20px;font-size:12px;color:var(--muted)}details.how summar
 <div class="wrap">
   <div class="top">
     <div><h1>To-Do Timeline</h1><p class="sub" id="cname"></p></div>
-    <label class="me">You are<select id="me"><option value="">Pick your name</option></select></label>
+    <div class="right"><a class="btn" id="tasks" href="#" target="_top" hidden>Contact to-dos</a>
+    <label class="me">You are<select id="me"><option value="">Pick your name</option></select></label></div>
   </div>
   <div class="tabs" role="tablist">
     <button class="tabb on" data-t="setup">Setup</button>
@@ -82,6 +84,7 @@ details.how{margin-top:20px;font-size:12px;color:var(--muted)}details.how summar
 <div class="msg" id="msg"></div>
 <script>
 const CFG = window.NSB_TODO || {};
+const CRM = 'https://login.nsbmarketing.ca/v2/location/';
 const CHK = '<svg viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="#fff" stroke-width="2"/></svg>';
 const CHEV = '<svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 let plan = null, st = { items:{}, added:[], order:{} }, tab = 'setup', open = {}, shots = {}, showPrev = {}, fresh = {}, typing = false;
@@ -120,6 +123,7 @@ function setup(brand){
     document.documentElement.style.setProperty('--font', `'${brand.font}','Helvetica Neue',Arial,sans-serif`);
   }
   if (brand && brand.accent) document.documentElement.style.setProperty('--acc', brand.accent);
+  if (plan.locationId) { const a = document.getElementById('tasks'); a.href = CRM + encodeURIComponent(plan.locationId) + '/tasks'; a.hidden = false; }
   const sel = document.getElementById('me');
   (plan.people || []).forEach(p => sel.insertAdjacentHTML('beforeend', `<option>${esc(p)}</option>`));
   sel.value = me();
