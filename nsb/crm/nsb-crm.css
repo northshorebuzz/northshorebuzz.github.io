@@ -166,3 +166,12 @@ a[id="1759c7ec-713d-4d6a-8738-e3aa6685c523"]::before {
   color: #C9B8FF;
   pointer-events: none;
 }
+
+
+/* ---------- 5. Opportunity cards — business name in bold ---------- */
+/* Pipeline board cards: the "Business name:" value stands out.
+   Hook: the value span's id contains "-companyName-" (Dec 18, 2026). */
+.crm-opportunities-card-fields [id*="-companyName-"] {
+  font-weight: 700 !important;
+  color: #000 !important;
+}
