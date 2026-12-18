@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>To-Do Timeline</title>
-<!-- NSB To-Do Timeline page, Version 3 (Dec 18, 2026): Contacts tab gone, Big picture is now Requests. Served by the nsb-todo-timeline Worker. -->
+<!-- NSB To-Do Timeline page, Version 4 (Dec 18, 2026): one-box requests with date, less text. Served by the nsb-todo-timeline Worker. -->
 <style>
 :root{color-scheme:light;--ink:#000;--muted:#6b6b6b;--line:#e2e2e2;--soft:#f5f5f5;--acc:#000;--font:'Helvetica Neue',Arial,sans-serif}
 *{box-sizing:border-box}
@@ -87,6 +87,7 @@ const CHEV = '<svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 4l4 4 
 let plan = null, st = { items:{}, added:[], order:{} }, tab = 'setup', open = {}, shots = {}, showPrev = {}, fresh = {}, typing = false;
 const esc = t => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const link = t => esc(t).replace(/\b((?:https?:\/\/)?(?:[a-z0-9-]+\.)+(?:com|ca|google\.com)(?:\/[^\s,)]*)?)/gi, (m) => /\.(com|ca)/i.test(m) && /^(https?:\/\/|admin\.|search\.|mail|accounts\.)/i.test(m) ? `<a href="${m.startsWith('http')?m:'https://'+m}" target="_blank" rel="noopener">${m}</a>` : m);
+const day = iso => { try { return iso ? new Date(iso).toLocaleDateString('en-CA', { month:'short', day:'numeric' }) : ''; } catch(e) { return ''; } };
 const me = () => { try { return localStorage.getItem('nsb-todo-me') || ''; } catch(e) { return ''; } };
 function toast(t){ const m=document.getElementById('msg'); m.textContent=t; m.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>m.style.display='none',1800); }
 
@@ -142,7 +143,7 @@ function card(it, opts){
   return `<div class="item ${done?'done':''}" data-id="${it.id}">
     ${ro ? `<span class="tick" aria-hidden="true">${CHK}</span>` : `<button class="tick" data-tick="${it.id}" aria-pressed="${!!done}" aria-label="Mark done: ${esc(it.title)}">${CHK}</button>`}
     <div class="body"><div class="t">${esc(it.title)}</div>
-      <div class="meta">${it.tag?`<span class="tag">${esc(it.tag)}</span>`:''}${it.who?`<span class="who">${esc(it.who)}</span>`:''}${s.by&&s.d?`<span class="by">ticked by ${esc(s.by)}</span>`:''}${it.added&&it.added.by?`<span class="by">${it.added.tab==='requests'?'asked by':'added by'} ${esc(it.added.by)}</span>`:''}</div>
+      <div class="meta">${it.tag?`<span class="tag">${esc(it.tag)}</span>`:''}${it.who?`<span class="who">${esc(it.who)}</span>`:''}${s.by&&s.d?`<span class="by">ticked by ${esc(s.by)}</span>`:''}${it.added?`<span class="by">${[it.added.by, day(it.added.at)].filter(Boolean).map(esc).join(' · ')}</span>`:''}</div>
       ${open[it.id] ? panel(it, notes) : ''}
     </div>
     <button class="more ${has?'has':''}" data-more="${it.id}" aria-expanded="${!!open[it.id]}" aria-label="More about ${esc(it.title)}">${CHEV}</button></div>`;
@@ -164,11 +165,11 @@ function panel(it, notes){
 function addForm(t){
   const rq = t === 'requests';
   return `<div class="add"><p class="addh">${rq ? 'Ask for something' : 'Add a to-do'}</p>
-    ${rq ? `<input class="f" id="add-title" placeholder="What would you like in the NSB CRM?" aria-label="Request" style="margin-bottom:8px">`
+    ${rq ? `<textarea id="add-title" placeholder="What would you like?" aria-label="Request"></textarea>`
          : `<div class="row"><input class="f" id="add-title" placeholder="What needs doing?" aria-label="To-do title">
     <input class="f" id="add-who" placeholder="Who" aria-label="Who" list="ppl"></div>
     <datalist id="ppl">${(plan.people||[]).map(p=>`<option value="${esc(p)}">`).join('')}</datalist>`}
-    <textarea id="add-notes" placeholder="${rq ? 'Tell us more: what you want, what you see now, what bugs you (optional)' : 'Notes (optional)'}" aria-label="Notes"></textarea>
+    ${rq ? '' : `<textarea id="add-notes" placeholder="Notes (optional)" aria-label="Notes"></textarea>`}
     <div class="btns" style="margin-top:8px"><button class="btn solid" data-add="${t}">${rq ? 'Send request' : 'Add'}</button></div></div>`;
 }
 function render(){
@@ -188,7 +189,7 @@ function render(){
   }
   if (done.length) h += `<div class="grp"><h2><button class="prev" aria-expanded="${!!showPrev[tab]}">Previous (${done.length}) ${CHEV}</button></h2>${showPrev[tab] ? done.map(x => card(x, {ro:x.ro})).join('') : ''}</div>`;
   h += gs.length ? gs.map(g => `<div class="grp ${tab!=='setup'?'dragok':''}"><h2>${esc(g.title)}</h2>${g.items.map(x=>card(x)).join('')}</div>`).join('')
-                 : `<div class="grp"><p class="empty">${tab==='requests' ? 'Anything you want to see, change or stop seeing in the NSB CRM? Ask below and Buzz picks it up.' : 'All done here. Nice one.'}</p></div>`;
+                 : '';
   v.innerHTML = h + addForm(tab);
   wire(v);
 }
@@ -206,11 +207,12 @@ function wire(v){
   const pv = v.querySelector('.prev'); if (pv) pv.onclick = () => { showPrev[tab] = !showPrev[tab]; render(); };
   const ab = v.querySelector('[data-add]');
   if (ab) ab.onclick = () => {
-    const title = document.getElementById('add-title').value.trim();
+    let title = document.getElementById('add-title').value.trim(), nEl = document.getElementById('add-notes'), notes = nEl ? nEl.value.trim() : '';
+    if (title.length > 200) { notes = title; title = title.slice(0, 120).trim() + '…'; }
     if (!title) { toast(ab.dataset.add==='requests' ? 'Say what you want first' : 'Add a title first'); return; }
     if (ab.dataset.add==='requests' && !me()) { toast('Pick your name at the top first'); return; }
     const w = document.getElementById('add-who');
-    change({op:'add', tab:ab.dataset.add, title, forWho:w ? w.value.trim() : '', notes:document.getElementById('add-notes').value.trim()}).then(()=>toast(ab.dataset.add==='requests' ? 'Request sent' : 'Added'));
+    change({op:'add', tab:ab.dataset.add, title, forWho:w ? w.value.trim() : '', notes}).then(()=>toast(ab.dataset.add==='requests' ? 'Request sent' : 'Added'));
   };
   ['add-title','add-who','add-notes'].forEach(id => { const e=document.getElementById(id); if(e){ e.onfocus=()=>typing=true; e.onblur=()=>typing=false; } });
   if (tab !== 'setup') drag(v);
