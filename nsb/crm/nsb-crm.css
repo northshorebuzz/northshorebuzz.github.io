@@ -175,3 +175,24 @@ a[id="1759c7ec-713d-4d6a-8738-e3aa6685c523"]::before {
   font-weight: 700 !important;
   color: #000 !important;
 }
+
+
+/* ---------- 6. MOSO only: Companies link above Opportunities ---------- */
+/* Dec 19, 2026 (MOSO CRM project). Zoho-style "Accounts" spot for MOSO.
+   Companies = custom menu link 64d75f46… (agency Custom Menu Links,
+   ticked for MOSO only), so these rules only fire in MOSO's sidebar.
+   How: that sidebar becomes a flex column; Opportunities and everything
+   after it get order 2, Companies gets order 1, so it lands straight
+   after Contacts. Every other sub-account is untouched.
+   ROLLBACK: delete this whole section 6 and push. */
+#sidebar-v2 nav:has(> a[id="64d75f46-cbc4-4365-8d8f-9eb7789e5f42"]) {
+  display: flex !important;
+  flex-direction: column !important;
+}
+#sidebar-v2 nav:has(> a[id="64d75f46-cbc4-4365-8d8f-9eb7789e5f42"]) > #sb_opportunities,
+#sidebar-v2 nav:has(> a[id="64d75f46-cbc4-4365-8d8f-9eb7789e5f42"]) > #sb_opportunities ~ * {
+  order: 2;
+}
+#sidebar-v2 nav > a[id="64d75f46-cbc4-4365-8d8f-9eb7789e5f42"] {
+  order: 1 !important;
+}
