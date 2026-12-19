@@ -196,3 +196,15 @@ a[id="1759c7ec-713d-4d6a-8738-e3aa6685c523"]::before {
 #sidebar-v2 nav > a[id="64d75f46-cbc4-4365-8d8f-9eb7789e5f42"] {
   order: 1 !important;
 }
+
+
+/* ---------- 7. List tabs: show full names (all sub-accounts) ---------- */
+/* Dec 19, 2026 (MOSO CRM project). Saved list tabs above Contacts /
+   Companies lists (e.g. "All Companies (A–Z)") were cut off at 130px
+   with "…". This lets each tab be as wide as its name.
+   ROLLBACK: delete this whole section 7 and push. */
+#views-bar .view-label {
+  max-width: none !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
