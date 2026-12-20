@@ -508,6 +508,10 @@ body:has(#scrim.show) #offm,body:has(.scrim.show) #offm{visibility:hidden}
 #pcard .mailw.wip .wipo{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;background:rgba(255,255,255,.25);pointer-events:none}
 #pcard .mailw.wip .wipo span{background:#fff;color:#111;font:800 20px 'Open Sans',sans-serif;padding:14px 26px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
 #pcard .wipt{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px;font:700 13px 'Open Sans',sans-serif;color:#374151;cursor:pointer}
+/* Buzz, Dec 20 (voice): merged CRM posts show their picture. Waiting for approval = brand-colour dotted outline, no tick; approved / scheduled = tick */
+.ico.post.gr-ok::after{content:"✓";position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;background:var(--bc);color:#fff;font:800 11px/18px 'Open Sans';text-align:center;z-index:2}
+.ico.post.gr-approve,.ico.post.gr-check,.ico.post.gr-tweak{box-shadow:none!important;animation:none!important;outline:2.5px dashed var(--bc);outline-offset:2px}
+.ico.post.gr-approve::after,.ico.post.gr-check::after,.ico.post.gr-tweak::after{content:none!important}
 </style><script>(function(){const done=()=>{const l=document.getElementById('mpload');if(!l||l.classList.contains('out'))return;l.classList.add('out');setTimeout(()=>l.remove(),400)};const chk=()=>{const g=document.getElementById('grid'),e=document.querySelector('.wrap .err');if((g&&g.children.length)||e){done();return true}return false};const w=()=>{if(!chk())requestAnimationFrame(w)};addEventListener('DOMContentLoaded',w);setTimeout(done,30000)})();</script><div class="wrap">
 <h1>Marketing Plan</h1><div class="sub">Coast Outdoors &amp; Deep Cove Kayak · <span class="note" id="upd"></span><span id="evtag"></span></div>
 <div class="top">
