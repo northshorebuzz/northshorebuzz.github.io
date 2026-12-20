@@ -527,6 +527,8 @@ body:has(#scrim.show) #offm,body:has(.scrim.show) #offm{visibility:hidden}
 #pcard .rpsv,#pcard .rpdel{border:0;background:#17B9ED;color:#fff;border-radius:12px;padding:11px 28px;font:800 14px 'Open Sans',sans-serif;cursor:pointer;justify-self:center}
 #pcard .rpdel{display:block;margin:10px auto 0;background:#fff;color:#ef4444;border:1px solid #ef4444}
 #pcard .rpm{text-align:center;font-size:12px}
+/* Buzz, Dec 20 (voice): post image in the pop-up was a bit big: fit it whole, no stretching, caption still in view underneath */
+#pcard .grpv img{width:auto!important;height:auto!important;max-width:min(100%,520px)!important;max-height:calc(52vh / var(--vz,1))!important;object-fit:contain;display:block;margin:0 auto 12px}
 </style><script>(function(){const done=()=>{const l=document.getElementById('mpload');if(!l||l.classList.contains('out'))return;l.classList.add('out');setTimeout(()=>l.remove(),400)};const chk=()=>{const g=document.getElementById('grid'),e=document.querySelector('.wrap .err');if((g&&g.children.length)||e){done();return true}return false};const w=()=>{if(!chk())requestAnimationFrame(w)};addEventListener('DOMContentLoaded',w);setTimeout(done,30000)})();</script><div class="wrap">
 <h1>Marketing Plan</h1><div class="sub">Coast Outdoors &amp; Deep Cove Kayak · <span class="note" id="upd"></span><span id="evtag"></span></div>
 <div class="top">
