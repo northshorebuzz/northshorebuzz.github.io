@@ -852,6 +852,12 @@ function cal(){
   if(!TH)for(const i of (D.loose||[]))if(i.pin&&inB(i.b)&&(!PICK||i.cid===CAMP)){const p=PN.find(x=>x.src!=='entry'&&sl(x.u)===i.u),d=(p&&p.d)||i.d||i.la;if(!d)continue;ev.push({d,t:i.t,x:i.x,k:bk(i.b[0]),ic:'⚙️',u:i.u,cap:/landing\s*page/i.test(i.t||'')?'Landing page':'Pinned card',cog:1,lap:/landing\s*page/i.test(i.t||'')?1:0,pin:i.u,phb:HRON&&p&&p.h?fh2(p.h):''})}
   if(!TH)for(const p of PN)if(p.src==='entry'&&p.d&&inB([p.b||'coast'])&&(!PICK||p.cid===CAMP))ev.push({d:p.d,t:p.n,x:1,k:bk(p.b||'coast'),ic:'⚙️',u:p.u?sl(p.u):'',cap:/landing\s*page/i.test(p.n||'')?'Landing page':'Pinned time entry',cog:1,lap:/landing\s*page/i.test(p.n||'')?1:0,phb:HRON&&p.h?fh2(p.h):''})}
  if(CAMP==='loose')for(const i of L)if(i.d&&inB(i.b))ev.push({d:i.d,t:i.t,x:i.x,k:BR[S.brand!=='all'?S.brand:i.b[0]].k,ic:IC[i.k]||'•',u:i.u,cap:'Loose card (not linked to a campaign)'});
+ /* Buzz, Dec 20 (voice): one icon per post. A CRM post plus its Trello S/M line (or its CRM-review item) on the same day + brand showed twice. The real post (with its picture) stays; a CRM-review item hands it its pop-up (Canva, Edit Captions, Comments, Approve); a plain Trello S/M line just goes */{const isSM=e=>e.post==null&&e.em==null&&!e.kind&&!e.anchor&&!e.ly&&!e.boost&&!e.ro&&((e.gr&&e.gr.w==='post')||/^(GR\s+)?S\s*\/?\s*M\b/i.test(e.t||''));const nz=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,40);const drop=new Set(),seen=new Set();
+  for(const e of ev.slice()){if(!isSM(e))continue;const g=e.gr&&e.gr.w==='post'?e.gr:null;if(g&&g.code){const sk=e.d+'|'+e.k+'|'+GRNZ(g.code);if(seen.has(sk)){drop.add(e);continue}seen.add(sk)}
+   const same=ev.filter(p=>p.post!=null&&!p.boost&&p.d===e.d&&p.k===e.k&&!drop.has(p));if(!same.length)continue;
+   if(g&&g.crm){const caps=(g.caps||[]).map(c=>nz(c.cap)).filter(Boolean);const m=same.find(p=>{const q=P[p.post]||{};return caps.includes(nz(q.cap||q.t))})||(same.length===1?same[0]:null);if(!m)continue;drop.add(e);if(m.sch&&!m.gr){const i=ev.indexOf(m);ev[i]={...m,gr:g,t:e.t,camp:m.camp||e.camp,cap:e.cap||m.cap,cheat:e.cheat}}}
+   else if(!g||g.st==='ok'||g.st==='done')drop.add(e)}
+  for(let i=ev.length-1;i>=0;i--)if(drop.has(ev[i]))ev.splice(i,1)}
  return ev};
  const PICK=C.some(x=>x.id===S.camp),TH=String(S.camp||'').startsWith('th:'),NEED=S.camp==='th:needle';
  /* Dead-still pick (Buzz, Dec 9): picking a campaign draws the normal view, hides what isn't linked (space kept), turns its goal tag gold, adds its extra cards at the end of a lane. Nothing moves. */
