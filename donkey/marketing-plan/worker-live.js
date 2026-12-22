@@ -833,6 +833,24 @@ export default {
       await env.STATE.put('ticks', JSON.stringify(t));
       return json({ ok: true }, 200, 'no-store');
     }
+    /* Email sales (Dec 22, 2026): the audit sheet's "Email Sales - Printed" tab. The Monday audit run posts the whole tab here after printing it; the last good copy stays in KV. The open route gives only the emails the calendar page shows; the admin link gives all. Never fetched from Mailchimp or Lightspeed. */
+    if (env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/email-sales`) {
+      if (req.method === 'GET') return new Response(await env.STATE.get('email-sales') || '{}', { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+      if (req.method !== 'POST') return json({ error: 'GET or POST' }, 405, 'no-store');
+      let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad body' }, 400, 'no-store'); }
+      const rows = b && b.rows, ok = r => Array.isArray(r) && r.length === 8 && /^\d{4}-\d{2}-\d{2}$/.test(r[0]) && /^[a-f0-9]{10}(,[a-f0-9]{10})*$/.test(r[2]) && Number.isFinite(r[3]) && Number.isInteger(r[4]) && /^\d{4}-\d{2}-\d{2}$/.test(r[6]) && (r[7] === 'Final' || r[7] === 'Still counting');
+      if (!Array.isArray(rows) || !rows.length || rows.length > 2000) return json({ error: 'rows missing' }, 400, 'no-store');
+      const badAt = rows.findIndex(r => !ok(r)); if (badAt >= 0) return json({ error: 'row ' + (badAt + 1) + ' is not valid; nothing saved' }, 400, 'no-store');
+      const prev = await env.STATE.get('email-sales'); let had = 0; try { had = (JSON.parse(prev || '{}').rows || []).length; } catch (e) {}
+      if (rows.length < had) return json({ error: 'only ' + rows.length + ' rows, last good copy has ' + had + '; nothing saved' }, 409, 'no-store');
+      const shown = new Set([...(await fromGitHub('index.html')).matchAll(/mc:'([a-f0-9]{10})'/g)].map(m => m[1])), pub = {};
+      for (const r of rows) for (const id of r[2].split(',')) if (shown.has(id)) pub[id] = [r[3], r[4], r[5], r[7]];
+      const at = new Date().toISOString();
+      if (prev) await env.STATE.put('email-sales-prev', prev);
+      await env.STATE.put('email-sales', JSON.stringify({ at, rows })); await env.STATE.put('email-sales-pub', JSON.stringify({ at, rows: pub }));
+      return json({ ok: true, at, emails: rows.length, onCalendar: Object.keys(pub).length }, 200, 'no-store');
+    }
+    if (req.method === 'GET' && p === '/email-sales') return new Response(await env.STATE.get('email-sales-pub') || '{"rows":{}}', { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=300' } });
     /* Scoreboard (Buzz, Dec 22, 2026): the Coast - Monthly Scoreboard sheet's own script sends its two small tabs here once a day (Months + So Far). Kept in private KV, never GitHub. Only Buzz's Google account can write (Google identity token, script pinned on first use); only the admin link can read. */
     if (req.method === 'POST' && p === '/scoreboard') { const tk = (req.headers.get('authorization') || '').replace(/^Bearer /, ''); if (!tk || tk.length > 4000) return json({ error: 'no sign-in' }, 401, 'no-store'); const g = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(tk)); if (!g.ok) return json({ error: 'sign-in not valid' }, 401, 'no-store'); const who = await g.json(); if (who.email !== 'OWNER_EMAIL_MASKED' || String(who.email_verified) !== 'true' || !who.aud) return json({ error: 'not allowed' }, 403, 'no-store'); const pin = await env.STATE.get('scoreboard-aud'); if (pin && pin !== who.aud) return json({ error: 'another script' }, 403, 'no-store'); const tx = await req.text(); if (tx.length > 200000) return json({ error: 'too big' }, 413, 'no-store'); let b; try { b = JSON.parse(tx); } catch (e) { return json({ error: 'bad body' }, 400, 'no-store'); } const ok = a => Array.isArray(a) && a.length > 1 && a.every(x => Array.isArray(x)); if (!b || !ok(b.months) || !ok(b.soFar) || b.months[0][0] !== 'Month' || b.soFar[0][0] !== 'Period') return json({ error: 'not the scoreboard' }, 400, 'no-store'); if (!pin) await env.STATE.put('scoreboard-aud', who.aud); await env.STATE.put('scoreboard', JSON.stringify({ at: new Date().toISOString(), months: b.months, soFar: b.soFar, ads: ok(b.ads) ? b.ads : [] })); return json({ ok: true, months: b.months.length - 1 }, 200, 'no-store'); }
     if (req.method === 'GET' && env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/scoreboard`) { const v = await env.STATE.get('scoreboard'); return new Response(v || '{}', { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } }); }
