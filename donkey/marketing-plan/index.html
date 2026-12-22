@@ -1716,9 +1716,11 @@ async function draw(){const p=box(),my=++HSEQ,t=TRTODAY(),cy=+t.slice(0,4),cm=+t
   else body='<table class="h2t h2a '+HB+'">'+head(ys)+Array.from({length:12},(_,i)=>i+1).map(M=>row(MN(cy,M)+(M===cm?'<small>to '+fmtD(t)+'</small>':''),ys.map(y=>cell(y,M)),N)).join('')+/* Buzz: totals along the bottom. Visitors come from GA4 for the whole stretch, so someone who came in three months counts once */row('Total So Far'+(HT==='t'?'<small>each person once</small>':''),ys.map(y=>cell(y,0)),N).replace('<tr>','<tr class="h2yr">')+'</table>';
   const sg=(v,l)=>'<button type="button" data-hb="'+v+'" aria-pressed="'+(HB===v)+'">'+l+'</button>';
   p.innerHTML='<div class="h2in"><button type="button" class="h2bk">← Calendar</button><h2>⚔️ Head To Head</h2><div class="h2ct"><div class="h2sg">'+sg('both','Both')+sg('coast','Coast Outdoors')+sg('dck','Deep Cove Kayak')+'</div></div><div class="h2big '+HB+'">'+TP.map(([k,i,l])=>'<button type="button" data-ht="'+k+'" aria-pressed="'+(HT===k)+'"><span>'+i+'</span>'+l+'</button>').join('')+'</div>'+body+'</div>'};
- paint();if(HT!=='t')return;
  /* Dec 21: DCK's GA4 visitors for Mar to Jun 2025 are a fraction of 2024 and 2026 (looks like tracking dropped out), so they are flagged and not compared */const gap=w=>HB!=='coast'&&w.a<='2025-06-30'&&w.b>='2025-03-01'&&w.a>='2025-01-01';
- Q.length=0;/* switching away drops the calls still waiting */for(let M=0;M<=12;M++)for(const y of ys){const w=win(y,M);if(w.fut)continue;Promise.all(BS.map(b=>h2q(SBSITE[b],w.a,w.b))).then(add).then(v=>{AV[y+'-'+M]=gap(w)?{v,s:'looks low, tracking?',nc:1}:v;paint()})}}}
+ Q.length=0;/* switching away drops the calls still waiting */
+ /* Buzz, Dec 22: Traffic took forever: 78 GA4 calls, three at a time, for months that can't change any more. Finished months now sit in headtohead.json (vis) and show at once; only the month still running, the totals and any month after the stored ones ask GA4. Those are asked for as soon as Head To Head opens, so they're mostly ready by the time Traffic is clicked */
+ const put=(y,M,w,v)=>{AV[y+'-'+M]=gap(w)?{v,s:'looks low, tracking?',nc:1}:v},live=[];if(H&&!H.err)for(let M=0;M<=12;M++)for(const y of ys){const w=win(y,M);if(w.fut)continue;const k=y+'-'+pad(M),V=M&&!(M===cm)?BS.map(b=>((H.vis||{})[b]||{})[k]):[null];if(V.every(x=>x!=null))put(y,M,w,add(V));else live.push([y,M,w])}
+ paint();if(HT&&HT!=='t')return;live.forEach(([y,M,w])=>Promise.all(BS.map(b=>h2q(SBSITE[b],w.a,w.b))).then(add).then(v=>{put(y,M,w,v);if(HT==='t')paint()}))}}
 
 render();
 })();
