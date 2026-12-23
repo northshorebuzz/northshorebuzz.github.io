@@ -191,6 +191,20 @@ function trQuarter(day) {
    reg: campaigns.json "campaigns". extra: cards fetched by shortLink (register cards outside the lists). */
 /* Pinned to the calendar (Buzz, Dec 13): CAL label or "landing page" in the name. */
 const trPin = c => (c.labels || []).some(l => /^cal$/i.test(String(l.name || '').trim())) || /landing\s*page/i.test(c.name || '');
+/* Tweaks (Buzz, Dec 23, 2026): every card with the Additions / Tweaks or a Revisions (RE) label, plus RE / RH cards in the Revisions list,
+   whatever list it sits in, with or without a due date, attached to a campaign or not. Active in the last 60 days. Only feeds the tally; never adds to the calendar. */
+function trTweaks(cards, now = Date.now()) {
+  const seen = new Set(), out = [];
+  for (const c of cards) {
+    const L = (c.labels || []).map(l => String(l.name || ''));
+    const hit = L.some(n => /addition|tweak|^RE\s*-\s*(revision|hang)/i.test(n)) || (c.list === 'Revisions' && /^\s*(RE|RH)\s*[-:]/.test(c.name || ''));
+    if (!hit || seen.has(c.shortLink) || Date.parse(c.dateLastActivity || 0) < now - 60 * 864e5) continue;
+    seen.add(c.shortLink);
+    const b = trBrands(c);
+    out.push({ d: trPtDay(c.due), t: trClean(c.name), x: (c.dueComplete || c.list === 'Done') ? 1 : 0, b: b.length ? b : ['coast'], u: c.shortLink, tw: 1, la: trPtDay(c.dateLastActivity) });
+  }
+  return out;
+}
 function trBuild(cards, reg, extra = [], now = Date.now()) {
   const byShort = {};
   [...cards, ...extra].forEach(c => { byShort[c.shortLink] = c; });
@@ -263,7 +277,7 @@ function trBuild(cards, reg, extra = [], now = Date.now()) {
 async function liveData(env) {
   const base = JSON.parse(await fromGitHub('data.json'));
   try {
-    const cache = caches.default, key = new Request('https://mp-cache.local/trello-v18');
+    const cache = caches.default, key = new Request('https://mp-cache.local/trello-v19');
     let live, hit = await cache.match(key);
     if (hit) live = await hit.json();
     else {
@@ -273,20 +287,21 @@ async function liveData(env) {
       const lists = await (await fetch(`https://api.trello.com/1/boards/${TR_INBOX}/lists?filter=open&fields=name&${T}`)).json();
       const per = await Promise.all(lists.filter(l => TR_LISTS.includes(l.name)).map(l =>
         fetch(`https://api.trello.com/1/lists/${l.id}/cards?${F}&${T}`).then(r => r.json()).then(cs => cs.map(c => ({ ...c, list: l.name })))));
+      let doneAll = [];
       const dl = lists.find(l => l.name === 'Done');
       const done = dl ? await fetch(`https://api.trello.com/1/lists/${dl.id}/cards?fields=name,shortLink,due,dueComplete,labels,dateLastActivity&${T}`)
-        .then(r => r.ok ? r.json() : []).then(cs => cs.filter(c => c.due || trPin(c)).map(c => ({ ...c, list: 'Done' }))).catch(() => []) : [];
+        .then(r => r.ok ? r.json() : []).then(cs => (doneAll = cs.map(c => ({ ...c, list: 'Done' })), cs).filter(c => c.due || trPin(c)).map(c => ({ ...c, list: 'Done' }))).catch(() => []) : [];
       const have = new Set(per.flat().map(c => c.shortLink)), cards = per.flat().concat(done.filter(c => !have.has(c.shortLink)));
       const need = [...new Set(Object.values(reg).flatMap(r => r.cards || []))].filter(s => !have.has(s)).slice(0, 30);
       const extra = (await Promise.all(need.map(s => fetch(`https://api.trello.com/1/cards/${s}?${F}&list=true&list_fields=name&${T}`)
         .then(r => r.ok ? r.json() : null).catch(() => null)))).filter(Boolean).map(c => ({ ...c, list: (c.list && c.list.name) || '' }));
       const rvl = lists.find(l => /^Revisions - Execution/i.test(l.name));
-      const rvc = rvl ? await fetch(`https://api.trello.com/1/lists/${rvl.id}/cards?fields=name,desc,shortLink,due,dueComplete,labels&${T}`).then(r => r.ok ? r.json() : []).catch(() => []) : [];
-      live = { ...trBuild(cards, reg, extra), grunt: trGrunt(rvc, done), at: new Date().toISOString() };
+      const rvc = rvl ? await fetch(`https://api.trello.com/1/lists/${rvl.id}/cards?fields=name,desc,shortLink,due,dueComplete,labels,dateLastActivity&${T}`).then(r => r.ok ? r.json() : []).catch(() => []) : [];
+      live = { ...trBuild(cards, reg, extra), tweaks: trTweaks([...cards, ...doneAll, ...rvc.map(c => ({ ...c, list: 'Revisions' }))]), grunt: trGrunt(rvc, done), at: new Date().toISOString() };
       await cache.put(key, new Response(JSON.stringify(live), { headers: { 'cache-control': 'max-age=120' } }));
     }
     if (live.campaigns && live.campaigns.length) {
-      base.campaigns = live.campaigns; base.loose = live.loose; base.grunt = live.grunt || []; base.updated = live.at;
+      base.campaigns = live.campaigns; base.loose = live.loose; base.tweaks = live.tweaks || []; base.grunt = live.grunt || []; base.updated = live.at;
       base.source = 'Campaigns + loose cards live from Trello (' + live.at + '); emails live from Mailchimp; posts live from HighLevel; PPC and hours from the last data.json push.';
     }
   } catch (e) { base.trelloError = String(e.message || e); }
@@ -1008,7 +1023,7 @@ m.innerHTML=(j.made||[]).map(x=>x.ok?'✅ <a href="'+x.url+'" target="_blank">'+
       const cls = await cr.json(); let cl = cls.find(x => String(x.name || '').trim().toLowerCase() === name.toLowerCase()), made = false;
       if (!cl) { const r = await fetch(`https://api.trello.com/1/cards/${card}/checklists?name=${encodeURIComponent(name)}&pos=bottom&${T}`, { method: 'POST' }); if (!r.ok) return json({ error: 'could not make checklist', status: r.status }, 502, 'no-store'); cl = await r.json(); made = true; }
       let added = 0; for (const it of items) { const r = await fetch(`https://api.trello.com/1/checklists/${cl.id}/checkItems?name=${encodeURIComponent(it)}&pos=bottom&${T}`, { method: 'POST' }); if (r.ok) added++; }
-      try { await caches.default.delete(new Request('https://mp-cache.local/trello-v18')); } catch (e) {}
+      try { await caches.default.delete(new Request('https://mp-cache.local/trello-v19')); } catch (e) {}
       return json({ ok: true, made, added, of: items.length, checklist: cl.name }, 200, 'no-store'); }
     /* Team ping (Buzz, Dec 11, 2026): scheduled runs post one line to the team Slack through the same webhook the calendar uses, so nothing doubles up with Trello's own alerts. Admin link only. */
     if (req.method === 'POST' && env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/ping`) { if (!env.SLACK_WEBHOOK) return json({ error: 'SLACK_WEBHOOK not set' }, 503, 'no-store'); let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad body' }, 400, 'no-store'); } const text = String((b && b.text) || '').trim().slice(0, 1500); if (!text) return json({ error: 'no text' }, 400, 'no-store'); const sr = await fetch(env.SLACK_WEBHOOK, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) }); return json({ ok: sr.ok, slack: sr.status }, sr.ok ? 200 : 502, 'no-store'); }
@@ -1028,7 +1043,7 @@ m.innerHTML=(j.made||[]).map(x=>x.ok?'✅ <a href="'+x.url+'" target="_blank">'+
       const gr = await fetch(`https://api.trello.com/1/cards/${card}/checkItem/${ci}?${q}`); if (!gr.ok) return json({ ok: false, error: 'Trello read ' + gr.status }, 502, 'no-store');
       const it = await gr.json(); const nm0 = String(it.name || ''); const m = /^\[([^\]]+)\]\([^)]*\)(.*)$/.exec(nm0); const name = m ? '[' + m[1] + '](' + url + ')' + m[2] : '[' + nm0 + '](' + url + ')';
       const pr = await fetch(`https://api.trello.com/1/cards/${card}/checkItem/${ci}?${q}&name=` + encodeURIComponent(name), { method: 'PUT' }); if (!pr.ok) return json({ ok: false, error: 'Trello save ' + pr.status }, 502, 'no-store');
-      await caches.default.delete(new Request('https://mp-cache.local/trello-v18'));
+      await caches.default.delete(new Request('https://mp-cache.local/trello-v19'));
       return json({ ok: true, name }, 200, 'no-store'); }
     /* Dec 16 (Buzz): caption edit from the calendar. POST /edit (team, name required) or /b/<key>/edit {b, id, summary, who, code, card}. One post (Instagram or Facebook) at a time; only in_review posts; it stays waiting for approval. */
     if (req.method === 'POST' && ((env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/edit`) || p === '/edit')) { let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad body' }, 400, 'no-store'); }
@@ -1071,7 +1086,7 @@ m.innerHTML=(j.made||[]).map(x=>x.ok?'✅ <a href="'+x.url+'" target="_blank">'+
       if (card && env.TRELLO_KEY) { const q = 'key=' + env.TRELLO_KEY + '&token=' + env.TRELLO_TOKEN; if (!b.cmt) await fetch(`https://api.trello.com/1/cards/${card}?${q}&dueComplete=true` + (nd && when ? '&due=' + encodeURIComponent(when) : ''), { method: 'PUT' }); await fetch(`https://api.trello.com/1/cards/${card}/actions/comments?${q}&text=` + encodeURIComponent('✅ ' + (String(b.code || '').trim() ? String(b.code).trim().slice(0, 20) + ' approved' : 'Approved') + (who ? ' by ' + who : '') + ' from the Marketing Plan' + (nd ? ' (moved to ' + nd + ')' : '') + '. Scheduled in HighLevel for ' + (when || 'its date') + (ids.length > 1 ? ' (' + ids.length + ' posts)' : '') + '.'), { method: 'POST' }); }
       try { const AL = JSON.parse(await env.STATE.get('approvals') || '[]'); AL.push({ ids: ids.join(','), code: String(b.code || ''), who: who || 'Buzz', at: new Date().toISOString(), when }); await env.STATE.put('approvals', JSON.stringify(AL.slice(-300))); } catch (e) {}
       /* Dec 17 (Buzz): approve must show on the calendar straight away: clear the saved CRM posts + Trello cards so the next load reads fresh (post turns solid with a tick) */
-      try { await caches.default.delete(new Request('https://mp-cache.local/ghl-posts-v10')); await caches.default.delete(new Request('https://mp-cache.local/trello-v18')); } catch (e) {}
+      try { await caches.default.delete(new Request('https://mp-cache.local/ghl-posts-v10')); await caches.default.delete(new Request('https://mp-cache.local/trello-v19')); } catch (e) {}
       return json({ ok: true, when, who }, 200, 'no-store'); }
     /* V17 (Dec 14, 2026, Buzz): POST /b/<key>/grunt {name, desc, due, brand} -> new Grunt card at the top of Inbox board > Revisions - Execution, labels Grunt + Coast Outdoors (or DCK). The cheat code button calls this; a Grunt run picks the card up. */
     if (req.method === 'POST' && env.BUZZ_KEY && p === `/b/${env.BUZZ_KEY}/grunt`) { let b; try { b = await req.json(); } catch (e) { return json({ error: 'bad body' }, 400, 'no-store'); } const name = String((b && b.name) || '').trim().slice(0, 300); if (!name) return json({ error: 'no name' }, 400, 'no-store'); const LBL = { grunt: '6b1aa2764c7e6cba9218c9de', coast: '64fa353d4410395e0d1937bf', dck: '64fa353d4410395e0d1937ca' }; const q = new URLSearchParams({ key: env.TRELLO_KEY, token: env.TRELLO_TOKEN, idList: '6ab181f2641b2a8f6716f48c', name, desc: String(b.desc || '').slice(0, 16000), pos: 'top', idLabels: [LBL.grunt, b.brand === 'dck' ? LBL.dck : LBL.coast].join(',') }); if (b.due) q.set('due', String(b.due)); const tr = await fetch('https://api.trello.com/1/cards?' + q.toString(), { method: 'POST' }); const tx = await tr.text(); if (!tr.ok) return json({ ok: false, status: tr.status, error: tx.slice(0, 300) }, 502, 'no-store'); let c = {}; try { c = JSON.parse(tx); } catch (e) {} return json({ ok: true, id: c.id, url: c.shortUrl || c.url }, 200, 'no-store'); }
