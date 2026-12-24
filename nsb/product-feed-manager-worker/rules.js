@@ -1,4 +1,4 @@
-/* PRODUCT FEED MANAGER - RULES (Version 1)
+/* PRODUCT FEED MANAGER - RULES (Version 2)
    Turns one product into feed rows, using the client's own settings.
    No client names, brands or labels in here: those are settings.
    Loaded by worker.js:  import { prepare, rowsFor, HEADERS } from "./rules.js"; */
@@ -15,12 +15,13 @@ export const clean = (s) => String(s || "").replace(/<[^>]*>/g, " ").replace(/&n
 export function prepare(settings) {
   const bad = (why) => { throw new Error("Settings problem: " + why); };
   if (!settings) bad("none saved");
-  const { store, currency, brandLists, labels, leaveOut, categories, ids } = settings;
+  const { store, currency, brandLists, labels, leaveOut, categories, ids, maxDropPercent = 20 } = settings;
   if (!store || !store.type || !store.linkBase || !store.imageBase) bad("store");
   if (!/^[A-Z]{3}$/.test(currency || "")) bad("currency");
   if (!["own", "shifted"].includes(ids)) bad("ids");
   if (!leaveOut || !Array.isArray(leaveOut.phrases) || !leaveOut.phrases.every((p) => typeof p === "string" && p.trim())) bad("leaveOut");
   if (!Array.isArray(categories)) bad("categories");
+  if (typeof maxDropPercent !== "number" || !(maxDropPercent >= 0 && maxDropPercent <= 100)) bad("maxDropPercent");
   const lists = {};
   for (const [name, brands] of Object.entries(brandLists || {})) {
     // An empty name would match every brand.
@@ -37,7 +38,7 @@ export function prepare(settings) {
     return rule;
   }));
   return {
-    store, currency, lists, labels: ready, shifted: ids === "shifted",
+    store, currency, lists, maxDropPercent, labels: ready, shifted: ids === "shifted",
     // Finds a phrase even with tags or &nbsp; between its words.
     phrases: leaveOut.phrases.map((p) => new RegExp(p.trim().split(/\s+/).map(escape).join("(\\s|&nbsp;|<[^>]*>)+"), "i")),
     categories: categories.map((c) => {

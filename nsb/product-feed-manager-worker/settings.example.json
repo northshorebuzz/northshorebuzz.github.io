@@ -9,6 +9,7 @@
   },
   "currency": "CAD",
   "ids": "own",
+  "maxDropPercent": 20,
   "leaveOut": { "phrases": ["made up phrase"] },
   "brandLists": { "exampleList": ["Brand One", "Brand Two"] },
   "labels": {

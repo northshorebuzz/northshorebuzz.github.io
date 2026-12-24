@@ -1,4 +1,4 @@
-/* PRODUCT FEED MANAGER - LIGHTSPEED ECOM CONNECTION (Version 1)
+/* PRODUCT FEED MANAGER - LIGHTSPEED ECOM CONNECTION (Version 2)
    Reads products and photos from a Lightspeed eCom store. Only ever reads.
    Another store type (Shopify) gets its own file with the same two functions:
      photoPage(store, env, page)            -> { photos: {sizeId: photoId}, count, last }
@@ -6,7 +6,8 @@
    Loaded by worker.js:  import * as lightspeed from "./lightspeed.js"; */
 import { clean } from "./rules.js";
 
-const PER_PAGE = 50;
+// Small pages keep each step inside the free plan's 10 ms.
+const PER_PAGE = 25;
 const PHOTOS_PER_PAGE = 250;
 const values = (o) => (o ? Object.values(o) : []);
 

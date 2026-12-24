@@ -1,63 +1,74 @@
 /* ============================================================
-   PRODUCT FEED MANAGER WORKER (Version 1) - Cloudflare Worker
-   Builds a store's product feed file for Google.
+   PRODUCT FEED MANAGER WORKER (Version 2) - Cloudflare Worker
+   Rebuilds each store's product feed file for Google every night.
    Reference copy. The running copy lives in Cloudflare, with
    worker.js as its main module, plus rules.js and lightspeed.js.
 
-   Private storage (KV binding STORE), one set per client:
+   The job is the Cloudflare Workflow "product-feed-run" (class FeedRun),
+   on its own timer: 0 9 * * * UTC. Each step is retried by itself.
+     started by the timer      starts one run for each name in "clients"
+     started with {"client"}   one run for that client (a run by hand)
+   A run hands over to a fresh one every 30 pages, because the free plan
+   allows 50 store calls per run.
+
+   Private storage (KV binding STORE):
+     clients                   the clients to run, as a list
      <client>:settings         that client's rules (see settings.example.json)
      <client>:settings:<date>  dated copies, for undo
      <client>:photos:<n>, <client>:photos, <client>:part:<n>   work in progress
      <client>:feed             the finished file
-     ticket:<48 hex>           short-lived pass for a run by hand. Its value
-                               is the client, so a ticket opens one client only.
+     <client>:status           how the last run went, and the last good one
 
-   Routes, all GET, all need a live ticket, anything else is a 404:
-     /run/<ticket>             page that runs a full rebuild
-     /photos/<ticket>/<n>, /join/<ticket>/<n>,
-     /step/<ticket>/<n>, /finish/<ticket>/<n>    the steps it calls
-     /feed/<ticket>            the finished file
-
-   The finished file is only replaced once every part is in.
+   The finished file is only replaced when every part is in, all from the
+   same run, and the row count hasn't dropped too far (maxDropPercent).
+   There is no public address: every web request gets a 404.
    No keys, client names or client rules in this folder: it is public.
    ============================================================ */
+import { WorkflowEntrypoint } from "cloudflare:workers";
+import { NonRetryableError } from "cloudflare:workflows";
 import { prepare, rowsFor, HEADERS } from "./rules.js";
 import * as lightspeed from "./lightspeed.js";
 
 const STORES = { lightspeed };
-const MAX_PAGES = 60;
+const PAGES_PER_RUN = 30;
+const MAX_PAGES = 400;
+const RETRY = { retries: { limit: 4, delay: "10 seconds", backoff: "exponential" }, timeout: "2 minutes" };
 
 async function load(env, client) {
-  const rules = prepare(await env.STORE.get(client + ":settings", "json"));
-  const connection = Object.hasOwn(STORES, rules.store.type) && STORES[rules.store.type];
-  if (!connection) throw new Error("Settings problem: store type");
-  return { rules, connection };
+  try {
+    const rules = prepare(await env.STORE.get(client + ":settings", "json"));
+    if (!Object.hasOwn(STORES, rules.store.type)) throw new Error("Settings problem: store type");
+    return { rules, connection: STORES[rules.store.type] };
+  } catch (e) {
+    // Trying again won't fix a mistake in the settings.
+    if (/^Settings problem/.test(e.message) || e instanceof SyntaxError) throw new NonRetryableError(e.message);
+    throw e;
+  }
 }
 
-const allParts = async (env, name, pages, type) => {
-  const parts = await Promise.all(Array.from({ length: pages }, (_, i) => env.STORE.get(name + (i + 1), type)));
-  if (parts.some((x) => x === null)) throw new Error("A part is missing, the old file stays");
+// Every part must be there and come from this run, never from an older one.
+async function allParts(env, name, pages, run, type) {
+  const parts = await Promise.all(Array.from({ length: pages }, (_, i) => env.STORE.getWithMetadata(name + (i + 1), type)));
+  if (parts.some((x) => x.value === null || !x.metadata || x.metadata.run !== run)) throw new Error("A part is missing or old");
   return parts;
-};
+}
 
-async function photos(env, client, page) {
+async function photos(env, client, run, page) {
   const { rules, connection } = await load(env, client);
   const got = await connection.photoPage(rules.store, env, page);
-  await env.STORE.put(client + ":photos:" + page, JSON.stringify(got.photos).slice(1, -1));
-  return { page, sizes: got.count, photos: Object.keys(got.photos).length, last: got.last };
+  await env.STORE.put(client + ":photos:" + page, JSON.stringify(got.photos).slice(1, -1), { metadata: { run } });
+  return { count: got.count, last: got.last };
 }
 
-async function join(env, client, pages) {
-  const parts = await allParts(env, client + ":photos:", pages);
-  await env.STORE.put(client + ":photos", "{" + parts.filter(Boolean).join(",") + "}");
-  return { done: true };
+async function join(env, client, run, pages) {
+  const parts = await allParts(env, client + ":photos:", pages, run, "text");
+  await env.STORE.put(client + ":photos", "{" + parts.map((x) => x.value).filter(Boolean).join(",") + "}", { metadata: { run } });
 }
 
-// One page of products per call, so each call stays small.
-async function step(env, client, page) {
-  const [{ rules, connection }, found] = await Promise.all([load(env, client), env.STORE.get(client + ":photos", "json")]);
-  if (!found) throw new Error("Photos are missing, the old file stays");
-  const got = await connection.productPage(rules.store, env, page, found);
+async function products(env, client, run, page) {
+  const [{ rules, connection }, found] = await Promise.all([load(env, client), env.STORE.getWithMetadata(client + ":photos", "json")]);
+  if (!found.value || !found.metadata || found.metadata.run !== run) throw new Error("Photos are missing or old");
+  const got = await connection.productPage(rules.store, env, page, found.value);
   const lines = [];
   let leftOut = 0;
   for (const p of got.products) {
@@ -65,14 +76,21 @@ async function step(env, client, page) {
     lines.push(...made.rows);
     leftOut += made.leftOut;
   }
-  await env.STORE.put(client + ":part:" + page, lines.join("\n"));
-  return { page, products: got.count, visible: got.products.length, rows: lines.length, leftOut, last: got.last };
+  await env.STORE.put(client + ":part:" + page, lines.join("\n"), { metadata: { run, rows: lines.length, leftOut } });
+  return { count: got.count, rows: lines.length, last: got.last };
 }
 
-async function finish(env, client, pages) {
-  const parts = await allParts(env, client + ":part:", pages, "arrayBuffer");
-  const chunks = [new TextEncoder().encode(HEADERS.join("\t")), ...parts.map((x) => new Uint8Array(x)).filter((x) => x.length)];
-  if (chunks.length < 2) throw new Error("No products came back, the old file stays");
+async function finish(env, client, run, pages) {
+  const [{ rules }, parts, before] = await Promise.all([load(env, client),
+    allParts(env, client + ":part:", pages, run, "arrayBuffer"), env.STORE.get(client + ":status", "json")]);
+  const rows = parts.reduce((n, x) => n + x.metadata.rows, 0);
+  const leftOut = parts.reduce((n, x) => n + x.metadata.leftOut, 0);
+  const good = before && before.good;
+  if (!rows) throw new NonRetryableError("No products came back");
+  if (good && rows < good.rows * (1 - rules.maxDropPercent / 100)) {
+    throw new NonRetryableError("Only " + rows + " rows, the last good file has " + good.rows);
+  }
+  const chunks = [new TextEncoder().encode(HEADERS.join("\t")), ...parts.map((x) => new Uint8Array(x.value)).filter((x) => x.length)];
   const file = new Uint8Array(chunks.reduce((n, x) => n + x.length + 1, 0));
   let at = 0;
   for (const x of chunks) {
@@ -80,54 +98,58 @@ async function finish(env, client, pages) {
     at += x.length;
     file[at++] = 10;
   }
-  await env.STORE.put(client + ":feed", file);
-  return { done: true, bytes: file.length };
+  const now = { run, at: new Date().toISOString(), rows, leftOut, bytes: file.length };
+  await env.STORE.put(client + ":feed", file, { metadata: now });
+  await env.STORE.put(client + ":status", JSON.stringify({ ok: true, ...now, good: now }));
+  return now;
 }
 
-const PAGE = `<!doctype html><title>Feed run</title><pre id=o>Running</pre><script>
-(async () => {
-  const t = location.pathname.split("/")[2], o = document.getElementById("o"), start = Date.now(), log = [];
-  const call = async (name, n) => {
-    const r = await fetch("/" + name + "/" + t + "/" + n), x = await r.text();
-    log.push(name + " " + n + ": " + r.status + " " + x.slice(0, 160));
-    o.textContent = log.join("\\n");
-    if (!r.ok) throw 0;
-    return JSON.parse(x);
-  };
-  const pages = async (name) => {
-    for (let n = 1; n <= ${MAX_PAGES}; n++) if ((await call(name, n)).last) return n;
-    log.push("Too many pages");
-    throw 0;
-  };
-  try {
-    await call("join", await pages("photos"));
-    await call("finish", await pages("step"));
-    log.push("FINISHED in " + (Date.now() - start) / 1000 + "s");
-  } catch (e) { log.push("STOPPED"); }
-  o.textContent = log.join("\\n");
-})();
-</script>`;
+async function noteFailure(env, client, run, why) {
+  const before = await env.STORE.get(client + ":status", "json");
+  await env.STORE.put(client + ":status", JSON.stringify({ ok: false, run, at: new Date().toISOString(), why, good: (before && before.good) || null }));
+}
 
-const ACTIONS = { photos, join, step, finish };
+export class FeedRun extends WorkflowEntrypoint {
+  async run(event, step) {
+    const env = this.env;
+    const start = (id, params) => env.FEED_RUN.create({ id, params }).catch(async (e) => {
+      // Already started by an earlier try of this step: fine.
+      await env.FEED_RUN.get(id).catch(() => { throw e; });
+    });
+    const { client, run = event.instanceId, phase = "photos", from = 1 } = event.payload || {};
+
+    if (!client) {
+      return step.do("start each client", RETRY, async () => {
+        const clients = await env.STORE.get("clients", "json");
+        if (!Array.isArray(clients)) throw new NonRetryableError("No list of clients");
+        for (const name of clients) await start(name + "-" + run, { client: name });
+        return clients.length;
+      });
+    }
+
+    try {
+      let now = phase, page = from;
+      for (let used = 0; used < PAGES_PER_RUN; used++) {
+        if (page > MAX_PAGES) throw new Error("Too many pages");
+        const n = page, work = now === "photos" ? photos : products;
+        const got = await step.do(now + " " + n, RETRY, () => work(env, client, run, n));
+        page++;
+        if (!got.last) continue;
+        if (now === "products") return await step.do("finish", RETRY, () => finish(env, client, run, n));
+        await step.do("join photos", RETRY, () => join(env, client, run, n));
+        now = "products";
+        page = 1;
+      }
+      const next = { client, run, phase: now, from: page };
+      await step.do("hand over", RETRY, () => start(run + "-" + now + "-" + page, next));
+      return next;
+    } catch (e) {
+      await step.do("note the failure", RETRY, () => noteFailure(env, client, run, String(e.message || e)));
+      throw e;
+    }
+  }
+}
 
 export default {
-  async fetch(request, env) {
-    const [, action, ticket, n] = new URL(request.url).pathname.split("/");
-    const none = () => new Response("Not found", { status: 404 });
-    if (request.method !== "GET" || !/^[a-f0-9]{48}$/.test(ticket || "")) return none();
-    const client = await env.STORE.get("ticket:" + ticket);
-    if (!client) return none();
-    try {
-      if (action === "run") return new Response(PAGE, { headers: { "Content-Type": "text/html; charset=utf-8", "Referrer-Policy": "no-referrer" } });
-      if (action === "feed") {
-        const file = await env.STORE.get(client + ":feed", "stream");
-        return file ? new Response(file, { headers: { "Content-Type": "text/tab-separated-values; charset=utf-8" } }) : none();
-      }
-      const page = Number(n);
-      if (!Object.hasOwn(ACTIONS, action) || !Number.isInteger(page) || page < 1 || page > MAX_PAGES) return none();
-      return Response.json(await ACTIONS[action](env, client, page));
-    } catch (e) {
-      return new Response(e.message, { status: 502 });
-    }
-  },
+  fetch: () => new Response("Not found", { status: 404 }),
 };
