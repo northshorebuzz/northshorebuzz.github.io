@@ -1,0 +1,20 @@
+{
+  "store": {
+    "type": "lightspeed",
+    "language": "en",
+    "linkBase": "https://www.example.com/",
+    "imageBase": "https://cdn.shoplightspeed.com/shops/000000/files/",
+    "keySecret": "NAME_OF_THE_KEY_SECRET",
+    "passSecret": "NAME_OF_THE_PASSWORD_SECRET"
+  },
+  "currency": "CAD",
+  "ids": "own",
+  "leaveOut": { "phrases": ["made up phrase"] },
+  "brandLists": { "exampleList": ["Brand One", "Brand Two"] },
+  "labels": {
+    "custom_label_2": [{ "value": "Example over $100", "brands": "exampleList", "priceAbove": 100 }],
+    "custom_label_3": [{ "value": "Example sale", "onSale": true }],
+    "custom_label_4": [{ "value": "Example light items", "weightBelow": 5000 }]
+  },
+  "categories": [{ "titleHas": ["shirt", "jacket"], "value": "Apparel & Accessories > Clothing" }]
+}
