@@ -1,6 +1,6 @@
 # Product Feed Manager Worker
 
-Rebuilds each store's product feed file for Google every night. Version 3.
+Rebuilds each store's product feed file for Google every night. Version 4.
 
 - `worker.js`: the main module. The nightly job (a Cloudflare Workflow, `product-feed-run`), storage and building the file
 - `rules.js`: turns products into rows, using the client's settings
@@ -11,7 +11,7 @@ This repo is public, so no keys, client names or client rules go in here. A clie
 
 ## The nightly run
 
-- Timer: `0 9 * * *` UTC, set on the Workflow. It starts one run for each name in the `clients` list in storage
+- Timer: `0 9 * * *` UTC, set on the Worker (a timer on the Workflow itself needs the paid plan). It starts one run for each name in the `clients` list in storage
 - By hand: start the Workflow with `{"client": "<client>"}`
 - 25 products a step, to stay inside the free plan's 10 ms. A failed step is tried again up to 4 times
 - `<client>:status` says how the last run went, and keeps the last good one
@@ -31,6 +31,6 @@ This repo is public, so no keys, client names or client rules go in here. A clie
 ## Changing it
 
 1. Edit here and push
-2. Update the live Worker's three modules, keeping its bindings (`STORE`, `FEED_RUN`) and secrets, and the Workflow's timer
+2. Update the live Worker's three modules, keeping its bindings (`STORE`, `FEED_RUN`) and secrets. The timer stays as it is
 3. Check the live code matches this copy
 4. Changing a client's settings: save a dated copy first, as `<client>:settings:<date>`

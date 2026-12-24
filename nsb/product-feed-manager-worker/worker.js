@@ -1,11 +1,12 @@
 /* ============================================================
-   PRODUCT FEED MANAGER WORKER (Version 3) - Cloudflare Worker
+   PRODUCT FEED MANAGER WORKER (Version 4) - Cloudflare Worker
    Rebuilds each store's product feed file for Google every night.
    Reference copy. The running copy lives in Cloudflare, with
    worker.js as its main module, plus rules.js and lightspeed.js.
 
    The job is the Cloudflare Workflow "product-feed-run" (class FeedRun),
-   on its own timer: 0 9 * * * UTC. Each step is retried by itself.
+   started by this Worker's timer: 0 9 * * * UTC. (A timer on the
+   Workflow itself needs the paid plan.) Each step is retried by itself.
      started by the timer      starts one run for each name in "clients"
      started with {"client"}   one run for that client (a run by hand)
    A run hands over to a fresh one every 30 pages, because the free plan
@@ -158,5 +159,14 @@ export class FeedRun extends WorkflowEntrypoint {
 }
 
 export default {
+  // One run per timer slot, even if the timer fires twice.
+  async scheduled(event, env) {
+    const id = "nightly-" + new Date(event.scheduledTime).toISOString().slice(0, 16).replace(/\D/g, "");
+    try {
+      await env.FEED_RUN.create({ id });
+    } catch (e) {
+      await env.FEED_RUN.get(id).catch(() => { throw e; });
+    }
+  },
   fetch: () => new Response("Not found", { status: 404 }),
 };
