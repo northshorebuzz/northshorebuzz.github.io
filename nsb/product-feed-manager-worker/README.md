@@ -1,6 +1,6 @@
 # Product Feed Manager Worker
 
-Rebuilds each store's product feed file for Google every night. Version 2.
+Rebuilds each store's product feed file for Google every night. Version 3.
 
 - `worker.js`: the main module. The nightly job (a Cloudflare Workflow, `product-feed-run`), storage and building the file
 - `rules.js`: turns products into rows, using the client's settings

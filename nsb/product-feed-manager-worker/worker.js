@@ -1,5 +1,5 @@
 /* ============================================================
-   PRODUCT FEED MANAGER WORKER (Version 2) - Cloudflare Worker
+   PRODUCT FEED MANAGER WORKER (Version 3) - Cloudflare Worker
    Rebuilds each store's product feed file for Google every night.
    Reference copy. The running copy lives in Cloudflare, with
    worker.js as its main module, plus rules.js and lightspeed.js.
@@ -112,11 +112,18 @@ async function noteFailure(env, client, run, why) {
 export class FeedRun extends WorkflowEntrypoint {
   async run(event, step) {
     const env = this.env;
-    const start = (id, params) => env.FEED_RUN.create({ id, params }).catch(async (e) => {
-      // Already started by an earlier try of this step: fine.
-      await env.FEED_RUN.get(id).catch(() => { throw e; });
-    });
-    const { client, run = event.instanceId, phase = "photos", from = 1 } = event.payload || {};
+    // Returns nothing on purpose: a step can't save the run object it gets back.
+    const start = async (id, params) => {
+      try {
+        await env.FEED_RUN.create({ id, params });
+      } catch (e) {
+        // Already started by an earlier try of this step: fine.
+        await env.FEED_RUN.get(id).catch(() => { throw e; });
+      }
+    };
+    // Cloudflare's API hands over the details of a run by hand as text.
+    const given = typeof event.payload === "string" ? JSON.parse(event.payload) : event.payload;
+    const { client, run = event.instanceId, phase = "photos", from = 1 } = given || {};
 
     if (!client) {
       return step.do("start each client", RETRY, async () => {
