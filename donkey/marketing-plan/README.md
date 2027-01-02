@@ -33,3 +33,11 @@ Built by Buzz, Marketing Director & Media Buyer.
 - Worker code: worker-live.js = full copy of what's live (replaces worker-trello.js, which is old). worker-live-backup.js = the copy from just before the social feed.
 - Redeploying: Cloudflare's "get script" returns the newest upload, even a test preview that isn't live. Check the active version under Deployments before patching.
 - Past email sales (Dec 22, 2026): the page holds no typed email sales. Data path: Mailchimp (which orders) + Lightspeed (what they were worth, October 2026 on) -> Monday audit run -> tab "Email Sales - Printed" in the audit sheet "Mailchimp Orders - Screenshots" -> the run posts that tab to the Worker (POST /b/<key>/email-sales) -> KV `email-sales`, the last good copy. The page reads GET /email-sales, which holds only the emails the page shows; the admin link GET /b/<key>/email-sales has every row. A post with fewer rows than the last good copy, or a bad row, is refused. If it goes stale: check the Monday run's Slack line, then "Date printed" on the tab. Meta and Google figures in the LYD block are ad results, not email sales.
+
+## Head To Head: NC vs RC, and the So Far / Total switch (Jan 2, 2027)
+
+- NC vs RC reads `/customers` on the Worker (KV key `customers`, private, open to the team link). The numbers are never kept in this repo.
+- Customers are different people per month, not orders. New = not found earlier by name, email or phone in the old customer list (from 2021), the Lightspeed files or Source of Truth Orders. January 2025 to November 2026 come from Coast - Business Numbers, tab Customers By Month. December 2026 was worked out with the same check (it lands within 2 customers on September to December 22).
+- Google: Google Ads Daily in Source of Truth Orders, September 2026 on. Earlier months not pulled yet. Meta: Coast Outdoors - Main account, by month, Meta's own claimed sales.
+- Not automatic yet: top up the KV key once a month.
+- Every other Head To Head table has a switch at the bottom. Total = past years in full. So Far = every year cut to today's date.
