@@ -37,7 +37,8 @@ Built by Buzz, Marketing Director & Media Buyer.
 ## Head To Head: NC vs RC, and the So Far / Total switch (Jan 2, 2027)
 
 - NC vs RC reads `/customers` on the Worker (KV key `customers`, private, open to the team link). The numbers are never kept in this repo.
-- Customers are different people per month, not orders. New = not found earlier by name, email or phone in the old customer list (from 2021), the Lightspeed files or Source of Truth Orders. January 2025 to November 2026 come from Coast - Business Numbers, tab Customers By Month. December 2026 was worked out with the same check (it lands within 2 customers on September to December 22).
+- Customers are different people per month, not orders. New = not found earlier by name, email or phone in the old customer list (from 2021), the Lightspeed files or Source of Truth Orders. January 2024 to November 2026 come from Coast - Business Numbers, tab Customers By Month. December 2026 was worked out with the same check (it lands within 2 customers on September to December 22).
 - Google: Google Ads Daily in Source of Truth Orders, September 2026 on. Earlier months not pulled yet. Meta: Coast Outdoors - Main account, by month, Meta's own claimed sales.
-- Not automatic yet: top up the KV key once a month.
+- Each year has a black total row. People count once in the year, so returning is lower than its months added up (KV `y`). Ad totals are the months added up.
+- Not automatic yet: top up the KV key once a month (`m` and `y`).
 - Every other Head To Head table has a switch at the bottom. Total = past years in full. So Far = every year cut to today's date.
